@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{proposition}{Proposition}
+\title{Non-deterministic Levin Universal Search:\\A Pilot Study of Branch Replay and Prefix Sharing}
+\author{EF-Code \quad (working draft)}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We investigate an operational interpretation of Non-deterministic Levin Universal Search (NLUS): deterministic simulation of programs with explicit binary choice tapes. We give a work-accounting identity for independent replay versus prefix sharing, and evaluate five finite search implementations on 120 small Boolean satisfiability instances. Under a budget of 200,000 counted work units, shared depth-first search completes all 30 planted 3SAT instances, while replay with rejection-prefix skipping completes 24. On the 24 jointly completed instances, the median replay-to-sharing work ratio is 3.916. A finite two-program portfolio completes all planted instances but has a median work ratio of 1.500 relative to forward depth-first search. These observations attribute the benefit to ordinary backtracking and expose scheduling overhead. They establish a reproducible computational baseline, without claiming a new complexity measure, general SAT speedup, or established research novelty.
+\end{abstract}
+
+\section{Scope and prior work}
+Levin-style universal search motivates allocating computation according to description priors. Charging both a nondeterministic program and its selected branch tape permits encoding them as one deterministic program. Consequently, the score $|p|+b+\lceil\log_2 t\rceil$ does not by itself establish a new complexity measure. Established nondeterministic Kolmogorov measures instead leave choices uncharged and impose their own global time and output-consistency requirements~\cite{allender,synergies}.
+
+Operational improvements must also be compared with tree-search research. Single-Agent Policy Tree Search with Guarantees~\cite{orseau2018} and Levin Tree Search with Context Models~\cite{orseau2023} provide direct prior-art context. We have not established that the operational framework in this pilot is novel. Trevisan's program-enumeration results~\cite{trevisan} additionally caution against treating universal search overhead as freely removable.
+
+\section{Finite model}
+An input is a CNF formula $F$ with $n$ variables. A fixed branching program assigns variables in a fixed order, tries false before true, and rejects as soon as a clause is fully falsified. It returns the assignment at an accepted depth-$n$ leaf. This is a deterministic simulation of a binary nondeterministic computation tree. Partial checks inspect literals in their stored order and stop inspecting a clause at the first true or unassigned literal.
+
+One work unit is a state visit or a literal probe. This is an implementation-independent logical measure for the specified evaluator, not a Turing-machine step count or a wall-time proxy covering all costs. Tape decoding, stack operations, allocation, and final certificate verification are outside this count. Wall time is also recorded.
+
+The pilot uses two fixed programs: forward and reverse variable order. It does not enumerate all programs and is not a realization of an unbounded universal machine. The finite portfolio allocates work events in the sequence forward, forward, reverse. Its declared prefix codes are $0$ and $10$; they specify a chosen prior, not actual implementation description lengths.
+
+\section{Accounting for shared prefixes}
+Consider the portion of a finite computation tree traversed in a fixed depth-first order until the first accepting leaf, or until exhaustion. Let $V$ be its visited nodes and $L$ its terminal visited leaves, including rejections. Let $c(v)>0$ be the deterministic local checking cost at node $v$. Assume the evaluator depends only on the prefix, and does not cache results across independent replays. Let $m(v)$ count leaves in $L$ descended from $v$, including $v$ itself when terminal.
+
+\begin{proposition}
+For a replay procedure that skips all extensions of a rejected prefix, and a simulator retaining the same prefixes in depth-first order,
+\[
+W_{\rm replay}=\sum_{v\in V}m(v)c(v),\qquad
+W_{\rm shared}=\sum_{v\in V}c(v).
+\]
+Thus $1\le W_{\rm replay}/W_{\rm shared}\le |L|$.
+\end{proposition}
+\begin{proof}
+Each replay to a terminal leaf visits every node on its root-to-leaf path. Summing its local costs over all terminal leaves and interchanging the finite sums gives the first identity. A depth-first traversal retaining its stack checks each visited prefix once, giving the second. Every visited node is on at least one terminal visited path, so $1\le m(v)\le |L|$. The ratio is a positive weighted average of these multiplicities.
+\end{proof}
+This is elementary accounting, not a novelty claim. It separates repeated ancestor evaluation from padding waste. If every complete length-$n$ tape is replayed even when the root rejects, padded replay uses $2^n$ root checks whereas prefix skipping and shared traversal each use one. That apparent exponential gain is an artifact of the padded baseline.
+
+\section{Experimental protocol}
+We generate four families at $n\in\{8,12,16\}$ and seeds 0 through 9. Planted 3SAT contains $\operatorname{round}(4.2n)$ clauses formed by choosing three distinct variables and random signs, retaining only clauses satisfied by a sampled hidden assignment. This distribution is satisfiable by construction and differs from uniform random 3SAT. Unique-solution instances consist of unit clauses, immediate contradictions contain an empty clause, and easy instances contain tautological clauses. The last two families repeat the same formula across seeds at each size, so their repeated rows are not independent random instances.
+
+Five implementations are evaluated: padded tape replay; replay skipping a rejected prefix's extensions; shared forward DFS; shared reverse DFS; and the finite prior-weighted portfolio. All use the same partial-clause evaluator. Each run is limited to 200,000 counted work units. Budget exhaustion is recorded separately from UNSAT. Termination detection at the exact boundary is conservative. All returned assignments are checked independently.
+
+The implementation passed 375 checks against brute-force truth tables on small instances, including empty formulas and empty clauses. A separate instrumentation routine verified the proposition's two predicted work counts against executions on 120 further instances. Inputs, seeds, source and input hashes, every outcome, returned witnesses, counts, and one wall-time observation per run are exported. The supplied script reproduces all 600 runs. Timing is descriptive; no repeated-timing significance claim is made.
+
+\section{Pilot results}
+Table~\ref{tab:completed} reports completed instances, including finite exhaustive UNSAT outcomes, at the common work budget. Within each family there are 30 runs per method.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Method & Planted & Unique & Root reject & Easy\\
+\midrule
+Padded replay &17&20&30&30\\
+Prefix-skip replay &24&30&30&30\\
+Shared DFS &30&30&30&30\\
+Reverse DFS &30&30&30&30\\
+Finite NLUS portfolio &30&30&30&30\\
+\bottomrule
+\end{tabular}
+\caption{Completed instances out of 30 per family. Budget exhaustion is not a negative satisfiability result.}\label{tab:completed}
+\end{table}
+
+On the 24 planted cases completed by both prefix-skip replay and shared DFS, the median ratio of replay work to shared work is 3.916. This conditional ratio excludes six censored replay runs and must not be interpreted as an unconditional speedup. On all 30 planted cases, the finite portfolio's median work relative to shared forward DFS is 1.500. On easy cases, the corresponding median is 1.498. A portfolio can spend work on a program that does not provide the winning witness sooner. Figure~\ref{fig:pilot} shows both completions and the per-instance portfolio comparison.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{outputs/pilot.pdf}
+\caption{Left: completed planted instances versus work budget, including all 30 instances. Right: paired portfolio and forward-DFS work. Points above the diagonal use more portfolio work.}\label{fig:pilot}
+\end{figure}
+
+\section{Limitations and research target}
+The shared-prefix implementation is ordinary backtracking without unit propagation or clause learning. No advantage over modern SAT solvers is demonstrated. The portfolio is finite and its code lengths are selected priors. The work metric omits substantial overhead; no memory profile or repeated timing study is available. Instances are small and synthetic, and some controls are intentionally easy. These limitations prevent a general performance or complexity conclusion.
+
+A substantive next contribution would require a result that survives comparison with ordinary backtracking and established Levin Tree Search: for example, a precisely specified scheduler with a distinct resource guarantee or a reproducible empirical finding about scheduling under a fixed memory budget. This pilot does not establish such novelty. External benchmarks, stronger baselines, fully specified simulation assumptions, and independent review are needed before a submission claiming original research.
+
+\begin{thebibliography}{9}
+\bibitem{allender} E. Allender. \emph{Avoiding Simplicity Is Complex}. ECCC TR10-055, 2010, with subsequent revisions. \url{https://eccc.weizmann.ac.il/report/2010/055/}.
+\bibitem{synergies} H. Goldberg, J. Hu, Z. Lu, J. Lyu, and I. C. Oliveira. \emph{Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity}. ECCC TR25-215, 2025; revision 2026. \url{https://eccc.weizmann.ac.il/report/2025/215/}.
+\bibitem{trevisan} L. Trevisan. \emph{The Program-Enumeration Bottleneck in Average-Case Complexity Theory}. ECCC TR10-034, 2010. \url{https://eccc.weizmann.ac.il/report/2010/034/}.
+\bibitem{orseau2018} L. Orseau, L. H. S. Lelis, T. Lattimore, and T. Weber. \emph{Single-Agent Policy Tree Search With Guarantees}. NeurIPS, 2018. \url{https://arxiv.org/abs/1811.10928}.
+\bibitem{orseau2023} L. Orseau, M. Hutter, and L. H. S. Lelis. \emph{Levin Tree Search with Context Models}. IJCAI, 2023. \url{https://www.ijcai.org/proceedings/2023/624}.
+\end{thebibliography}
+\end{document}

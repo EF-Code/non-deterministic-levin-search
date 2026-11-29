@@ -1,0 +1,601 @@
+id,family,n,seed,method,status,ops,seconds,witness
+unique_units-8-0,unique_units,8,0,padded_replay,sat,4364,0.00040350000017497223,"[True, True, False, True, True, True, True, True]"
+unique_units-8-0,unique_units,8,0,prefix_skip_replay,sat,418,4.047999982503825e-05,"[True, True, False, True, True, True, True, True]"
+unique_units-8-0,unique_units,8,0,shared_dfs,sat,121,2.0219999896653462e-05,"[True, True, False, True, True, True, True, True]"
+unique_units-8-0,unique_units,8,0,shared_reverse,sat,121,1.83769998329808e-05,"[True, True, False, True, True, True, True, True]"
+unique_units-8-0,unique_units,8,0,finite_nlus_portfolio,sat,181,3.4701000004133675e-05,"[True, True, False, True, True, True, True, True]"
+unique_units-8-1,unique_units,8,1,padded_replay,sat,1948,0.00017739300028551952,"[False, False, True, False, True, True, True, True]"
+unique_units-8-1,unique_units,8,1,prefix_skip_replay,sat,376,4.7730999995110324e-05,"[False, False, True, False, True, True, True, True]"
+unique_units-8-1,unique_units,8,1,shared_dfs,sat,115,1.851799970609136e-05,"[False, False, True, False, True, True, True, True]"
+unique_units-8-1,unique_units,8,1,shared_reverse,sat,115,6.616799964831444e-05,"[False, False, True, False, True, True, True, True]"
+unique_units-8-1,unique_units,8,1,finite_nlus_portfolio,sat,172,3.400000014153193e-05,"[False, False, True, False, True, True, True, True]"
+unique_units-8-2,unique_units,8,2,padded_replay,sat,1123,0.00010321299987481325,"[False, False, False, True, False, True, True, False]"
+unique_units-8-2,unique_units,8,2,prefix_skip_replay,sat,254,2.47369998760405e-05,"[False, False, False, True, False, True, True, False]"
+unique_units-8-2,unique_units,8,2,shared_dfs,sat,101,1.7335999928036472e-05,"[False, False, False, True, False, True, True, False]"
+unique_units-8-2,unique_units,8,2,shared_reverse,sat,101,1.577299963173573e-05,"[False, False, False, True, False, True, True, False]"
+unique_units-8-2,unique_units,8,2,finite_nlus_portfolio,sat,151,2.8872999791929033e-05,"[False, False, False, True, False, True, True, False]"
+unique_units-8-3,unique_units,8,3,padded_replay,sat,1952,0.00017766400014807004,"[False, False, True, True, False, False, True, True]"
+unique_units-8-3,unique_units,8,3,prefix_skip_replay,sat,305,3.917799995178939e-05,"[False, False, True, True, False, False, True, True]"
+unique_units-8-3,unique_units,8,3,shared_dfs,sat,107,1.7716000002110377e-05,"[False, False, True, True, False, False, True, True]"
+unique_units-8-3,unique_units,8,3,shared_reverse,sat,107,1.6183999832719564e-05,"[False, False, True, True, False, False, True, True]"
+unique_units-8-3,unique_units,8,3,finite_nlus_portfolio,sat,160,3.1026000215206295e-05,"[False, False, True, True, False, False, True, True]"
+unique_units-8-4,unique_units,8,4,padded_replay,sat,2489,0.00022668600013275864,"[False, True, False, True, True, False, False, False]"
+unique_units-8-4,unique_units,8,4,prefix_skip_replay,sat,194,1.9739999970624922e-05,"[False, True, False, True, True, False, False, False]"
+unique_units-8-4,unique_units,8,4,shared_dfs,sat,95,1.5532999896095134e-05,"[False, True, False, True, True, False, False, False]"
+unique_units-8-4,unique_units,8,4,shared_reverse,sat,95,1.5372999769169837e-05,"[False, True, False, True, True, False, False, False]"
+unique_units-8-4,unique_units,8,4,finite_nlus_portfolio,sat,142,2.830199991876725e-05,"[False, True, False, True, True, False, False, False]"
+unique_units-8-5,unique_units,8,5,padded_replay,sat,3489,0.00033311400011371006,"[True, True, False, True, False, False, False, False]"
+unique_units-8-5,unique_units,8,5,prefix_skip_replay,sat,154,1.654499965297873e-05,"[True, True, False, True, False, False, False, False]"
+unique_units-8-5,unique_units,8,5,shared_dfs,sat,91,1.5452999832632486e-05,"[True, True, False, True, False, False, False, False]"
+unique_units-8-5,unique_units,8,5,shared_reverse,sat,91,1.5042000086396001e-05,"[True, True, False, True, False, False, False, False]"
+unique_units-8-5,unique_units,8,5,finite_nlus_portfolio,sat,136,2.7500999749463517e-05,"[True, True, False, True, False, False, False, False]"
+unique_units-8-6,unique_units,8,6,padded_replay,sat,2640,0.00023988600014490657,"[False, True, True, False, False, False, True, True]"
+unique_units-8-6,unique_units,8,6,prefix_skip_replay,sat,285,2.804199993988732e-05,"[False, True, True, False, False, False, True, True]"
+unique_units-8-6,unique_units,8,6,shared_dfs,sat,105,1.7145999663625844e-05,"[False, True, True, False, False, False, True, True]"
+unique_units-8-6,unique_units,8,6,shared_reverse,sat,105,1.724499998090323e-05,"[False, True, True, False, False, False, True, True]"
+unique_units-8-6,unique_units,8,6,finite_nlus_portfolio,sat,157,3.137700014121947e-05,"[False, True, True, False, False, False, True, True]"
+unique_units-8-7,unique_units,8,7,padded_replay,sat,2623,0.0002547380004216393,"[True, False, True, False, False, False, True, False]"
+unique_units-8-7,unique_units,8,7,prefix_skip_replay,sat,194,3.9538999772048555e-05,"[True, False, True, False, False, False, True, False]"
+unique_units-8-7,unique_units,8,7,shared_dfs,sat,95,1.667500009716605e-05,"[True, False, True, False, False, False, True, False]"
+unique_units-8-7,unique_units,8,7,shared_reverse,sat,95,1.5612999959557783e-05,"[True, False, True, False, False, False, True, False]"
+unique_units-8-7,unique_units,8,7,finite_nlus_portfolio,sat,142,4.3433999962871894e-05,"[True, False, True, False, False, False, True, False]"
+unique_units-8-8,unique_units,8,8,padded_replay,sat,2417,0.000220828000237816,"[False, True, True, False, False, False, False, False]"
+unique_units-8-8,unique_units,8,8,prefix_skip_replay,sat,133,1.470200004405342e-05,"[False, True, True, False, False, False, False, False]"
+unique_units-8-8,unique_units,8,8,shared_dfs,sat,88,1.5251999684551265e-05,"[False, True, True, False, False, False, False, False]"
+unique_units-8-8,unique_units,8,8,shared_reverse,sat,88,1.4801999896008056e-05,"[False, True, True, False, False, False, False, False]"
+unique_units-8-8,unique_units,8,8,finite_nlus_portfolio,sat,132,2.6298999728169292e-05,"[False, True, True, False, False, False, False, False]"
+unique_units-8-9,unique_units,8,9,padded_replay,sat,4048,0.0003829790002782829,"[True, True, True, False, False, False, True, True]"
+unique_units-8-9,unique_units,8,9,prefix_skip_replay,sat,296,2.943299978142022e-05,"[True, True, True, False, False, False, True, True]"
+unique_units-8-9,unique_units,8,9,shared_dfs,sat,107,1.7647000277065672e-05,"[True, True, True, False, False, False, True, True]"
+unique_units-8-9,unique_units,8,9,shared_reverse,sat,107,1.645400016059284e-05,"[True, True, True, False, False, False, True, True]"
+unique_units-8-9,unique_units,8,9,finite_nlus_portfolio,sat,160,3.092599990850431e-05,"[True, True, True, False, False, False, True, True]"
+unique_units-12-0,unique_units,12,0,padded_replay,sat,95866,0.008868009999787319,"[True, True, False, True, True, True, True, True, True, False, False, True]"
+unique_units-12-0,unique_units,12,0,prefix_skip_replay,sat,934,8.631800028524594e-05,"[True, True, False, True, True, True, True, True, True, False, False, True]"
+unique_units-12-0,unique_units,12,0,shared_dfs,sat,232,3.8065999888203805e-05,"[True, True, False, True, True, True, True, True, True, False, False, True]"
+unique_units-12-0,unique_units,12,0,shared_reverse,sat,232,3.695399982461822e-05,"[True, True, False, True, True, True, True, True, True, False, False, True]"
+unique_units-12-0,unique_units,12,0,finite_nlus_portfolio,sat,348,8.76310000421654e-05,"[True, True, False, True, True, True, True, True, True, False, False, True]"
+unique_units-12-1,unique_units,12,1,padded_replay,sat,41999,0.004256051000083971,"[False, False, True, False, True, True, True, True, False, False, True, False]"
+unique_units-12-1,unique_units,12,1,prefix_skip_replay,sat,735,6.89319999764848e-05,"[False, False, True, False, True, True, True, True, False, False, True, False]"
+unique_units-12-1,unique_units,12,1,shared_dfs,sat,215,3.6343999909149716e-05,"[False, False, True, False, True, True, True, True, False, False, True, False]"
+unique_units-12-1,unique_units,12,1,shared_reverse,sat,215,3.460100015217904e-05,"[False, False, True, False, True, True, True, True, False, False, True, False]"
+unique_units-12-1,unique_units,12,1,finite_nlus_portfolio,sat,322,0.0001029119998747774,"[False, False, True, False, True, True, True, True, False, False, True, False]"
+unique_units-12-2,unique_units,12,2,padded_replay,sat,23848,0.0023495800001001044,"[False, False, False, True, False, True, True, False, False, False, True, True]"
+unique_units-12-2,unique_units,12,2,prefix_skip_replay,sat,734,6.954300033612526e-05,"[False, False, False, True, False, True, True, False, False, False, True, True]"
+unique_units-12-2,unique_units,12,2,shared_dfs,sat,214,5.309900006977841e-05,"[False, False, False, True, False, True, True, False, False, False, True, True]"
+unique_units-12-2,unique_units,12,2,shared_reverse,sat,214,3.530200001478079e-05,"[False, False, False, True, False, True, True, False, False, False, True, True]"
+unique_units-12-2,unique_units,12,2,finite_nlus_portfolio,sat,321,7.357899994531181e-05,"[False, False, False, True, False, True, True, False, False, False, True, True]"
+unique_units-12-3,unique_units,12,3,padded_replay,sat,42232,0.0040929079996203654,"[False, False, True, True, False, False, True, True, False, False, True, True]"
+unique_units-12-3,unique_units,12,3,prefix_skip_replay,sat,805,7.733500024187379e-05,"[False, False, True, True, False, False, True, True, False, False, True, True]"
+unique_units-12-3,unique_units,12,3,shared_dfs,sat,220,3.7214999792922754e-05,"[False, False, True, True, False, False, True, True, False, False, True, True]"
+unique_units-12-3,unique_units,12,3,shared_reverse,sat,220,3.4250999760843115e-05,"[False, False, True, True, False, False, True, True, False, False, True, True]"
+unique_units-12-3,unique_units,12,3,finite_nlus_portfolio,sat,330,6.55370004096767e-05,"[False, False, True, True, False, False, True, True, False, False, True, True]"
+unique_units-12-4,unique_units,12,4,padded_replay,sat,54419,0.005467660000249452,"[False, True, False, True, True, False, False, False, False, True, True, False]"
+unique_units-12-4,unique_units,12,4,prefix_skip_replay,sat,622,0.0001452459996471589,"[False, True, False, True, True, False, False, False, False, True, True, False]"
+unique_units-12-4,unique_units,12,4,shared_dfs,sat,206,3.644399976110435e-05,"[False, True, False, True, True, False, False, False, False, True, True, False]"
+unique_units-12-4,unique_units,12,4,shared_reverse,sat,206,3.397999989829259e-05,"[False, True, False, True, True, False, False, False, False, True, True, False]"
+unique_units-12-4,unique_units,12,4,finite_nlus_portfolio,sat,309,6.416499991246383e-05,"[False, True, False, True, True, False, False, False, False, True, True, False]"
+unique_units-12-5,unique_units,12,5,padded_replay,sat,76926,0.007273832000009861,"[True, True, False, True, False, False, False, False, True, True, False, True]"
+unique_units-12-5,unique_units,12,5,prefix_skip_replay,sat,707,7.023499983915826e-05,"[True, True, False, True, False, False, False, False, True, True, False, True]"
+unique_units-12-5,unique_units,12,5,shared_dfs,sat,213,3.657399975054432e-05,"[True, True, False, True, False, False, False, False, True, True, False, True]"
+unique_units-12-5,unique_units,12,5,shared_reverse,sat,213,6.961300005059456e-05,"[True, True, False, True, False, False, False, False, True, True, False, True]"
+unique_units-12-5,unique_units,12,5,finite_nlus_portfolio,sat,319,7.810600027369219e-05,"[True, True, False, True, False, False, False, False, True, True, False, True]"
+unique_units-12-6,unique_units,12,6,padded_replay,sat,58352,0.005461510999793973,"[False, True, True, False, False, False, True, True, True, False, True, True]"
+unique_units-12-6,unique_units,12,6,prefix_skip_replay,sat,904,8.710000020073494e-05,"[False, True, True, False, False, False, True, True, True, False, True, True]"
+unique_units-12-6,unique_units,12,6,shared_dfs,sat,228,3.9618999835511204e-05,"[False, True, True, False, False, False, True, True, True, False, True, True]"
+unique_units-12-6,unique_units,12,6,shared_reverse,sat,228,3.581300006771926e-05,"[False, True, True, False, False, False, True, True, True, False, True, True]"
+unique_units-12-6,unique_units,12,6,finite_nlus_portfolio,sat,342,7.054500019876286e-05,"[False, True, True, False, False, False, True, True, True, False, True, True]"
+unique_units-12-7,unique_units,12,7,padded_replay,sat,56242,0.005268323999644053,"[True, False, True, False, False, False, True, False, False, False, False, True]"
+unique_units-12-7,unique_units,12,7,prefix_skip_replay,sat,495,4.836100015381817e-05,"[True, False, True, False, False, False, True, False, False, False, False, True]"
+unique_units-12-7,unique_units,12,7,shared_dfs,sat,196,3.3831000109785236e-05,"[True, False, True, False, False, False, True, False, False, False, False, True]"
+unique_units-12-7,unique_units,12,7,shared_reverse,sat,196,3.1757000215293374e-05,"[True, False, True, False, False, False, True, False, False, False, False, True]"
+unique_units-12-7,unique_units,12,7,finite_nlus_portfolio,sat,294,5.879699983779574e-05,"[True, False, True, False, False, False, True, False, False, False, False, True]"
+unique_units-12-8,unique_units,12,8,padded_replay,sat,52191,0.005330968000180292,"[False, True, True, False, False, False, False, False, False, False, True, False]"
+unique_units-12-8,unique_units,12,8,prefix_skip_replay,sat,396,3.991900030086981e-05,"[False, True, True, False, False, False, False, False, False, False, True, False]"
+unique_units-12-8,unique_units,12,8,shared_dfs,sat,188,3.3490000078018056e-05,"[False, True, True, False, False, False, False, False, False, False, True, False]"
+unique_units-12-8,unique_units,12,8,shared_reverse,sat,188,3.141700017295079e-05,"[False, True, True, False, False, False, False, False, False, False, True, False]"
+unique_units-12-8,unique_units,12,8,finite_nlus_portfolio,sat,282,7.067499973345548e-05,"[False, True, True, False, False, False, False, False, False, False, True, False]"
+unique_units-12-9,unique_units,12,9,padded_replay,sat,88310,0.008535207000022638,"[True, True, True, False, False, False, True, True, False, True, False, True]"
+unique_units-12-9,unique_units,12,9,prefix_skip_replay,sat,778,9.903799991661799e-05,"[True, True, True, False, False, False, True, True, False, True, False, True]"
+unique_units-12-9,unique_units,12,9,shared_dfs,sat,219,3.82270000045537e-05,"[True, True, True, False, False, False, True, True, False, True, False, True]"
+unique_units-12-9,unique_units,12,9,shared_reverse,sat,219,4.6009000016056234e-05,"[True, True, True, False, False, False, True, True, False, True, False, True]"
+unique_units-12-9,unique_units,12,9,finite_nlus_portfolio,sat,328,6.88520003677695e-05,"[True, True, True, False, False, False, True, True, False, True, False, True]"
+unique_units-16-0,unique_units,16,0,padded_replay,budget_exhausted,200000,0.018581336999886844,
+unique_units-16-0,unique_units,16,0,prefix_skip_replay,sat,1541,0.00014235100024961866,"[True, True, False, True, True, True, True, True, True, False, False, True, False, False, True, False]"
+unique_units-16-0,unique_units,16,0,shared_dfs,sat,368,7.841600017854944e-05,"[True, True, False, True, True, True, True, True, True, False, False, True, False, False, True, False]"
+unique_units-16-0,unique_units,16,0,shared_reverse,sat,368,6.54479999866453e-05,"[True, True, False, True, True, True, True, True, True, False, False, True, False, False, True, False]"
+unique_units-16-0,unique_units,16,0,finite_nlus_portfolio,sat,552,0.00011572200037335278,"[True, True, False, True, True, True, True, True, True, False, False, True, False, False, True, False]"
+unique_units-16-1,unique_units,16,1,padded_replay,budget_exhausted,200000,0.01807457399991108,
+unique_units-16-1,unique_units,16,1,prefix_skip_replay,sat,1792,0.00016862099982972723,"[False, False, True, False, True, True, True, True, False, False, True, False, True, True, False, True]"
+unique_units-16-1,unique_units,16,1,shared_dfs,sat,381,6.924299987076665e-05,"[False, False, True, False, True, True, True, True, False, False, True, False, True, True, False, True]"
+unique_units-16-1,unique_units,16,1,shared_reverse,sat,381,7.309900001928327e-05,"[False, False, True, False, True, True, True, True, False, False, True, False, True, True, False, True]"
+unique_units-16-1,unique_units,16,1,finite_nlus_portfolio,sat,571,0.00012962299979335512,"[False, False, True, False, True, True, True, True, False, False, True, False, True, True, False, True]"
+unique_units-16-2,unique_units,16,2,padded_replay,budget_exhausted,200000,0.01756445699993492,
+unique_units-16-2,unique_units,16,2,prefix_skip_replay,sat,1773,0.00016225099989242153,"[False, False, False, True, False, True, True, False, False, False, True, True, True, True, True, False]"
+unique_units-16-2,unique_units,16,2,shared_dfs,sat,379,6.898199990246212e-05,"[False, False, False, True, False, True, True, False, False, False, True, True, True, True, True, False]"
+unique_units-16-2,unique_units,16,2,shared_reverse,sat,379,6.30540002930502e-05,"[False, False, False, True, False, True, True, False, False, False, True, True, True, True, True, False]"
+unique_units-16-2,unique_units,16,2,finite_nlus_portfolio,sat,568,0.00012645799961319426,"[False, False, False, True, False, True, True, False, False, False, True, True, True, True, True, False]"
+unique_units-16-3,unique_units,16,3,padded_replay,budget_exhausted,200000,0.0176425320000817,
+unique_units-16-3,unique_units,16,3,prefix_skip_replay,sat,1340,0.00013540100007958245,"[False, False, True, True, False, False, True, True, False, False, True, True, True, False, False, False]"
+unique_units-16-3,unique_units,16,3,shared_dfs,sat,354,0.00011203700023543206,"[False, False, True, True, False, False, True, True, False, False, True, True, True, False, False, False]"
+unique_units-16-3,unique_units,16,3,shared_reverse,sat,354,6.1732000176562e-05,"[False, False, True, True, False, False, True, True, False, False, True, True, True, False, False, False]"
+unique_units-16-3,unique_units,16,3,finite_nlus_portfolio,sat,531,0.00013142499983587186,"[False, False, True, True, False, False, True, True, False, False, True, True, True, False, False, False]"
+unique_units-16-4,unique_units,16,4,padded_replay,budget_exhausted,200000,0.019157221000114077,
+unique_units-16-4,unique_units,16,4,prefix_skip_replay,sat,1394,0.00013467000007949537,"[False, True, False, True, True, False, False, False, False, True, True, False, False, True, True, False]"
+unique_units-16-4,unique_units,16,4,shared_dfs,sat,357,6.525700018755742e-05,"[False, True, False, True, True, False, False, False, False, True, True, False, False, True, True, False]"
+unique_units-16-4,unique_units,16,4,shared_reverse,sat,357,6.095099979575025e-05,"[False, True, False, True, True, False, False, False, False, True, True, False, False, True, True, False]"
+unique_units-16-4,unique_units,16,4,finite_nlus_portfolio,sat,535,0.00011078400029873592,"[False, True, False, True, True, False, False, False, False, True, True, False, False, True, True, False]"
+unique_units-16-5,unique_units,16,5,padded_replay,budget_exhausted,200000,0.01884435800002393,
+unique_units-16-5,unique_units,16,5,prefix_skip_replay,sat,979,9.378000004289788e-05,"[True, True, False, True, False, False, False, False, True, True, False, True, False, False, False, False]"
+unique_units-16-5,unique_units,16,5,shared_dfs,sat,333,6.035000023985049e-05,"[True, True, False, True, False, False, False, False, True, True, False, True, False, False, False, False]"
+unique_units-16-5,unique_units,16,5,shared_reverse,sat,333,5.824699974255054e-05,"[True, True, False, True, False, False, False, False, True, True, False, True, False, False, False, False]"
+unique_units-16-5,unique_units,16,5,finite_nlus_portfolio,sat,499,0.00010315300005458994,"[True, True, False, True, False, False, False, False, True, True, False, True, False, False, False, False]"
+unique_units-16-6,unique_units,16,6,padded_replay,budget_exhausted,200000,0.01815318999979354,
+unique_units-16-6,unique_units,16,6,prefix_skip_replay,sat,1485,0.00013853599966751062,"[False, True, True, False, False, False, True, True, True, False, True, True, False, True, False, False]"
+unique_units-16-6,unique_units,16,6,shared_dfs,sat,363,6.497599997601355e-05,"[False, True, True, False, False, False, True, True, True, False, True, True, False, True, False, False]"
+unique_units-16-6,unique_units,16,6,shared_reverse,sat,363,7.284899993464933e-05,"[False, True, True, False, False, False, True, True, True, False, True, True, False, True, False, False]"
+unique_units-16-6,unique_units,16,6,finite_nlus_portfolio,sat,544,0.0001123570000345353,"[False, True, True, False, False, False, True, True, True, False, True, True, False, True, False, False]"
+unique_units-16-7,unique_units,16,7,padded_replay,budget_exhausted,200000,0.019096371000159706,
+unique_units-16-7,unique_units,16,7,prefix_skip_replay,sat,942,9.157600015896605e-05,"[True, False, True, False, False, False, True, False, False, False, False, True, True, False, False, False]"
+unique_units-16-7,unique_units,16,7,shared_dfs,sat,330,5.9127999975316925e-05,"[True, False, True, False, False, False, True, False, False, False, False, True, True, False, False, False]"
+unique_units-16-7,unique_units,16,7,shared_reverse,sat,330,5.7265000123152277e-05,"[True, False, True, False, False, False, True, False, False, False, False, True, True, False, False, False]"
+unique_units-16-7,unique_units,16,7,finite_nlus_portfolio,sat,495,0.00010042900021289825,"[True, False, True, False, False, False, True, False, False, False, False, True, True, False, False, False]"
+unique_units-16-8,unique_units,16,8,padded_replay,budget_exhausted,200000,0.018705881999721896,
+unique_units-16-8,unique_units,16,8,prefix_skip_replay,sat,1628,0.0001539980003144592,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+unique_units-16-8,unique_units,16,8,shared_dfs,sat,370,0.000788000000284228,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+unique_units-16-8,unique_units,16,8,shared_reverse,sat,370,6.363500006045797e-05,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+unique_units-16-8,unique_units,16,8,finite_nlus_portfolio,sat,555,0.00011319799978082301,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+unique_units-16-9,unique_units,16,9,padded_replay,budget_exhausted,200000,0.01924140700020871,
+unique_units-16-9,unique_units,16,9,prefix_skip_replay,sat,1594,0.0001497530001870473,"[True, True, True, False, False, False, True, True, False, True, False, True, False, True, True, False]"
+unique_units-16-9,unique_units,16,9,shared_dfs,sat,370,0.0002211790001638292,"[True, True, True, False, False, False, True, True, False, True, False, True, False, True, True, False]"
+unique_units-16-9,unique_units,16,9,shared_reverse,sat,370,6.127100004960084e-05,"[True, True, True, False, False, False, True, True, False, True, False, True, False, True, True, False]"
+unique_units-16-9,unique_units,16,9,finite_nlus_portfolio,sat,555,0.00011327799984428566,"[True, True, True, False, False, False, True, True, False, True, False, True, False, True, True, False]"
+root_contradiction-8-0,root_contradiction,8,0,padded_replay,unsat,256,5.229799990047468e-05,
+root_contradiction-8-0,root_contradiction,8,0,prefix_skip_replay,unsat,1,8.410002010350581e-07,
+root_contradiction-8-0,root_contradiction,8,0,shared_dfs,unsat,1,9.420000424142927e-07,
+root_contradiction-8-0,root_contradiction,8,0,shared_reverse,unsat,1,7.310000000870787e-07,
+root_contradiction-8-0,root_contradiction,8,0,finite_nlus_portfolio,unsat,1,1.5020000319054816e-06,
+root_contradiction-8-1,root_contradiction,8,1,padded_replay,unsat,256,5.116600004839711e-05,
+root_contradiction-8-1,root_contradiction,8,1,prefix_skip_replay,unsat,1,7.410003490804229e-07,
+root_contradiction-8-1,root_contradiction,8,1,shared_dfs,unsat,1,7.91999809734989e-07,
+root_contradiction-8-1,root_contradiction,8,1,shared_reverse,unsat,1,8.209999577957205e-07,
+root_contradiction-8-1,root_contradiction,8,1,finite_nlus_portfolio,unsat,1,1.231999704032205e-06,
+root_contradiction-8-2,root_contradiction,8,2,padded_replay,unsat,256,5.1266000355099095e-05,
+root_contradiction-8-2,root_contradiction,8,2,prefix_skip_replay,unsat,1,6.609998308704235e-07,
+root_contradiction-8-2,root_contradiction,8,2,shared_dfs,unsat,1,7.610001375724096e-07,
+root_contradiction-8-2,root_contradiction,8,2,shared_reverse,unsat,1,7.310000000870787e-07,
+root_contradiction-8-2,root_contradiction,8,2,finite_nlus_portfolio,unsat,1,1.2119999155402184e-06,
+root_contradiction-8-3,root_contradiction,8,3,padded_replay,unsat,256,5.032499984736205e-05,
+root_contradiction-8-3,root_contradiction,8,3,prefix_skip_replay,unsat,1,6.310001481324434e-07,
+root_contradiction-8-3,root_contradiction,8,3,shared_dfs,unsat,1,9.320001481682993e-07,
+root_contradiction-8-3,root_contradiction,8,3,shared_reverse,unsat,1,8.409997462877072e-07,
+root_contradiction-8-3,root_contradiction,8,3,finite_nlus_portfolio,unsat,1,1.3519997992261779e-06,
+root_contradiction-8-4,root_contradiction,8,4,padded_replay,unsat,256,0.00010714899963204516,
+root_contradiction-8-4,root_contradiction,8,4,prefix_skip_replay,unsat,1,6.81000074109761e-07,
+root_contradiction-8-4,root_contradiction,8,4,shared_dfs,unsat,1,9.119999049289618e-07,
+root_contradiction-8-4,root_contradiction,8,4,shared_reverse,unsat,1,8.309998520417139e-07,
+root_contradiction-8-4,root_contradiction,8,4,finite_nlus_portfolio,unsat,1,1.451999651180813e-06,
+root_contradiction-8-5,root_contradiction,8,5,padded_replay,unsat,256,5.1976999657199485e-05,
+root_contradiction-8-5,root_contradiction,8,5,prefix_skip_replay,unsat,1,7.009998626017477e-07,
+root_contradiction-8-5,root_contradiction,8,5,shared_dfs,unsat,1,7.210001058410853e-07,
+root_contradiction-8-5,root_contradiction,8,5,shared_reverse,unsat,1,7.40999894333072e-07,
+root_contradiction-8-5,root_contradiction,8,5,finite_nlus_portfolio,unsat,1,1.0609996934363153e-06,
+root_contradiction-8-6,root_contradiction,8,6,padded_replay,unsat,256,5.052500000601867e-05,
+root_contradiction-8-6,root_contradiction,8,6,prefix_skip_replay,unsat,1,6.410000423784368e-07,
+root_contradiction-8-6,root_contradiction,8,6,shared_dfs,unsat,1,9.90999978967011e-07,
+root_contradiction-8-6,root_contradiction,8,6,shared_reverse,unsat,1,6.909999683557544e-07,
+root_contradiction-8-6,root_contradiction,8,6,finite_nlus_portfolio,unsat,1,1.0320000001229346e-06,
+root_contradiction-8-7,root_contradiction,8,7,padded_replay,unsat,256,5.065499999545864e-05,
+root_contradiction-8-7,root_contradiction,8,7,prefix_skip_replay,unsat,1,6.210002538864501e-07,
+root_contradiction-8-7,root_contradiction,8,7,shared_dfs,unsat,1,7.210001058410853e-07,
+root_contradiction-8-7,root_contradiction,8,7,shared_reverse,unsat,1,6.409995876310859e-07,
+root_contradiction-8-7,root_contradiction,8,7,finite_nlus_portfolio,unsat,1,9.520003914076369e-07,
+root_contradiction-8-8,root_contradiction,8,8,padded_replay,unsat,256,5.068599966762122e-05,
+root_contradiction-8-8,root_contradiction,8,8,prefix_skip_replay,unsat,1,6.310001481324434e-07,
+root_contradiction-8-8,root_contradiction,8,8,shared_dfs,unsat,1,7.519997780036647e-07,
+root_contradiction-8-8,root_contradiction,8,8,shared_reverse,unsat,1,6.410000423784368e-07,
+root_contradiction-8-8,root_contradiction,8,8,finite_nlus_portfolio,unsat,1,9.810000847210176e-07,
+root_contradiction-8-9,root_contradiction,8,9,padded_replay,unsat,256,7.468099965990405e-05,
+root_contradiction-8-9,root_contradiction,8,9,prefix_skip_replay,unsat,1,8.110000635497272e-07,
+root_contradiction-8-9,root_contradiction,8,9,shared_dfs,unsat,1,8.110000635497272e-07,
+root_contradiction-8-9,root_contradiction,8,9,shared_reverse,unsat,1,8.819997674436308e-07,
+root_contradiction-8-9,root_contradiction,8,9,finite_nlus_portfolio,unsat,1,1.1610000001383014e-06,
+root_contradiction-12-0,root_contradiction,12,0,padded_replay,unsat,4096,0.0009282890000577027,
+root_contradiction-12-0,root_contradiction,12,0,prefix_skip_replay,unsat,1,8.510000952810515e-07,
+root_contradiction-12-0,root_contradiction,12,0,shared_dfs,unsat,1,1.0310000106983352e-06,
+root_contradiction-12-0,root_contradiction,12,0,shared_reverse,unsat,1,9.410000529896934e-07,
+root_contradiction-12-0,root_contradiction,12,0,finite_nlus_portfolio,unsat,1,1.0795999969559489e-05,
+root_contradiction-12-1,root_contradiction,12,1,padded_replay,unsat,4096,0.0009716829999888432,
+root_contradiction-12-1,root_contradiction,12,1,prefix_skip_replay,unsat,1,8.709998837730382e-07,
+root_contradiction-12-1,root_contradiction,12,1,shared_dfs,unsat,1,8.520000847056508e-07,
+root_contradiction-12-1,root_contradiction,12,1,shared_reverse,unsat,1,9.22000253922306e-07,
+root_contradiction-12-1,root_contradiction,12,1,finite_nlus_portfolio,unsat,1,1.3720000424655154e-06,
+root_contradiction-12-2,root_contradiction,12,2,padded_replay,unsat,4096,0.0010512010003367322,
+root_contradiction-12-2,root_contradiction,12,2,prefix_skip_replay,unsat,1,1.0620001376082655e-06,
+root_contradiction-12-2,root_contradiction,12,2,shared_dfs,unsat,1,8.709998837730382e-07,
+root_contradiction-12-2,root_contradiction,12,2,shared_reverse,unsat,1,7.310000000870787e-07,
+root_contradiction-12-2,root_contradiction,12,2,finite_nlus_portfolio,unsat,1,1.321999661740847e-06,
+root_contradiction-12-3,root_contradiction,12,3,padded_replay,unsat,4096,0.0008681290000822628,
+root_contradiction-12-3,root_contradiction,12,3,prefix_skip_replay,unsat,1,7.310000000870787e-07,
+root_contradiction-12-3,root_contradiction,12,3,shared_dfs,unsat,1,6.81000074109761e-07,
+root_contradiction-12-3,root_contradiction,12,3,shared_reverse,unsat,1,7.509997885790654e-07,
+root_contradiction-12-3,root_contradiction,12,3,finite_nlus_portfolio,unsat,1,1.3819999367115088e-06,
+root_contradiction-12-4,root_contradiction,12,4,padded_replay,unsat,4096,0.0009532760000183771,
+root_contradiction-12-4,root_contradiction,12,4,prefix_skip_replay,unsat,1,7.109997568477411e-07,
+root_contradiction-12-4,root_contradiction,12,4,shared_dfs,unsat,1,7.910002750577405e-07,
+root_contradiction-12-4,root_contradiction,12,4,shared_reverse,unsat,1,6.609998308704235e-07,
+root_contradiction-12-4,root_contradiction,12,4,finite_nlus_portfolio,unsat,1,1.2120003702875692e-06,
+root_contradiction-12-5,root_contradiction,12,5,padded_replay,unsat,4096,0.0008956509996096429,
+root_contradiction-12-5,root_contradiction,12,5,prefix_skip_replay,unsat,1,7.009998626017477e-07,
+root_contradiction-12-5,root_contradiction,12,5,shared_dfs,unsat,1,7.61999672249658e-07,
+root_contradiction-12-5,root_contradiction,12,5,shared_reverse,unsat,1,7.31999989511678e-07,
+root_contradiction-12-5,root_contradiction,12,5,finite_nlus_portfolio,unsat,1,1.4120000741968397e-06,
+root_contradiction-12-6,root_contradiction,12,6,padded_replay,unsat,4096,0.0009396750001542387,
+root_contradiction-12-6,root_contradiction,12,6,prefix_skip_replay,unsat,1,7.209996510937344e-07,
+root_contradiction-12-6,root_contradiction,12,6,shared_dfs,unsat,1,7.710000318184029e-07,
+root_contradiction-12-6,root_contradiction,12,6,shared_reverse,unsat,1,7.310000000870787e-07,
+root_contradiction-12-6,root_contradiction,12,6,finite_nlus_portfolio,unsat,1,1.231999704032205e-06,
+root_contradiction-12-7,root_contradiction,12,7,padded_replay,unsat,4096,0.000903100999948947,
+root_contradiction-12-7,root_contradiction,12,7,prefix_skip_replay,unsat,1,7.009998626017477e-07,
+root_contradiction-12-7,root_contradiction,12,7,shared_dfs,unsat,1,6.81000074109761e-07,
+root_contradiction-12-7,root_contradiction,12,7,shared_reverse,unsat,1,9.320001481682993e-07,
+root_contradiction-12-7,root_contradiction,12,7,finite_nlus_portfolio,unsat,1,1.4719998944201507e-06,
+root_contradiction-12-8,root_contradiction,12,8,padded_replay,unsat,4096,0.0008922649999476562,
+root_contradiction-12-8,root_contradiction,12,8,prefix_skip_replay,unsat,1,1.082000380847603e-06,
+root_contradiction-12-8,root_contradiction,12,8,shared_dfs,unsat,1,7.809999260643963e-07,
+root_contradiction-12-8,root_contradiction,12,8,shared_reverse,unsat,1,1.1519996405695565e-06,
+root_contradiction-12-8,root_contradiction,12,8,finite_nlus_portfolio,unsat,1,1.4120000741968397e-06,
+root_contradiction-12-9,root_contradiction,12,9,padded_replay,unsat,4096,0.0009074180002244248,
+root_contradiction-12-9,root_contradiction,12,9,prefix_skip_replay,unsat,1,7.510002433264162e-07,
+root_contradiction-12-9,root_contradiction,12,9,shared_dfs,unsat,1,8.310003067890648e-07,
+root_contradiction-12-9,root_contradiction,12,9,shared_reverse,unsat,1,1.0710000424296595e-06,
+root_contradiction-12-9,root_contradiction,12,9,finite_nlus_portfolio,unsat,1,1.0595999810902867e-05,
+root_contradiction-16-0,root_contradiction,16,0,padded_replay,unsat,65536,0.014996753000104945,
+root_contradiction-16-0,root_contradiction,16,0,prefix_skip_replay,unsat,1,9.032999969349476e-06,
+root_contradiction-16-0,root_contradiction,16,0,shared_dfs,unsat,1,1.1819997780548874e-06,
+root_contradiction-16-0,root_contradiction,16,0,shared_reverse,unsat,1,8.820002221909817e-07,
+root_contradiction-16-0,root_contradiction,16,0,finite_nlus_portfolio,unsat,1,2.382999809924513e-06,
+root_contradiction-16-1,root_contradiction,16,1,padded_replay,unsat,65536,0.014782594999815046,
+root_contradiction-16-1,root_contradiction,16,1,prefix_skip_replay,unsat,1,1.2919999790028669e-06,
+root_contradiction-16-1,root_contradiction,16,1,shared_dfs,unsat,1,5.512200004886836e-05,
+root_contradiction-16-1,root_contradiction,16,1,shared_reverse,unsat,1,1.0120002116309479e-06,
+root_contradiction-16-1,root_contradiction,16,1,finite_nlus_portfolio,unsat,1,1.6320000213454477e-06,
+root_contradiction-16-2,root_contradiction,16,2,padded_replay,unsat,65536,0.015093587000137632,
+root_contradiction-16-2,root_contradiction,16,2,prefix_skip_replay,unsat,1,1.2720001905108802e-06,
+root_contradiction-16-2,root_contradiction,16,2,shared_dfs,unsat,1,1.202000021294225e-06,
+root_contradiction-16-2,root_contradiction,16,2,shared_reverse,unsat,1,1.4419997569348197e-06,
+root_contradiction-16-2,root_contradiction,16,2,finite_nlus_portfolio,unsat,1,1.89200000022538e-06,
+root_contradiction-16-3,root_contradiction,16,3,padded_replay,unsat,65536,0.014990493000368588,
+root_contradiction-16-3,root_contradiction,16,3,prefix_skip_replay,unsat,1,1.392000285704853e-06,
+root_contradiction-16-3,root_contradiction,16,3,shared_dfs,unsat,1,1.4719998944201507e-06,
+root_contradiction-16-3,root_contradiction,16,3,shared_reverse,unsat,1,9.720001798996236e-07,
+root_contradiction-16-3,root_contradiction,16,3,finite_nlus_portfolio,unsat,1,1.7630000002100132e-06,
+root_contradiction-16-4,root_contradiction,16,4,padded_replay,unsat,65536,0.015274587000021711,
+root_contradiction-16-4,root_contradiction,16,4,prefix_skip_replay,unsat,1,1.6019998838601168e-06,
+root_contradiction-16-4,root_contradiction,16,4,shared_dfs,unsat,1,1.142000201070914e-06,
+root_contradiction-16-4,root_contradiction,16,4,shared_reverse,unsat,1,1.1009997251676396e-06,
+root_contradiction-16-4,root_contradiction,16,4,finite_nlus_portfolio,unsat,1,2.2340000214171596e-06,
+root_contradiction-16-5,root_contradiction,16,5,padded_replay,unsat,65536,0.014840210000329535,
+root_contradiction-16-5,root_contradiction,16,5,prefix_skip_replay,unsat,1,1.041999894368928e-06,
+root_contradiction-16-5,root_contradiction,16,5,shared_dfs,unsat,1,1.0620001376082655e-06,
+root_contradiction-16-5,root_contradiction,16,5,shared_reverse,unsat,1,1.1319998520775698e-06,
+root_contradiction-16-5,root_contradiction,16,5,finite_nlus_portfolio,unsat,1,1.6530002540093847e-06,
+root_contradiction-16-6,root_contradiction,16,6,padded_replay,unsat,65536,0.014903764000337105,
+root_contradiction-16-6,root_contradiction,16,6,prefix_skip_replay,unsat,1,1.1010001799149904e-06,
+root_contradiction-16-6,root_contradiction,16,6,shared_dfs,unsat,1,1.1419997463235632e-06,
+root_contradiction-16-6,root_contradiction,16,6,shared_reverse,unsat,1,1.1919996723008808e-06,
+root_contradiction-16-6,root_contradiction,16,6,finite_nlus_portfolio,unsat,1,2.3329998839471955e-06,
+root_contradiction-16-7,root_contradiction,16,7,padded_replay,unsat,65536,0.015445199000168941,
+root_contradiction-16-7,root_contradiction,16,7,prefix_skip_replay,unsat,1,1.1020001693395898e-06,
+root_contradiction-16-7,root_contradiction,16,7,shared_dfs,unsat,1,1.3020003279962111e-06,
+root_contradiction-16-7,root_contradiction,16,7,shared_reverse,unsat,1,1.3819999367115088e-06,
+root_contradiction-16-7,root_contradiction,16,7,finite_nlus_portfolio,unsat,1,2.4240002858277876e-06,
+root_contradiction-16-8,root_contradiction,16,8,padded_replay,unsat,65536,0.014390772999831825,
+root_contradiction-16-8,root_contradiction,16,8,prefix_skip_replay,unsat,1,8.810002327663824e-07,
+root_contradiction-16-8,root_contradiction,16,8,shared_dfs,unsat,1,9.319996934209485e-07,
+root_contradiction-16-8,root_contradiction,16,8,shared_reverse,unsat,1,1.451999651180813e-06,
+root_contradiction-16-8,root_contradiction,16,8,finite_nlus_portfolio,unsat,1,1.1718000223481795e-05,
+root_contradiction-16-9,root_contradiction,16,9,padded_replay,unsat,65536,0.015686717000335193,
+root_contradiction-16-9,root_contradiction,16,9,prefix_skip_replay,unsat,1,2.99400016956497e-06,
+root_contradiction-16-9,root_contradiction,16,9,shared_dfs,unsat,1,2.1139999262231868e-06,
+root_contradiction-16-9,root_contradiction,16,9,shared_reverse,unsat,1,1.983000402105972e-06,
+root_contradiction-16-9,root_contradiction,16,9,finite_nlus_portfolio,unsat,1,2.4539999685657676e-06,
+easy_tautologies-8-0,easy_tautologies,8,0,padded_replay,sat,117,2.4475999907735968e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-0,easy_tautologies,8,0,prefix_skip_replay,sat,117,1.3190000117901945e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-0,easy_tautologies,8,0,shared_dfs,sat,117,2.126200024576974e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-0,easy_tautologies,8,0,shared_reverse,sat,117,1.9469000108074397e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-0,easy_tautologies,8,0,finite_nlus_portfolio,sat,175,3.700500019476749e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-1,easy_tautologies,8,1,padded_replay,sat,117,1.2689000413956819e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-1,easy_tautologies,8,1,prefix_skip_replay,sat,117,1.1948000064876396e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-1,easy_tautologies,8,1,shared_dfs,sat,117,1.758600001267041e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-1,easy_tautologies,8,1,shared_reverse,sat,117,1.7545999980939087e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-1,easy_tautologies,8,1,finite_nlus_portfolio,sat,175,5.2707999657286564e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-2,easy_tautologies,8,2,padded_replay,sat,117,1.2407999747665599e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-2,easy_tautologies,8,2,prefix_skip_replay,sat,117,6.495599973277422e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-2,easy_tautologies,8,2,shared_dfs,sat,117,1.7495999600214418e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-2,easy_tautologies,8,2,shared_reverse,sat,117,2.6419000278110616e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-2,easy_tautologies,8,2,finite_nlus_portfolio,sat,175,3.2387999908678466e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-3,easy_tautologies,8,3,padded_replay,sat,117,1.1997999990853714e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-3,easy_tautologies,8,3,prefix_skip_replay,sat,117,1.1798000286944443e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-3,easy_tautologies,8,3,shared_dfs,sat,117,1.6865999896253925e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-3,easy_tautologies,8,3,shared_reverse,sat,117,1.6574000255786814e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-3,easy_tautologies,8,3,finite_nlus_portfolio,sat,175,3.0686000172863714e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-4,easy_tautologies,8,4,padded_replay,sat,117,2.0120000044698827e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-4,easy_tautologies,8,4,prefix_skip_replay,sat,117,1.1876999906235142e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-4,easy_tautologies,8,4,shared_dfs,sat,117,1.679500019236002e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-4,easy_tautologies,8,4,shared_reverse,sat,117,1.676500005487469e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-4,easy_tautologies,8,4,finite_nlus_portfolio,sat,175,3.1536999813397415e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-5,easy_tautologies,8,5,padded_replay,sat,117,1.2177999906270998e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-5,easy_tautologies,8,5,prefix_skip_replay,sat,117,4.5017000047664624e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-5,easy_tautologies,8,5,shared_dfs,sat,117,1.6925000181799987e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-5,easy_tautologies,8,5,shared_reverse,sat,117,4.283399994164938e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-5,easy_tautologies,8,5,finite_nlus_portfolio,sat,175,7.493099974453798e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-6,easy_tautologies,8,6,padded_replay,sat,117,1.189700014947448e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-6,easy_tautologies,8,6,prefix_skip_replay,sat,117,1.1807999726443086e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-6,easy_tautologies,8,6,shared_dfs,sat,117,1.707499995973194e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-6,easy_tautologies,8,6,shared_reverse,sat,117,1.6694999885658035e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-6,easy_tautologies,8,6,finite_nlus_portfolio,sat,175,7.639399973413674e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-7,easy_tautologies,8,7,padded_replay,sat,117,2.08609999390319e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-7,easy_tautologies,8,7,prefix_skip_replay,sat,117,1.2087999948562356e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-7,easy_tautologies,8,7,shared_dfs,sat,117,1.6694999885658035e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-7,easy_tautologies,8,7,shared_reverse,sat,117,1.6725000023143366e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-7,easy_tautologies,8,7,finite_nlus_portfolio,sat,175,3.1106000278668944e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-8,easy_tautologies,8,8,padded_replay,sat,117,1.1896999694727128e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-8,easy_tautologies,8,8,prefix_skip_replay,sat,117,1.164700006484054e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-8,easy_tautologies,8,8,shared_dfs,sat,117,1.6824999875098e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-8,easy_tautologies,8,8,shared_reverse,sat,117,1.6505000075994758e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-8,easy_tautologies,8,8,finite_nlus_portfolio,sat,175,0.0001009699999485747,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-9,easy_tautologies,8,9,padded_replay,sat,117,1.2728999990940792e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-9,easy_tautologies,8,9,prefix_skip_replay,sat,117,1.1856999662995804e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-9,easy_tautologies,8,9,shared_dfs,sat,117,1.732600003379048e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-9,easy_tautologies,8,9,shared_reverse,sat,117,2.756100002443418e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-8-9,easy_tautologies,8,9,finite_nlus_portfolio,sat,175,3.176700010953937e-05,"[False, False, False, False, False, False, False, False]"
+easy_tautologies-12-0,easy_tautologies,12,0,padded_replay,sat,247,0.00010830000019268482,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-0,easy_tautologies,12,0,prefix_skip_replay,sat,247,2.2764000277675223e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-0,easy_tautologies,12,0,shared_dfs,sat,247,3.68340001841716e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-0,easy_tautologies,12,0,shared_reverse,sat,247,3.658400009953766e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-0,easy_tautologies,12,0,finite_nlus_portfolio,sat,370,7.780499981890898e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-1,easy_tautologies,12,1,padded_replay,sat,247,2.253299999210867e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-1,easy_tautologies,12,1,prefix_skip_replay,sat,247,2.2342999727698043e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-1,easy_tautologies,12,1,shared_dfs,sat,247,5.755599977419479e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-1,easy_tautologies,12,1,shared_reverse,sat,247,3.958899969802587e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-1,easy_tautologies,12,1,finite_nlus_portfolio,sat,370,6.688900020890287e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-2,easy_tautologies,12,2,padded_replay,sat,247,2.253299999210867e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-2,easy_tautologies,12,2,prefix_skip_replay,sat,247,2.2373000319930725e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-2,easy_tautologies,12,2,shared_dfs,sat,247,3.633400001490372e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-2,easy_tautologies,12,2,shared_reverse,sat,247,3.575300024749595e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-2,easy_tautologies,12,2,finite_nlus_portfolio,sat,370,6.701999973302009e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-3,easy_tautologies,12,3,padded_replay,sat,247,2.2412999896914698e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-3,easy_tautologies,12,3,prefix_skip_replay,sat,247,2.2403000002668705e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-3,easy_tautologies,12,3,shared_dfs,sat,247,4.516700028034393e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-3,easy_tautologies,12,3,shared_reverse,sat,247,3.650400003607501e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-3,easy_tautologies,12,3,finite_nlus_portfolio,sat,370,6.694000012430479e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-4,easy_tautologies,12,4,padded_replay,sat,247,2.2713999896950554e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-4,easy_tautologies,12,4,prefix_skip_replay,sat,247,2.236299997093738e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-4,easy_tautologies,12,4,shared_dfs,sat,247,3.6683999951492297e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-4,easy_tautologies,12,4,shared_reverse,sat,247,3.6994999845774146e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-4,easy_tautologies,12,4,finite_nlus_portfolio,sat,370,6.603800011362182e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-5,easy_tautologies,12,5,padded_replay,sat,247,2.3194999812403694e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-5,easy_tautologies,12,5,prefix_skip_replay,sat,247,2.2452999928646022e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-5,easy_tautologies,12,5,shared_dfs,sat,247,7.881700003053993e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-5,easy_tautologies,12,5,shared_reverse,sat,247,3.60640001417778e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-5,easy_tautologies,12,5,finite_nlus_portfolio,sat,370,7.510099976570928e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-6,easy_tautologies,12,6,padded_replay,sat,247,4.2954000036843354e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-6,easy_tautologies,12,6,prefix_skip_replay,sat,247,8.885200031727436e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-6,easy_tautologies,12,6,shared_dfs,sat,247,3.705500012074481e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-6,easy_tautologies,12,6,shared_reverse,sat,247,3.68340001841716e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-6,easy_tautologies,12,6,finite_nlus_portfolio,sat,370,6.637899969064165e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-7,easy_tautologies,12,7,padded_replay,sat,247,2.349499982301495e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-7,easy_tautologies,12,7,prefix_skip_replay,sat,247,2.3134000002755783e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-7,easy_tautologies,12,7,shared_dfs,sat,247,3.694499991979683e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-7,easy_tautologies,12,7,shared_reverse,sat,247,3.643400032160571e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-7,easy_tautologies,12,7,finite_nlus_portfolio,sat,370,8.342399996763561e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-8,easy_tautologies,12,8,padded_replay,sat,247,2.3224999949889025e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-8,easy_tautologies,12,8,prefix_skip_replay,sat,247,2.3313999918173067e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-8,easy_tautologies,12,8,shared_dfs,sat,247,3.6705000184156233e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-8,easy_tautologies,12,8,shared_reverse,sat,247,3.604299990911386e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-8,easy_tautologies,12,8,finite_nlus_portfolio,sat,370,7.365900000877446e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-9,easy_tautologies,12,9,padded_replay,sat,247,2.2944000193092506e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-9,easy_tautologies,12,9,prefix_skip_replay,sat,247,2.278400006616721e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-9,easy_tautologies,12,9,shared_dfs,sat,247,3.638499993030564e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-9,easy_tautologies,12,9,shared_reverse,sat,247,3.599399997256114e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-12-9,easy_tautologies,12,9,finite_nlus_portfolio,sat,370,7.354899980782648e-05,"[False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-0,easy_tautologies,16,0,padded_replay,sat,425,3.8917999972909456e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-0,easy_tautologies,16,0,prefix_skip_replay,sat,425,3.737599990927265e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-0,easy_tautologies,16,0,shared_dfs,sat,425,8.732899959795759e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-0,easy_tautologies,16,0,shared_reverse,sat,425,6.614799985982245e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-0,easy_tautologies,16,0,finite_nlus_portfolio,sat,637,0.00015957699997670716,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-1,easy_tautologies,16,1,padded_replay,sat,425,3.855699969790294e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-1,easy_tautologies,16,1,prefix_skip_replay,sat,425,5.4460999763250584e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-1,easy_tautologies,16,1,shared_dfs,sat,425,6.708999990223674e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-1,easy_tautologies,16,1,shared_reverse,sat,425,6.674999985989416e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-1,easy_tautologies,16,1,finite_nlus_portfolio,sat,637,0.00015977800012478838,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-2,easy_tautologies,16,2,padded_replay,sat,425,3.909799988832674e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-2,easy_tautologies,16,2,prefix_skip_replay,sat,425,3.8888000290171476e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-2,easy_tautologies,16,2,shared_dfs,sat,425,6.806100009271177e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-2,easy_tautologies,16,2,shared_reverse,sat,425,6.693900013488019e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-2,easy_tautologies,16,2,finite_nlus_portfolio,sat,637,0.00018925099993793992,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-3,easy_tautologies,16,3,padded_replay,sat,425,3.928900014216197e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-3,easy_tautologies,16,3,prefix_skip_replay,sat,425,3.842699970846297e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-3,easy_tautologies,16,3,shared_dfs,sat,425,0.0001079499998013489,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-3,easy_tautologies,16,3,shared_reverse,sat,425,6.642900007136632e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-3,easy_tautologies,16,3,finite_nlus_portfolio,sat,637,0.0001292820002163353,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-4,easy_tautologies,16,4,padded_replay,sat,425,3.839700002572499e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-4,easy_tautologies,16,4,prefix_skip_replay,sat,425,3.790600021602586e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-4,easy_tautologies,16,4,shared_dfs,sat,425,6.674999985989416e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-4,easy_tautologies,16,4,shared_reverse,sat,425,6.591800001842785e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-4,easy_tautologies,16,4,finite_nlus_portfolio,sat,637,0.00012031899996145512,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-5,easy_tautologies,16,5,padded_replay,sat,425,3.8316999962262344e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-5,easy_tautologies,16,5,prefix_skip_replay,sat,425,4.621800007953425e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-5,easy_tautologies,16,5,shared_dfs,sat,425,9.289800027545425e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-5,easy_tautologies,16,5,shared_reverse,sat,425,6.835199974375428e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-5,easy_tautologies,16,5,finite_nlus_portfolio,sat,637,0.00012827000000470434,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-6,easy_tautologies,16,6,padded_replay,sat,425,3.887799994117813e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-6,easy_tautologies,16,6,prefix_skip_replay,sat,425,7.391999997707899e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-6,easy_tautologies,16,6,shared_dfs,sat,425,6.709899980705814e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-6,easy_tautologies,16,6,shared_reverse,sat,425,6.567800028278725e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-6,easy_tautologies,16,6,finite_nlus_portfolio,sat,637,0.00012108000009902753,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-7,easy_tautologies,16,7,padded_replay,sat,425,3.8177000078576384e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-7,easy_tautologies,16,7,prefix_skip_replay,sat,425,3.807700022662175e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-7,easy_tautologies,16,7,shared_dfs,sat,425,6.794099999751779e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-7,easy_tautologies,16,7,shared_reverse,sat,425,6.653899981756695e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-7,easy_tautologies,16,7,finite_nlus_portfolio,sat,637,0.00015893599993432872,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-8,easy_tautologies,16,8,padded_replay,sat,425,4.083099975105142e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-8,easy_tautologies,16,8,prefix_skip_replay,sat,425,3.810599991993513e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-8,easy_tautologies,16,8,shared_dfs,sat,425,6.730999984938535e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-8,easy_tautologies,16,8,shared_reverse,sat,425,6.724000013491604e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-8,easy_tautologies,16,8,finite_nlus_portfolio,sat,637,0.00012083899991921498,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-9,easy_tautologies,16,9,padded_replay,sat,425,8.516700017935364e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-9,easy_tautologies,16,9,prefix_skip_replay,sat,425,3.70650000149908e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-9,easy_tautologies,16,9,shared_dfs,sat,425,6.697900016661151e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-9,easy_tautologies,16,9,shared_reverse,sat,425,6.550699981744401e-05,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+easy_tautologies-16-9,easy_tautologies,16,9,finite_nlus_portfolio,sat,637,0.00012751999975080253,"[False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]"
+planted_3sat-8-0,planted_3sat,8,0,padded_replay,sat,54081,0.004918353999983083,"[True, True, False, True, True, True, True, True]"
+planted_3sat-8-0,planted_3sat,8,0,prefix_skip_replay,sat,11433,0.001056669000263355,"[True, True, False, True, True, True, True, True]"
+planted_3sat-8-0,planted_3sat,8,0,shared_dfs,sat,2974,0.000407183999868721,"[True, True, False, True, True, True, True, True]"
+planted_3sat-8-0,planted_3sat,8,0,shared_reverse,sat,3411,0.0004469430000426655,"[True, True, True, False, True, True, True, True]"
+planted_3sat-8-0,planted_3sat,8,0,finite_nlus_portfolio,sat,4461,0.0007909749997452309,"[True, True, False, True, True, True, True, True]"
+planted_3sat-8-1,planted_3sat,8,1,padded_replay,sat,9225,0.0008149810000759317,"[False, False, True, False, False, False, False, True]"
+planted_3sat-8-1,planted_3sat,8,1,prefix_skip_replay,sat,3103,0.000291131999802019,"[False, False, True, False, False, False, False, True]"
+planted_3sat-8-1,planted_3sat,8,1,shared_dfs,sat,967,0.0001354810001430451,"[False, False, True, False, False, False, False, True]"
+planted_3sat-8-1,planted_3sat,8,1,shared_reverse,sat,2219,0.000314437000270118,"[False, False, True, False, False, False, False, True]"
+planted_3sat-8-1,planted_3sat,8,1,finite_nlus_portfolio,sat,1450,0.0002445730001454649,"[False, False, True, False, False, False, False, True]"
+planted_3sat-8-2,planted_3sat,8,2,padded_replay,sat,1834,0.0001688009997451445,"[False, False, False, False, False, True, False, True]"
+planted_3sat-8-2,planted_3sat,8,2,prefix_skip_replay,sat,1252,0.00011693299984472105,"[False, False, False, False, False, True, False, True]"
+planted_3sat-8-2,planted_3sat,8,2,shared_dfs,sat,466,7.019400027274969e-05,"[False, False, False, False, False, True, False, True]"
+planted_3sat-8-2,planted_3sat,8,2,shared_reverse,sat,864,0.00011962799999309937,"[False, True, True, True, False, False, True, False]"
+planted_3sat-8-2,planted_3sat,8,2,finite_nlus_portfolio,sat,699,0.00013540100007958245,"[False, False, False, False, False, True, False, True]"
+planted_3sat-8-3,planted_3sat,8,3,padded_replay,sat,7198,0.0006349929999487358,"[False, False, False, True, False, True, True, True]"
+planted_3sat-8-3,planted_3sat,8,3,prefix_skip_replay,sat,3481,0.00031638999962524395,"[False, False, False, True, False, True, True, True]"
+planted_3sat-8-3,planted_3sat,8,3,shared_dfs,sat,873,0.00016319199994541123,"[False, False, False, True, False, True, True, True]"
+planted_3sat-8-3,planted_3sat,8,3,shared_reverse,sat,3945,0.0005254510001577728,"[False, False, True, True, False, False, True, True]"
+planted_3sat-8-3,planted_3sat,8,3,finite_nlus_portfolio,sat,1309,0.00023730200018690084,"[False, False, False, True, False, True, True, True]"
+planted_3sat-8-4,planted_3sat,8,4,padded_replay,sat,23747,0.0021550910000769363,"[False, True, False, True, True, False, False, False]"
+planted_3sat-8-4,planted_3sat,8,4,prefix_skip_replay,sat,9113,0.0008733270001357596,"[False, True, False, True, True, False, False, False]"
+planted_3sat-8-4,planted_3sat,8,4,shared_dfs,sat,2223,0.00032426100005977787,"[False, True, False, True, True, False, False, False]"
+planted_3sat-8-4,planted_3sat,8,4,shared_reverse,sat,1056,0.00014835100000709645,"[False, True, False, True, True, False, False, False]"
+planted_3sat-8-4,planted_3sat,8,4,finite_nlus_portfolio,sat,3170,0.0005509389998223924,"[False, True, False, True, True, False, False, False]"
+planted_3sat-8-5,planted_3sat,8,5,padded_replay,sat,33243,0.0029240529997878184,"[True, False, False, True, False, False, False, False]"
+planted_3sat-8-5,planted_3sat,8,5,prefix_skip_replay,sat,5245,0.00046612200003437465,"[True, False, False, True, False, False, False, False]"
+planted_3sat-8-5,planted_3sat,8,5,shared_dfs,sat,1738,0.00022624600023846142,"[True, False, False, True, False, False, False, False]"
+planted_3sat-8-5,planted_3sat,8,5,shared_reverse,sat,451,6.566699994436931e-05,"[True, False, False, True, False, False, False, False]"
+planted_3sat-8-5,planted_3sat,8,5,finite_nlus_portfolio,sat,1355,0.00023536999970019679,"[True, False, False, True, False, False, False, False]"
+planted_3sat-8-6,planted_3sat,8,6,padded_replay,sat,22456,0.001998117999846727,"[False, True, False, False, True, True, True, True]"
+planted_3sat-8-6,planted_3sat,8,6,prefix_skip_replay,sat,7629,0.0006676409998362942,"[False, True, False, False, True, True, True, True]"
+planted_3sat-8-6,planted_3sat,8,6,shared_dfs,sat,1858,0.00026143900004171883,"[False, True, False, False, True, True, True, True]"
+planted_3sat-8-6,planted_3sat,8,6,shared_reverse,sat,1341,0.0001953999999386724,"[True, True, False, True, False, True, False, False]"
+planted_3sat-8-6,planted_3sat,8,6,finite_nlus_portfolio,sat,2787,0.0004773989999193873,"[False, True, False, False, True, True, True, True]"
+planted_3sat-8-7,planted_3sat,8,7,padded_replay,sat,39209,0.0035282800004097226,"[True, False, True, False, False, False, True, False]"
+planted_3sat-8-7,planted_3sat,8,7,prefix_skip_replay,sat,9045,0.0008128969998324465,"[True, False, True, False, False, False, True, False]"
+planted_3sat-8-7,planted_3sat,8,7,shared_dfs,sat,2505,0.0003273960001024534,"[True, False, True, False, False, False, True, False]"
+planted_3sat-8-7,planted_3sat,8,7,shared_reverse,sat,495,7.275799998751609e-05,"[True, True, True, False, False, False, False, False]"
+planted_3sat-8-7,planted_3sat,8,7,finite_nlus_portfolio,sat,1487,0.00025628100001995335,"[True, True, True, False, False, False, False, False]"
+planted_3sat-8-8,planted_3sat,8,8,padded_replay,sat,20521,0.0018319509999855654,"[False, True, False, False, True, False, False, False]"
+planted_3sat-8-8,planted_3sat,8,8,prefix_skip_replay,sat,5974,0.0005536720000236528,"[False, True, False, False, True, False, False, False]"
+planted_3sat-8-8,planted_3sat,8,8,shared_dfs,sat,1834,0.00027112299994769273,"[False, True, False, False, True, False, False, False]"
+planted_3sat-8-8,planted_3sat,8,8,shared_reverse,sat,459,7.812600006218418e-05,"[False, True, True, False, False, False, False, False]"
+planted_3sat-8-8,planted_3sat,8,8,finite_nlus_portfolio,sat,1379,0.00025436799978706404,"[False, True, True, False, False, False, False, False]"
+planted_3sat-8-9,planted_3sat,8,9,padded_replay,sat,14551,0.0012459099998523016,"[False, True, False, False, False, False, False, True]"
+planted_3sat-8-9,planted_3sat,8,9,prefix_skip_replay,sat,2689,0.00023292600008062436,"[False, True, False, False, False, False, False, True]"
+planted_3sat-8-9,planted_3sat,8,9,shared_dfs,sat,934,0.00012601699972947245,"[False, True, False, False, False, False, False, True]"
+planted_3sat-8-9,planted_3sat,8,9,shared_reverse,sat,4058,0.0005632669999613427,"[False, True, False, False, False, False, False, True]"
+planted_3sat-8-9,planted_3sat,8,9,finite_nlus_portfolio,sat,1401,0.00023222499976327526,"[False, True, False, False, False, False, False, True]"
+planted_3sat-12-0,planted_3sat,12,0,padded_replay,sat,61593,0.005439468000076886,"[False, False, False, False, False, True, True, True, False, False, False, True]"
+planted_3sat-12-0,planted_3sat,12,0,prefix_skip_replay,sat,10832,0.0009711520001474128,"[False, False, False, False, False, True, True, True, False, False, False, True]"
+planted_3sat-12-0,planted_3sat,12,0,shared_dfs,sat,2211,0.0003380319999450876,"[False, False, False, False, False, True, True, True, False, False, False, True]"
+planted_3sat-12-0,planted_3sat,12,0,shared_reverse,sat,1226,0.00018578600020191516,"[False, True, True, True, False, True, True, True, False, False, False, False]"
+planted_3sat-12-0,planted_3sat,12,0,finite_nlus_portfolio,sat,3316,0.0006506069998977182,"[False, False, False, False, False, True, True, True, False, False, False, True]"
+planted_3sat-12-1,planted_3sat,12,1,padded_replay,sat,46572,0.00412420500015287,"[False, False, False, False, True, False, False, False, True, False, False, False]"
+planted_3sat-12-1,planted_3sat,12,1,prefix_skip_replay,sat,3236,0.00029178300019339076,"[False, False, False, False, True, False, False, False, True, False, False, False]"
+planted_3sat-12-1,planted_3sat,12,1,shared_dfs,sat,1110,0.00018485500004317146,"[False, False, False, False, True, False, False, False, True, False, False, False]"
+planted_3sat-12-1,planted_3sat,12,1,shared_reverse,sat,3241,0.000561394000214932,"[False, False, False, False, True, False, False, False, True, False, False, False]"
+planted_3sat-12-1,planted_3sat,12,1,finite_nlus_portfolio,sat,1665,0.00034894800000984105,"[False, False, False, False, True, False, False, False, True, False, False, False]"
+planted_3sat-12-2,planted_3sat,12,2,padded_replay,sat,139723,0.012638369999876886,"[False, False, False, True, False, False, False, True, False, True, False, True]"
+planted_3sat-12-2,planted_3sat,12,2,prefix_skip_replay,sat,22921,0.002043344999947294,"[False, False, False, True, False, False, False, True, False, True, False, True]"
+planted_3sat-12-2,planted_3sat,12,2,shared_dfs,sat,4069,0.0006691539997518703,"[False, False, False, True, False, False, False, True, False, True, False, True]"
+planted_3sat-12-2,planted_3sat,12,2,shared_reverse,sat,12109,0.0018160370000259718,"[False, False, False, True, False, False, False, True, False, True, False, True]"
+planted_3sat-12-2,planted_3sat,12,2,finite_nlus_portfolio,sat,6103,0.001149898000221583,"[False, False, False, True, False, False, False, True, False, True, False, True]"
+planted_3sat-12-3,planted_3sat,12,3,padded_replay,budget_exhausted,200000,0.018303504999948927,
+planted_3sat-12-3,planted_3sat,12,3,prefix_skip_replay,sat,43581,0.003935575000014069,"[False, False, True, False, False, False, False, True, True, False, True, False]"
+planted_3sat-12-3,planted_3sat,12,3,shared_dfs,sat,6864,0.0010898689997702604,"[False, False, True, False, False, False, False, True, True, False, True, False]"
+planted_3sat-12-3,planted_3sat,12,3,shared_reverse,sat,5834,0.0008565920002183702,"[False, False, True, False, False, False, False, True, True, False, True, False]"
+planted_3sat-12-3,planted_3sat,12,3,finite_nlus_portfolio,sat,10296,0.0022129470003164897,"[False, False, True, False, False, False, False, True, True, False, True, False]"
+planted_3sat-12-4,planted_3sat,12,4,padded_replay,sat,7163,0.0006770049999431649,"[False, False, False, False, False, False, False, False, True, False, True, False]"
+planted_3sat-12-4,planted_3sat,12,4,prefix_skip_replay,sat,2165,0.00021858500031157746,"[False, False, False, False, False, False, False, False, True, False, True, False]"
+planted_3sat-12-4,planted_3sat,12,4,shared_dfs,sat,934,0.00014535499985868228,"[False, False, False, False, False, False, False, False, True, False, True, False]"
+planted_3sat-12-4,planted_3sat,12,4,shared_reverse,sat,8234,0.0012781979999090254,"[False, True, True, True, True, False, False, False, False, False, True, False]"
+planted_3sat-12-4,planted_3sat,12,4,finite_nlus_portfolio,sat,1401,0.0002560299999458948,"[False, False, False, False, False, False, False, False, True, False, True, False]"
+planted_3sat-12-5,planted_3sat,12,5,padded_replay,budget_exhausted,200000,0.016852559000199108,
+planted_3sat-12-5,planted_3sat,12,5,prefix_skip_replay,sat,23204,0.002151905999653536,"[False, True, False, False, True, False, False, True, True, True, False, True]"
+planted_3sat-12-5,planted_3sat,12,5,shared_dfs,sat,4772,0.0007797579996804416,"[False, True, False, False, True, False, False, True, True, True, False, True]"
+planted_3sat-12-5,planted_3sat,12,5,shared_reverse,sat,17572,0.002795912999772554,"[True, True, False, False, False, False, False, False, True, True, False, True]"
+planted_3sat-12-5,planted_3sat,12,5,finite_nlus_portfolio,sat,7158,0.001555169000312162,"[False, True, False, False, True, False, False, True, True, True, False, True]"
+planted_3sat-12-6,planted_3sat,12,6,padded_replay,budget_exhausted,200000,0.017241257000023325,
+planted_3sat-12-6,planted_3sat,12,6,prefix_skip_replay,sat,60309,0.005929064999691036,"[False, True, True, False, False, False, False, False, True, False, True, True]"
+planted_3sat-12-6,planted_3sat,12,6,shared_dfs,sat,10036,0.001513949000127468,"[False, True, True, False, False, False, False, False, True, False, True, True]"
+planted_3sat-12-6,planted_3sat,12,6,shared_reverse,sat,18194,0.0030034410001462675,"[False, True, True, True, False, False, False, False, False, False, True, True]"
+planted_3sat-12-6,planted_3sat,12,6,finite_nlus_portfolio,sat,15054,0.00282456499962791,"[False, True, True, False, False, False, False, False, True, False, True, True]"
+planted_3sat-12-7,planted_3sat,12,7,padded_replay,sat,191594,0.01644869799974913,"[False, False, True, False, False, False, True, False, False, False, False, True]"
+planted_3sat-12-7,planted_3sat,12,7,prefix_skip_replay,sat,4775,0.0004621759999281494,"[False, False, True, False, False, False, True, False, False, False, False, True]"
+planted_3sat-12-7,planted_3sat,12,7,shared_dfs,sat,1506,0.00021973699995214702,"[False, False, True, False, False, False, True, False, False, False, False, True]"
+planted_3sat-12-7,planted_3sat,12,7,shared_reverse,sat,8005,0.001129757999933645,"[False, False, True, False, False, False, True, False, False, False, False, True]"
+planted_3sat-12-7,planted_3sat,12,7,finite_nlus_portfolio,sat,2259,0.0004028580001431692,"[False, False, True, False, False, False, True, False, False, False, False, True]"
+planted_3sat-12-8,planted_3sat,12,8,padded_replay,sat,4585,0.00041213199983758386,"[False, False, False, False, False, False, False, False, False, True, True, False]"
+planted_3sat-12-8,planted_3sat,12,8,prefix_skip_replay,sat,2097,0.00019079399999100133,"[False, False, False, False, False, False, False, False, False, True, True, False]"
+planted_3sat-12-8,planted_3sat,12,8,shared_dfs,sat,858,0.0001335980000476411,"[False, False, False, False, False, False, False, False, False, True, True, False]"
+planted_3sat-12-8,planted_3sat,12,8,shared_reverse,sat,1799,0.0002693500000532367,"[False, False, True, False, True, False, True, True, False, False, False, False]"
+planted_3sat-12-8,planted_3sat,12,8,finite_nlus_portfolio,sat,1287,0.0002819790001922229,"[False, False, False, False, False, False, False, False, False, True, True, False]"
+planted_3sat-12-9,planted_3sat,12,9,padded_replay,sat,10172,0.0011488770001051307,"[False, False, False, False, False, False, False, False, True, True, True, False]"
+planted_3sat-12-9,planted_3sat,12,9,prefix_skip_replay,sat,4180,0.00043354399986128556,"[False, False, False, False, False, False, False, False, True, True, True, False]"
+planted_3sat-12-9,planted_3sat,12,9,shared_dfs,sat,1145,0.00018276099990544026,"[False, False, False, False, False, False, False, False, True, True, True, False]"
+planted_3sat-12-9,planted_3sat,12,9,shared_reverse,sat,8092,0.00123336200022095,"[False, False, False, False, False, False, False, False, True, True, True, False]"
+planted_3sat-12-9,planted_3sat,12,9,finite_nlus_portfolio,sat,1717,0.000321987999996054,"[False, False, False, False, False, False, False, False, True, True, True, False]"
+planted_3sat-16-0,planted_3sat,16,0,padded_replay,budget_exhausted,200000,0.017302308000125777,
+planted_3sat-16-0,planted_3sat,16,0,prefix_skip_replay,sat,136891,0.013044342999819492,"[False, False, True, True, True, False, False, True, False, False, True, False, False, True, True, False]"
+planted_3sat-16-0,planted_3sat,16,0,shared_dfs,sat,19944,0.0035994760000903625,"[False, False, True, True, True, False, False, True, False, False, True, False, False, True, True, False]"
+planted_3sat-16-0,planted_3sat,16,0,shared_reverse,sat,10988,0.0019403320002311375,"[True, True, True, True, True, True, True, False, True, False, False, True, False, False, False, False]"
+planted_3sat-16-0,planted_3sat,16,0,finite_nlus_portfolio,sat,29916,0.006385843999851204,"[False, False, True, True, True, False, False, True, False, False, True, False, False, True, True, False]"
+planted_3sat-16-1,planted_3sat,16,1,padded_replay,budget_exhausted,200000,0.017274106000058964,
+planted_3sat-16-1,planted_3sat,16,1,prefix_skip_replay,sat,72904,0.006624168000143982,"[False, False, True, False, True, True, True, True, False, False, True, False, False, True, False, True]"
+planted_3sat-16-1,planted_3sat,16,1,shared_dfs,sat,11559,0.002038637000168819,"[False, False, True, False, True, True, True, True, False, False, True, False, False, True, False, True]"
+planted_3sat-16-1,planted_3sat,16,1,shared_reverse,sat,5183,0.0008649149999655492,"[False, True, False, True, True, False, False, False, False, False, False, True, True, False, False, False]"
+planted_3sat-16-1,planted_3sat,16,1,finite_nlus_portfolio,sat,15551,0.0030598439998357208,"[False, True, False, True, True, False, False, False, False, False, False, True, True, False, False, False]"
+planted_3sat-16-2,planted_3sat,16,2,padded_replay,budget_exhausted,200000,0.017287544999817328,
+planted_3sat-16-2,planted_3sat,16,2,prefix_skip_replay,sat,181498,0.01696305299992673,"[False, False, False, True, False, False, True, True, True, False, True, False, False, True, True, False]"
+planted_3sat-16-2,planted_3sat,16,2,shared_dfs,sat,27897,0.0049965020002673555,"[False, False, False, True, False, False, True, True, True, False, True, False, False, True, True, False]"
+planted_3sat-16-2,planted_3sat,16,2,shared_reverse,sat,45187,0.008341498000390857,"[False, False, False, True, False, False, True, True, True, False, True, False, False, True, True, False]"
+planted_3sat-16-2,planted_3sat,16,2,finite_nlus_portfolio,sat,41845,0.009473760000219045,"[False, False, False, True, False, False, True, True, True, False, True, False, False, True, True, False]"
+planted_3sat-16-3,planted_3sat,16,3,padded_replay,budget_exhausted,200000,0.0182344509998984,
+planted_3sat-16-3,planted_3sat,16,3,prefix_skip_replay,budget_exhausted,200000,0.017719907999889983,
+planted_3sat-16-3,planted_3sat,16,3,shared_dfs,sat,45491,0.0077192640001158,"[False, False, True, False, False, False, True, True, False, False, True, True, True, False, False, False]"
+planted_3sat-16-3,planted_3sat,16,3,shared_reverse,sat,8520,0.0013494350000655686,"[False, False, True, False, False, False, True, True, False, False, True, True, True, False, False, False]"
+planted_3sat-16-3,planted_3sat,16,3,finite_nlus_portfolio,sat,25562,0.005373089999920921,"[False, False, True, False, False, False, True, True, False, False, True, True, True, False, False, False]"
+planted_3sat-16-4,planted_3sat,16,4,padded_replay,budget_exhausted,200000,0.018611239999700047,
+planted_3sat-16-4,planted_3sat,16,4,prefix_skip_replay,budget_exhausted,200000,0.01818701100000908,
+planted_3sat-16-4,planted_3sat,16,4,shared_dfs,sat,41493,0.007764691999909701,"[False, True, False, False, True, False, False, False, False, True, True, False, False, True, True, False]"
+planted_3sat-16-4,planted_3sat,16,4,shared_reverse,sat,51815,0.008745288000227447,"[False, True, False, False, True, False, False, False, False, True, True, False, False, True, True, False]"
+planted_3sat-16-4,planted_3sat,16,4,finite_nlus_portfolio,sat,62239,0.013841706999755843,"[False, True, False, False, True, False, False, False, False, True, True, False, False, True, True, False]"
+planted_3sat-16-5,planted_3sat,16,5,padded_replay,budget_exhausted,200000,0.017370787999880122,
+planted_3sat-16-5,planted_3sat,16,5,prefix_skip_replay,budget_exhausted,200000,0.017574411999703443,
+planted_3sat-16-5,planted_3sat,16,5,shared_dfs,sat,76156,0.01294196099979672,"[False, True, True, True, False, True, False, False, True, True, False, True, True, True, False, False]"
+planted_3sat-16-5,planted_3sat,16,5,shared_reverse,sat,4651,0.0008101329999590234,"[True, True, False, True, False, False, False, False, True, True, False, True, False, False, False, False]"
+planted_3sat-16-5,planted_3sat,16,5,finite_nlus_portfolio,sat,13955,0.0030785920002927014,"[True, True, False, True, False, False, False, False, True, True, False, True, False, False, False, False]"
+planted_3sat-16-6,planted_3sat,16,6,padded_replay,budget_exhausted,200000,0.01725849099966581,
+planted_3sat-16-6,planted_3sat,16,6,prefix_skip_replay,budget_exhausted,200000,0.01793677099976776,
+planted_3sat-16-6,planted_3sat,16,6,shared_dfs,sat,43827,0.0075064780003231135,"[False, False, True, False, False, False, True, False, False, False, True, True, True, True, False, False]"
+planted_3sat-16-6,planted_3sat,16,6,shared_reverse,sat,9584,0.001578955000240967,"[False, False, True, False, False, False, True, True, False, False, True, True, False, False, False, False]"
+planted_3sat-16-6,planted_3sat,16,6,finite_nlus_portfolio,sat,28754,0.0060783869998886075,"[False, False, True, False, False, False, True, True, False, False, True, True, False, False, False, False]"
+planted_3sat-16-7,planted_3sat,16,7,padded_replay,budget_exhausted,200000,0.017070181999770284,
+planted_3sat-16-7,planted_3sat,16,7,prefix_skip_replay,sat,54254,0.004635774999769637,"[False, False, True, False, False, True, True, True, False, True, False, True, False, False, False, True]"
+planted_3sat-16-7,planted_3sat,16,7,shared_dfs,sat,9097,0.0015590759999213333,"[False, False, True, False, False, True, True, True, False, True, False, True, False, False, False, True]"
+planted_3sat-16-7,planted_3sat,16,7,shared_reverse,sat,1997,0.0003423479997763934,"[False, True, False, True, False, False, False, False, False, False, False, False, False, False, False, False]"
+planted_3sat-16-7,planted_3sat,16,7,finite_nlus_portfolio,sat,5993,0.0012631760000658687,"[False, True, False, True, False, False, False, False, False, False, False, False, False, False, False, False]"
+planted_3sat-16-8,planted_3sat,16,8,padded_replay,budget_exhausted,200000,0.018001916999764944,
+planted_3sat-16-8,planted_3sat,16,8,prefix_skip_replay,budget_exhausted,200000,0.018040763000044535,
+planted_3sat-16-8,planted_3sat,16,8,shared_dfs,sat,39892,0.006632890999753727,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+planted_3sat-16-8,planted_3sat,16,8,shared_reverse,sat,156685,0.026210417000129382,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+planted_3sat-16-8,planted_3sat,16,8,finite_nlus_portfolio,sat,59838,0.01246421099995132,"[False, True, True, False, False, False, False, False, False, False, True, False, True, True, True, True]"
+planted_3sat-16-9,planted_3sat,16,9,padded_replay,budget_exhausted,200000,0.016955941999640345,
+planted_3sat-16-9,planted_3sat,16,9,prefix_skip_replay,budget_exhausted,200000,0.017996478999975807,
+planted_3sat-16-9,planted_3sat,16,9,shared_dfs,sat,42633,0.0074196599998686,"[True, False, False, False, True, False, True, True, False, True, False, True, True, True, False, True]"
+planted_3sat-16-9,planted_3sat,16,9,shared_reverse,sat,29847,0.005186792999666068,"[True, False, True, False, False, False, False, False, False, False, True, False, False, False, True, False]"
+planted_3sat-16-9,planted_3sat,16,9,finite_nlus_portfolio,sat,63949,0.014966738000111945,"[True, False, False, False, True, False, True, True, False, True, False, True, True, True, False, True]"

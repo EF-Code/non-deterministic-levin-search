@@ -1,0 +1,2 @@
+# The experiment and accounting validation use only the Python standard library.
+matplotlib==3.10.8

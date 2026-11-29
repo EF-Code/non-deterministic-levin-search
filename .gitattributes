@@ -1,0 +1,2 @@
+# Preserve the CSV writer's original CRLF line endings in recorded data.
+outputs/*.csv -text whitespace=cr-at-eol

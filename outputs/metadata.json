@@ -1,0 +1,10 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cap": 200000,
+  "seeds": 10,
+  "validation_checks": 375,
+  "source_sha256": "fdded926a2a646fe81f0970d0a9da0c47f59b4a6ced3003acbcb210a36589cba",
+  "instances_sha256": "69b022e07e0a429ab789cc3fe9cd7297bba524575d1f17ed09f0ac5bf8af3973",
+  "clock": "time.perf_counter, single run per cell; wall times descriptive only"
+}

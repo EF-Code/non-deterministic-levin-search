@@ -1,0 +1,71 @@
+# Non-deterministic Levin Universal Search (NLUS)
+
+**Status: exploratory research and reproducible computational pilot.** Maintained by [EF-Code](https://github.com/EF-Code).
+
+NLUS is a research project studying program descriptions, nondeterministic branch choices, and the cost of deterministic search. The current findings establish a formal baseline and measure branch replay, prefix sharing, and finite portfolio scheduling. Novelty beyond existing universal search and backtracking has not been established.
+
+## Findings and artifacts
+
+The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 independent accounting checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
+
+- [Working paper (PDF)](manuscript.pdf) and [LaTeX source](manuscript.tex)
+- [Definitions and theoretical baseline](docs/research-note.md)
+- [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
+- [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
+
+![Pilot completion curves and portfolio work comparison](outputs/pilot.png)
+
+This is a finite, deterministic simulation study supporting development of NLUS. It does not implement an NTM as physical parallel hardware, enumerate all programs, or demonstrate a new complexity class. The two-program portfolio is an explicit finite approximation to prior-weighted scheduling, not an implementation of the ideal universal scheduler in the earlier note.
+
+## Reproduce
+
+Use Python 3.10 or newer. Run from this directory; install the optional plotting dependency before generating figures:
+
+```
+python experiment.py --cap 200000 --seeds 10
+python validate_accounting.py
+python -m pip install -r requirements-figures.txt
+python analyze.py
+pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
+pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
+```
+
+The experiment uses Python's standard library. The figure script requires matplotlib (executed with Python version recorded in outputs/metadata.json and matplotlib 3.10.8). Re-running overwrites outputs. Logical operation counts are deterministic; wall time depends on the machine.
+
+## Design
+
+120 instances: four families, n = 8, 12, 16, and seeds 0–9. Families are planted 3SAT with round(4.2 n) clauses, unique solutions encoded by unit clauses, immediate rejection by an empty clause, and tautologies. Planted formulas are conditional samples known to be satisfiable, not uniform random 3SAT. Identical root-rejection and tautology cases repeat across seeds; the 30 rows in these families are not 30 independent random instances. All formulas are exported.
+
+Each candidate program branches on Boolean values, checking whether any clause has already become false. Work counts one partial-state visit and one unit for each literal examined. Allocation, integer arithmetic, Python stack handling, final witness checking, and tape decoding are not counted in this logical measure. Whole-run wall time includes these costs and is recorded, but was measured only once per cell.
+
+Methods:
+
+- Padded replay: simulate every length-n choice tape from the root, even if a shorter prefix suffices for rejection. This intentionally weak baseline reveals padding waste.
+- Prefix-skip replay: skip all tapes extending a rejected prefix; replay ancestors on each new terminal path. This controls for padding waste.
+- Shared DFS: retain the prefix stack. This is ordinary backtracking without unit propagation or clause learning.
+- Reverse DFS: identical algorithm with reversed variable order.
+- Finite NLUS portfolio: retain both DFS states and allocate events in a 2:1 ratio, corresponding to declared prefix codes `0` and `10`. These are chosen priors in a finite dictionary, not actual source-code description lengths. Either solver can certify satisfiability or finite exhaustive UNSAT.
+
+The cutoff is 200,000 counted work units. A run completing exactly at the boundary may conservatively be recorded as budget exhausted because termination is detected on the next generator resumption. Exhausted runs never count as UNSAT. Each returned witness is checked by a separate total-assignment verifier. Exhaustive small-instance checks compare all five methods with brute force; the accounting script checks work predictions independently.
+
+## What the pilot supports
+
+The results demonstrate repeated work from branch replay, the benefit of retaining prefixes, and the possible overhead of a finite prior-weighted solver portfolio. They do not demonstrate an advantage over ordinary backtracking or modern SAT solvers. Paired comparisons exclude censored runs and are labelled accordingly. Completion curves include every planted instance.
+
+## Publication status
+
+`manuscript.tex` is a working pilot manuscript, not submission-ready. The exact work identity is elementary accounting, not an established novelty claim. The remaining scientific work is to determine whether there is a substantive new result relative to Levin Tree Search and prior universal-search implementations, then test that claim on external benchmarks with a contemporary solver baseline, memory measurements, and repeated timing. A theoretical result alone can support a paper; an implementation alone does not establish originality. An independent proof/code review and a substantive novelty assessment remain outstanding.
+
+Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
+
+## Related work
+
+- [The Program-Enumeration Bottleneck in Average-Case Complexity Theory](https://eccc.weizmann.ac.il/report/2010/034/) (Trevisan, 2010)
+- [Avoiding Simplicity Is Complex](https://eccc.weizmann.ac.il/report/2010/055/) (ECCC TR10-055, 2010, subsequent revisions)
+- [Single-Agent Policy Tree Search With Guarantees](https://arxiv.org/abs/1811.10928) (Orseau et al., 2018)
+- [Levin Tree Search with Context Models](https://www.ijcai.org/proceedings/2023/624) (Orseau, Hutter, and Lelis, 2023)
+- [Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity](https://eccc.weizmann.ac.il/report/2025/215/) (Goldberg et al., 2025/2026)
+
+## Feedback and provenance
+
+Issues with counterexamples, reproducibility failures, and relevant prior work are welcome. Report the commit, command, Python version, and instance ID where applicable. The initial manuscript and implementation were developed with OpenAI Codex assistance; the validation record describes automated checks, and independent expert review remains pending. See [citation guidance](CITATION.md).
