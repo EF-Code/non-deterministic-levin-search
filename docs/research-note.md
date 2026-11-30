@@ -1,11 +1,11 @@
 # NLUS research note: explicit paths and branch cost
 
-**Version:** 0.3 (audit revision)
+**Version:** 0.4 (binary-TM simulation revision)
 **Status:** Formal baseline, not a novelty claim
 
 ## Abstract
 
-This note gives a precise interpretation of branch-charged Non-deterministic Levin Universal Search (NLUS). A nondeterministic program together with a fixed sequence of branch choices is treated as one search candidate. A weighted universal scheduler finds any verified witness described this way with the usual Levin-style exponential dependence on description length. The resulting measure is equivalent, up to standard encoding and simulation overhead, to deterministic Levin time-bounded complexity for the same witness relation. An uncharged-choice string-description measure with consistent output across branches is related to established nondeterministic Levin-Kolmogorov complexity. A relation-search measure allowing different valid witnesses is a different object.
+This note gives a precise interpretation of branch-charged Non-deterministic Levin Universal Search (NLUS). A nondeterministic program together with a fixed sequence of branch choices is treated as one search candidate. A weighted universal scheduler finds any verified witness described this way with the usual Levin-style exponential dependence on description length. Under the explicit compiler assumptions in Proposition 2, the resulting measure agrees with deterministic Levin time-bounded complexity for the same witness relation up to the stated additive overhead. An uncharged-choice string-description measure with consistent output across branches is related to established nondeterministic Levin-Kolmogorov complexity. A relation-search measure allowing different valid witnesses is a different object.
 
 The note establishes these facts as a clean baseline. They demonstrate a formal NLUS model, but do not by themselves establish a new complexity measure.
 
@@ -126,7 +126,7 @@ For a formula $\varphi$ with $n$ variables, use a fixed program that guesses an 
 
 ## 7. Prior-work boundary and next theorem target
 
-The central branch-charged definition above reduces to deterministic \(Kt\). The branch-free, globally bounded version is already studied as nondeterministic Levin-Kolmogorov complexity. In particular, Allender's *Avoiding Simplicity Is Complex* relates \(Kt\) and \(KNt\), and later work develops \(nKt\) and coding/lower-bound characterizations.
+Under Proposition 2's compiler assumptions, the central branch-charged definition above reduces to deterministic \(Kt\) with the stated additive overhead. The branch-free, globally bounded version is already studied as nondeterministic Levin-Kolmogorov complexity. In particular, Allender's *Avoiding Simplicity Is Complex* relates \(Kt\) and \(KNt\), and later work develops \(nKt\) and coding/lower-bound characterizations.
 
 * Eric Allender, [“Avoiding Simplicity Is Complex,” ECCC TR10-055](https://eccc.weizmann.ac.il/report/2010/055/).
 * Halley Goldberg, Jinqiao Hu, Zhenjian Lu, Jingyi Lyu, and Igor Oliveira, [“Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity,” ECCC TR25-215](https://eccc.weizmann.ac.il/report/2025/215/).
@@ -137,4 +137,4 @@ A credible new NLUS result must go beyond these baseline propositions. A natural
 
 ## Computational continuation
 
-A finite pilot, raw data, validation scripts, and a working manuscript are available in [README.md](../README.md). The implemented two-program portfolio does not realize this note's unbounded universal scheduler. A separate bounded VM now implements program/candidate parsing and staged raw-code enumeration, with a matched deterministic encoded-pair control. Its equality-relation study checks semantics and accounting; it does not prove Turing universality or a new complexity advantage. The additive bounds in Proposition 2 assume specified compilers with additive description overhead and near-linear simulation time up to polynomial factors in description length; arbitrary polynomial simulation in runtime only yields weaker comparisons. The wrapper control does not discharge those assumptions. A publication must fix those machine conventions explicitly.
+A finite pilot, raw data, validation scripts, and a working manuscript are available in [README.md](../README.md). The implemented two-program portfolio does not realize this note's unbounded universal scheduler. A separate bounded VM now implements program/candidate parsing and staged raw-code enumeration, with a matched deterministic encoded-pair control. Its equality-relation study checks semantics and accounting. A separate [binary-TM compiler and proof](tm-simulation.md) now establish computational universality via the standard binary-TM model equivalence, with at most five VM transitions per source step. Neither result establishes a new complexity advantage. The additive bounds in Proposition 2 assume specified compilers with additive description overhead and near-linear simulation time up to polynomial factors in description length; arbitrary polynomial simulation in runtime only yields weaker comparisons. The wrapper control does not discharge those assumptions. A publication must fix those machine conventions explicitly.

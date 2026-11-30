@@ -22,7 +22,7 @@ The SAT pilot is a finite, deterministic simulation study supporting development
 
 `vm.py` defines a binary work-tape machine, explicit branch tapes, and a prefix-free program/candidate grammar. `bounded_search.py` enumerates raw codes and allocates verified execution by code length. `compiled_baseline.py` separately evaluates the same encoded pairs as deterministic programs, using identical code lengths and budgets. Verification consumes the allocation; finite exhaustion is always inconclusive.
 
-The equality-relation control study checks all 32,767 raw strings through length 14 and compares 510 paired traces, with zero mismatches across 3,202 transitions. All eight bounded searches agree in their deterministic statistics and outcomes. These tiny examples validate semantics and accounting; they are not a SAT benchmark or a speedup result. A universality proof and substantive research novelty remain outstanding.
+The equality-relation control study checks all 32,767 raw strings through length 14 and compares 510 paired traces, with zero mismatches across 3,202 transitions. All eight bounded searches agree in their deterministic statistics and outcomes. These tiny examples validate semantics and accounting; they are not a SAT benchmark or a speedup result. The binary-Turing-machine simulation below supplies a computational expressiveness argument. Substantive research novelty remains outstanding.
 
 ```
 python -m unittest discover -s tests -v
@@ -32,6 +32,12 @@ python bounded_search.py --input 1 --max-stage 14 --backend compiled --measure-m
 ```
 
 These commands need only Python 3.10+. The study script overwrites `vm_results/`; deterministic counts reproduce, while instrumented time and peak Python allocations may vary. See the specification for accounting boundaries and shared components in the comparison.
+
+## Binary-Turing-machine simulation
+
+A [constructive simulation theorem](docs/tm-simulation.md) and `tm_compiler.py` translate binary single-tape transition tables into the VM. An n-state source machine needs at most 9n+1 instructions; each source step uses at most five VM transitions. Halting and verification add 1+v transitions. This establishes computational universality using the standard binary-TM model equivalence, but does not establish the stronger description-length assumptions needed for Levin-complexity equivalence.
+
+The [validation record](tm_results/validation.json) covers 5,584 runs, comparing 44,584 source steps with 191,989 compiled steps at corresponding state boundaries, with zero mismatches. Reproduce it with `python tm_validation.py`. The full unit suite now has 25 tests. These are baseline correctness results, not a new complexity advantage.
 
 ## Reproduce
 

@@ -1,6 +1,6 @@
-# NLUS interpreter specification, draft 0.2
+# NLUS interpreter specification, draft 0.3
 
-Status: bounded reference implemented in `vm.py`, `compiled_baseline.py`, and `bounded_search.py`. The separate finite-pool scheduler remains in `scheduler_spec.py`. The grammar has not been proved Turing-universal, and the deterministic control is an encoded-pair interpreter, not a native-code compiler. [Control-study results](../vm_results/RESULTS.md) exercise tiny equality instances; they do not establish a performance advantage.
+Status: bounded reference implemented in `vm.py`, `compiled_baseline.py`, and `bounded_search.py`. The separate finite-pool scheduler remains in `scheduler_spec.py`. A separate [binary-TM compiler and simulation proof](tm-simulation.md) now supplies the computational universality argument. The deterministic control in `compiled_baseline.py` remains an encoded-pair interpreter, not that compiler. [Control-study results](../vm_results/RESULTS.md) exercise tiny equality instances; they do not establish a performance advantage.
 
 ## Required distinction
 
@@ -63,7 +63,7 @@ The transition evaluators are separately written. They share the parser, verifie
 
 ## Recorded measurements and reproduction
 
-Run `python -m unittest discover -s tests -v` for the full 21-test suite, then `python vm_experiments.py` to regenerate the eight-run control study and exhaustive short-code checks. The latter overwrites `vm_results/results.json` and `vm_results/RESULTS.md`. Run a single search with `python bounded_search.py --input 1 --max-stage 14 --backend branch --measure-memory`; choose `--backend compiled` for the matched control.
+Run `python -m unittest discover -s tests -v` for the full 25-test suite, then `python vm_experiments.py` to regenerate the eight-run control study and exhaustive short-code checks. The latter overwrites `vm_results/results.json` and `vm_results/RESULTS.md`. Run a single search with `python bounded_search.py --input 1 --max-stage 14 --backend branch --measure-memory`; choose `--backend compiled` for the matched control.
 
 Each search records raw code attempts (including repeated stages), supplied parser input bits, valid candidate attempts, initialization count, separate program/verifier transition counts, and per-stage allocations and completion flags. Parser input bits are an input-volume proxy, not a count of primitive parser operations. Stage records and candidate attempts expose scheduling work but do not count all host scheduling operations. Logical storage metrics are peak nonzero tape cells, output bits, and live machines (at most one). Optional `tracemalloc` records peak traced Python allocation bytes across the whole search, including enumeration and bookkeeping; it is not process RSS. Instrumented wall time includes search, parsing, initialization, and bookkeeping. One observation per cell supports reproducibility inspection, not a statistical timing comparison.
 
