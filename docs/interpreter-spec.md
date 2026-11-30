@@ -1,10 +1,10 @@
-# NLUS interpreter specification, draft 0.1
+# NLUS interpreter specification, draft 0.2
 
-Status: design for the next implementation. The finite staged scheduler in `scheduler_spec.py` is executable. The VM, parser, compiler, and program enumeration described below are not implemented or proved universal. No new benchmark results are attributed to this design.
+Status: bounded reference implemented in `vm.py`, `compiled_baseline.py`, and `bounded_search.py`. The separate finite-pool scheduler remains in `scheduler_spec.py`. The grammar has not been proved Turing-universal, and the deterministic control is an encoded-pair interpreter, not a native-code compiler. [Control-study results](../vm_results/RESULTS.md) exercise tiny equality instances; they do not establish a performance advantage.
 
 ## Required distinction
 
-The archived pilot consists of two hard-coded SAT procedures. The next interpreter will enumerate syntactically defined programs and finite choice tapes. It will report verified witness discovery or budget exhaustion. Exhausting a finite set of candidate descriptions never certifies UNSAT for an arbitrary witness relation.
+The archived pilot consists of two hard-coded SAT procedures. The bounded interpreter enumerates syntactically defined programs and finite choice tapes. It reports verified witness discovery or budget exhaustion. Exhausting a finite set of candidate descriptions never certifies UNSAT for an arbitrary witness relation.
 
 ## Program grammar
 
@@ -29,11 +29,15 @@ The fixed relation verifier V receives the immutable original input x and output
 
 Binary tape access, head movement, jumps, and output operations count as declared VM transitions. These are not claimed to have constant wall time in a Python dictionary/large-integer representation. Record host runtime and memory separately. Parsing, enumeration, initialization, and scheduling counts must also be reported.
 
+The current search harness fixes V(x,y) to binary-string equality. Verification takes one length-check transition, followed by one transition per compared bit, stopping on the first mismatch. Equal empty strings accept at the length check. `Machine` also accepts a trusted verifier factory for semantic tests; the search CLI does not yet provide a general relation interface. Initial input construction and output copying on HALT are host work outside the logical transition count. A verifier step need not have constant Python runtime; its declared granularity is part of the cost model.
+
 ## Candidate encoding and enumeration
 
 A candidate q is p || gamma(b+1) || pi, with |pi|=b. The self-delimiting program and integer plus the fixed-size suffix yield a prefix-free candidate language. There is no implicit free branch tape, time bound, or solver ordering advice.
 
-At stage s enumerate all binary strings with length <= s in length/lexicographic order, parse, and run each valid candidate afresh for at most 2^(s-|q|) transitions. Return only verifier acceptance. Stop at the declared maximum stage or global host resource cap and report the exact limiting resource. Rejected candidates can terminate their current allocation early. This simple reference repeats enumeration between stages; later caching optimizations must be measured against it.
+**Prefix-freeness proof.** If one valid program code were a prefix of another, prefix-freeness of gamma forces both to specify the same instruction count. At each instruction, four fixed opcode bits agree, and any gamma operand must agree as well. Induction through the instruction count forces the program endpoints to coincide. For candidates, the program endpoints therefore coincide, the gamma-encoded tape lengths coincide, and both remaining suffixes have that same length. A strict prefix is impossible. Rejecting invalid opcodes or targets only removes codes from this prefix-free language. This is a grammar argument for all lengths; the finite enumeration checks are supporting tests.
+
+At stage s enumerate all binary strings with length <= s in length/lexicographic order, parse, and run each valid candidate afresh for at most 2^(s-|q|) transitions. Return only verifier acceptance. Stop at the declared maximum stage, raw-code count, or transition count and report the limiting resource. The implementation has no wall-time or memory cap. A counter limit is checked before the next operation it would prohibit; acceptance on the final allowed transition succeeds. Rejected candidates can terminate their current allocation early. This simple reference repeats enumeration between stages; later caching optimizations must be measured against it.
 
 The transition guarantee is proved in research-note.md. Enumeration and host overhead are explicitly outside that guarantee and must not be omitted from performance reporting.
 
@@ -42,6 +46,10 @@ The transition guarantee is proved in research-note.md. Enumeration and host ove
 The baseline interprets the same q as a deterministic wrapper containing p and pi. It executes the same transition semantics, verifier, stage order, input, and allocation. Both paths must charge identical description lengths. Treating a path as free in one baseline, choosing different variable orders, or supplying one algorithm a better prior would invalidate the comparison.
 
 Expected baseline result: identical candidate traces and witness discovery points, modulo explicitly measured representation overhead. This equivalence is a control, not an anticipated speedup. Any future prefix sharing should be a separate algorithm with its own memory and scheduling accounting.
+
+**Transition correspondence.** Relate states with equal program counters, head positions, choice cursors, output buffers, phases, and statuses, and equal sets of nonzero tape cells. The branch interpreter stores these cells in a dictionary; the control uses a set and embeds the choice bits as an immutable integer tuple. Initialization produces related states. For each nonterminal program step, the corresponding opcode reads the same cell or constant, makes the same update, and advances to related states. Exhausted choices and out-of-range counters reject in both. HALT constructs the same verifier on identical inputs and outputs; subsequent verifier states and statuses agree inductively. Hence corresponding executions agree at every transition, including termination, under a deterministic verifier. With the shared encoding and schedule, witness discovery points agree as well. This elementary correspondence concerns these two interpreters; it does not prove the compiler assumptions of Proposition 2 in the research note.
+
+The transition evaluators are separately written. They share the parser, verifier, and scheduler, so agreement is not independent validation of those shared components. Expected-state tests additionally cover tape mutation, branching, output, loops, and verification boundaries.
 
 ## Acceptance criteria for the implementation
 
@@ -52,6 +60,14 @@ Expected baseline result: identical candidate traces and witness discovery point
 5. Trace equivalence between branch execution and deterministic encoded-pair execution, including verifier transitions.
 6. Measured allocations satisfy the per-stage Kraft bound and cumulative target bound over finite examples with divergent competitors.
 7. Report source/input hashes, code lengths, simulated transitions, enumeration work, peak live state/storage, and wall time. Initial trials use stages small enough to exhaustively inspect.
+
+## Recorded measurements and reproduction
+
+Run `python -m unittest discover -s tests -v` for the full 21-test suite, then `python vm_experiments.py` to regenerate the eight-run control study and exhaustive short-code checks. The latter overwrites `vm_results/results.json` and `vm_results/RESULTS.md`. Run a single search with `python bounded_search.py --input 1 --max-stage 14 --backend branch --measure-memory`; choose `--backend compiled` for the matched control.
+
+Each search records raw code attempts (including repeated stages), supplied parser input bits, valid candidate attempts, initialization count, separate program/verifier transition counts, and per-stage allocations and completion flags. Parser input bits are an input-volume proxy, not a count of primitive parser operations. Stage records and candidate attempts expose scheduling work but do not count all host scheduling operations. Logical storage metrics are peak nonzero tape cells, output bits, and live machines (at most one). Optional `tracemalloc` records peak traced Python allocation bytes across the whole search, including enumeration and bookkeeping; it is not process RSS. Instrumented wall time includes search, parsing, initialization, and bookkeeping. One observation per cell supports reproducibility inspection, not a statistical timing comparison.
+
+The study checks 32,767 strings through length 14, yielding 142 program codes and 170 candidate codes. Its 510 paired traces match for 3,202 transitions, with a cap of 20 per trace. Eight searches agree in all deterministic counters and outcomes. Accepted equality examples have zero choice bits; explicit branch examples are covered by semantic tests. Infinite loops in the enumerated language are allocation-bounded. No finite study establishes general termination or universality.
 
 ## Memory premise
 

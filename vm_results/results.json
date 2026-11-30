@@ -1,0 +1,1134 @@
+{
+  "python": "3.12.14",
+  "relation": "binary string equality",
+  "max_stage": 14,
+  "max_raw_codes": 200000,
+  "max_transitions": 100000,
+  "grammar_checked_strings": 32767,
+  "valid_programs": 142,
+  "valid_candidates": 170,
+  "paired_traces": 510,
+  "paired_trace_transitions": 3202,
+  "trace_step_cap": 20,
+  "trace_mismatches": 0,
+  "source_sha256": {
+    "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992",
+    "compiled_baseline.py": "bbd8b36521c845a778521a46548b9fe88197384d5cbdbb94586e3b7b604c4ef2",
+    "bounded_search.py": "cb582ea85bd573d8e861655eedb989949acb539b5fb826936193715db34c7b06",
+    "vm_experiments.py": "11595fbedfb482a4ad3d6fa4e91a61dc6bb758760fbb20b1fee634605a32e010"
+  },
+  "runs": [
+    {
+      "status": "accepted",
+      "limit": null,
+      "stage": 9,
+      "code": "01010011",
+      "witness": "",
+      "backend": "branch",
+      "stats": {
+        "raw_codes": 1352,
+        "parse_input_bits": 8378,
+        "valid_candidates": 16,
+        "initializations": 16,
+        "transitions": 23,
+        "program_steps": 22,
+        "verifier_steps": 1,
+        "peak_nonzero_cells": 1,
+        "peak_output_bits": 1,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 16,
+            "transitions": 15,
+            "raw_codes": 339,
+            "valid_candidates": 8,
+            "complete": false
+          }
+        ]
+      },
+      "wall_seconds": 0.009779747000720818,
+      "peak_python_bytes": 5505,
+      "input": "",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "winning_runtime": 2,
+      "winning_choice_bits": 0,
+      "transition_bound_strict": 2048,
+      "winning_code_length": 8
+    },
+    {
+      "status": "accepted",
+      "limit": null,
+      "stage": 9,
+      "code": "01010011",
+      "witness": "",
+      "backend": "compiled",
+      "stats": {
+        "raw_codes": 1352,
+        "parse_input_bits": 8378,
+        "valid_candidates": 16,
+        "initializations": 16,
+        "transitions": 23,
+        "program_steps": 22,
+        "verifier_steps": 1,
+        "peak_nonzero_cells": 1,
+        "peak_output_bits": 1,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 16,
+            "transitions": 15,
+            "raw_codes": 339,
+            "valid_candidates": 8,
+            "complete": false
+          }
+        ]
+      },
+      "wall_seconds": 0.009815050001634518,
+      "peak_python_bytes": 6249,
+      "input": "",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "winning_runtime": 2,
+      "winning_choice_bits": 0,
+      "transition_bound_strict": 2048,
+      "winning_code_length": 8
+    },
+    {
+      "status": "accepted",
+      "limit": null,
+      "stage": 14,
+      "code": "011011110011",
+      "witness": "0",
+      "backend": "branch",
+      "stats": {
+        "raw_codes": 38627,
+        "parse_input_bits": 422804,
+        "valid_candidates": 456,
+        "initializations": 456,
+        "transitions": 872,
+        "program_steps": 838,
+        "verifier_steps": 34,
+        "peak_nonzero_cells": 2,
+        "peak_output_bits": 2,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 18,
+            "transitions": 17,
+            "raw_codes": 1023,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 10,
+            "allocated": 36,
+            "transitions": 19,
+            "raw_codes": 2047,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 11,
+            "allocated": 88,
+            "transitions": 39,
+            "raw_codes": 4095,
+            "valid_candidates": 26,
+            "complete": true
+          },
+          {
+            "stage": 12,
+            "allocated": 276,
+            "transitions": 163,
+            "raw_codes": 8191,
+            "valid_candidates": 126,
+            "complete": true
+          },
+          {
+            "stage": 13,
+            "allocated": 592,
+            "transitions": 311,
+            "raw_codes": 16383,
+            "valid_candidates": 166,
+            "complete": true
+          },
+          {
+            "stage": 14,
+            "allocated": 1040,
+            "transitions": 315,
+            "raw_codes": 5875,
+            "valid_candidates": 110,
+            "complete": false
+          }
+        ]
+      },
+      "wall_seconds": 0.34382442200148944,
+      "peak_python_bytes": 7541,
+      "input": "0",
+      "input_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "winning_runtime": 4,
+      "winning_choice_bits": 0,
+      "transition_bound_strict": 65536,
+      "winning_code_length": 12
+    },
+    {
+      "status": "accepted",
+      "limit": null,
+      "stage": 14,
+      "code": "011011110011",
+      "witness": "0",
+      "backend": "compiled",
+      "stats": {
+        "raw_codes": 38627,
+        "parse_input_bits": 422804,
+        "valid_candidates": 456,
+        "initializations": 456,
+        "transitions": 872,
+        "program_steps": 838,
+        "verifier_steps": 34,
+        "peak_nonzero_cells": 2,
+        "peak_output_bits": 2,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 18,
+            "transitions": 17,
+            "raw_codes": 1023,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 10,
+            "allocated": 36,
+            "transitions": 19,
+            "raw_codes": 2047,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 11,
+            "allocated": 88,
+            "transitions": 39,
+            "raw_codes": 4095,
+            "valid_candidates": 26,
+            "complete": true
+          },
+          {
+            "stage": 12,
+            "allocated": 276,
+            "transitions": 163,
+            "raw_codes": 8191,
+            "valid_candidates": 126,
+            "complete": true
+          },
+          {
+            "stage": 13,
+            "allocated": 592,
+            "transitions": 311,
+            "raw_codes": 16383,
+            "valid_candidates": 166,
+            "complete": true
+          },
+          {
+            "stage": 14,
+            "allocated": 1040,
+            "transitions": 315,
+            "raw_codes": 5875,
+            "valid_candidates": 110,
+            "complete": false
+          }
+        ]
+      },
+      "wall_seconds": 0.3498815419989114,
+      "peak_python_bytes": 40517,
+      "input": "0",
+      "input_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "winning_runtime": 4,
+      "winning_choice_bits": 0,
+      "transition_bound_strict": 65536,
+      "winning_code_length": 12
+    },
+    {
+      "status": "accepted",
+      "limit": null,
+      "stage": 14,
+      "code": "011100010011",
+      "witness": "1",
+      "backend": "branch",
+      "stats": {
+        "raw_codes": 38659,
+        "parse_input_bits": 423188,
+        "valid_candidates": 464,
+        "initializations": 464,
+        "transitions": 896,
+        "program_steps": 860,
+        "verifier_steps": 36,
+        "peak_nonzero_cells": 3,
+        "peak_output_bits": 2,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 18,
+            "transitions": 17,
+            "raw_codes": 1023,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 10,
+            "allocated": 36,
+            "transitions": 19,
+            "raw_codes": 2047,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 11,
+            "allocated": 88,
+            "transitions": 39,
+            "raw_codes": 4095,
+            "valid_candidates": 26,
+            "complete": true
+          },
+          {
+            "stage": 12,
+            "allocated": 276,
+            "transitions": 163,
+            "raw_codes": 8191,
+            "valid_candidates": 126,
+            "complete": true
+          },
+          {
+            "stage": 13,
+            "allocated": 592,
+            "transitions": 311,
+            "raw_codes": 16383,
+            "valid_candidates": 166,
+            "complete": true
+          },
+          {
+            "stage": 14,
+            "allocated": 1072,
+            "transitions": 339,
+            "raw_codes": 5907,
+            "valid_candidates": 118,
+            "complete": false
+          }
+        ]
+      },
+      "wall_seconds": 0.33225153099920135,
+      "peak_python_bytes": 7541,
+      "input": "1",
+      "input_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "winning_runtime": 4,
+      "winning_choice_bits": 0,
+      "transition_bound_strict": 65536,
+      "winning_code_length": 12
+    },
+    {
+      "status": "accepted",
+      "limit": null,
+      "stage": 14,
+      "code": "011100010011",
+      "witness": "1",
+      "backend": "compiled",
+      "stats": {
+        "raw_codes": 38659,
+        "parse_input_bits": 423188,
+        "valid_candidates": 464,
+        "initializations": 464,
+        "transitions": 896,
+        "program_steps": 860,
+        "verifier_steps": 36,
+        "peak_nonzero_cells": 3,
+        "peak_output_bits": 2,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 18,
+            "transitions": 17,
+            "raw_codes": 1023,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 10,
+            "allocated": 36,
+            "transitions": 19,
+            "raw_codes": 2047,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 11,
+            "allocated": 88,
+            "transitions": 39,
+            "raw_codes": 4095,
+            "valid_candidates": 26,
+            "complete": true
+          },
+          {
+            "stage": 12,
+            "allocated": 276,
+            "transitions": 163,
+            "raw_codes": 8191,
+            "valid_candidates": 126,
+            "complete": true
+          },
+          {
+            "stage": 13,
+            "allocated": 592,
+            "transitions": 311,
+            "raw_codes": 16383,
+            "valid_candidates": 166,
+            "complete": true
+          },
+          {
+            "stage": 14,
+            "allocated": 1072,
+            "transitions": 339,
+            "raw_codes": 5907,
+            "valid_candidates": 118,
+            "complete": false
+          }
+        ]
+      },
+      "wall_seconds": 0.3460366100007377,
+      "peak_python_bytes": 40965,
+      "input": "1",
+      "input_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "winning_runtime": 4,
+      "winning_choice_bits": 0,
+      "transition_bound_strict": 65536,
+      "winning_code_length": 12
+    },
+    {
+      "status": "budget_exhausted",
+      "limit": "max_stage",
+      "stage": 14,
+      "code": null,
+      "witness": null,
+      "backend": "branch",
+      "stats": {
+        "raw_codes": 65519,
+        "parse_input_bits": 786468,
+        "valid_candidates": 516,
+        "initializations": 516,
+        "transitions": 992,
+        "program_steps": 948,
+        "verifier_steps": 44,
+        "peak_nonzero_cells": 4,
+        "peak_output_bits": 2,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 18,
+            "transitions": 17,
+            "raw_codes": 1023,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 10,
+            "allocated": 36,
+            "transitions": 19,
+            "raw_codes": 2047,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 11,
+            "allocated": 88,
+            "transitions": 39,
+            "raw_codes": 4095,
+            "valid_candidates": 26,
+            "complete": true
+          },
+          {
+            "stage": 12,
+            "allocated": 276,
+            "transitions": 163,
+            "raw_codes": 8191,
+            "valid_candidates": 126,
+            "complete": true
+          },
+          {
+            "stage": 13,
+            "allocated": 592,
+            "transitions": 311,
+            "raw_codes": 16383,
+            "valid_candidates": 166,
+            "complete": true
+          },
+          {
+            "stage": 14,
+            "allocated": 1188,
+            "transitions": 435,
+            "raw_codes": 32767,
+            "valid_candidates": 170,
+            "complete": true
+          }
+        ]
+      },
+      "wall_seconds": 0.5621712669999397,
+      "peak_python_bytes": 7543,
+      "input": "01",
+      "input_sha256": "938db8c9f82c8cb58d3f3ef4fd250036a48d26a712753d2fde5abd03a85cabf4"
+    },
+    {
+      "status": "budget_exhausted",
+      "limit": "max_stage",
+      "stage": 14,
+      "code": null,
+      "witness": null,
+      "backend": "compiled",
+      "stats": {
+        "raw_codes": 65519,
+        "parse_input_bits": 786468,
+        "valid_candidates": 516,
+        "initializations": 516,
+        "transitions": 992,
+        "program_steps": 948,
+        "verifier_steps": 44,
+        "peak_nonzero_cells": 4,
+        "peak_output_bits": 2,
+        "max_live_machines": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 1,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 1,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 3,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 2,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 7,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 3,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 15,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 4,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 31,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 5,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 63,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 6,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 127,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 7,
+            "allocated": 0,
+            "transitions": 0,
+            "raw_codes": 255,
+            "valid_candidates": 0,
+            "complete": true
+          },
+          {
+            "stage": 8,
+            "allocated": 8,
+            "transitions": 8,
+            "raw_codes": 511,
+            "valid_candidates": 8,
+            "complete": true
+          },
+          {
+            "stage": 9,
+            "allocated": 18,
+            "transitions": 17,
+            "raw_codes": 1023,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 10,
+            "allocated": 36,
+            "transitions": 19,
+            "raw_codes": 2047,
+            "valid_candidates": 10,
+            "complete": true
+          },
+          {
+            "stage": 11,
+            "allocated": 88,
+            "transitions": 39,
+            "raw_codes": 4095,
+            "valid_candidates": 26,
+            "complete": true
+          },
+          {
+            "stage": 12,
+            "allocated": 276,
+            "transitions": 163,
+            "raw_codes": 8191,
+            "valid_candidates": 126,
+            "complete": true
+          },
+          {
+            "stage": 13,
+            "allocated": 592,
+            "transitions": 311,
+            "raw_codes": 16383,
+            "valid_candidates": 166,
+            "complete": true
+          },
+          {
+            "stage": 14,
+            "allocated": 1188,
+            "transitions": 435,
+            "raw_codes": 32767,
+            "valid_candidates": 170,
+            "complete": true
+          }
+        ]
+      },
+      "wall_seconds": 0.6022850680019474,
+      "peak_python_bytes": 44431,
+      "input": "01",
+      "input_sha256": "938db8c9f82c8cb58d3f3ef4fd250036a48d26a712753d2fde5abd03a85cabf4"
+    }
+  ]
+}
