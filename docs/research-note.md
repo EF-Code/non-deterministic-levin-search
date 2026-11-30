@@ -1,6 +1,6 @@
 # NLUS research note: explicit paths and branch cost
 
-**Version:** 0.4 (binary-TM simulation revision)
+**Version:** 0.5 (workspace restriction revision)
 **Status:** Formal baseline, not a novelty claim
 
 ## Abstract
@@ -138,3 +138,8 @@ A credible new NLUS result must go beyond these baseline propositions. A natural
 ## Computational continuation
 
 A finite pilot, raw data, validation scripts, and a working manuscript are available in [README.md](../README.md). The implemented two-program portfolio does not realize this note's unbounded universal scheduler. A separate bounded VM now implements program/candidate parsing and staged raw-code enumeration, with a matched deterministic encoded-pair control. Its equality-relation study checks semantics and accounting. A separate [binary-TM compiler and proof](tm-simulation.md) now establish computational universality via the standard binary-TM model equivalence, with at most five VM transitions per source step. Neither result establishes a new complexity advantage. The additive bounds in Proposition 2 assume specified compilers with additive description overhead and near-linear simulation time up to polynomial factors in description length; arbitrary polynomial simulation in runtime only yields weaker comparisons. The wrapper control does not discharge those assumptions. A publication must fix those machine conventions explicitly.
+
+
+## Workspace-restricted continuation
+
+The [workspace-restriction note](workspace-bounds.md) exhibits output growth in a single live candidate and proves a conditional guarantee for a fixed cap on visited tape span plus buffered output. A feasible successful candidate of length ell and runtime t is still found within fewer than 4·2^ell·t executed transitions and separately fewer than that many guard checks, absent other limits. This follows directly from the existing stage allocation proof and is not claimed novel. It does not provide a total Python-memory bound or extend the current equality verifier to arbitrary relations. The note records a focused prior-work check and reproducible cap/guard controls.

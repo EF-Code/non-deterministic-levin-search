@@ -1,4 +1,4 @@
-# NLUS interpreter specification, draft 0.3
+# NLUS interpreter specification, draft 0.4
 
 Status: bounded reference implemented in `vm.py`, `compiled_baseline.py`, and `bounded_search.py`. The separate finite-pool scheduler remains in `scheduler_spec.py`. A separate [binary-TM compiler and simulation proof](tm-simulation.md) now supplies the computational universality argument. The deterministic control in `compiled_baseline.py` remains an encoded-pair interpreter, not that compiler. [Control-study results](../vm_results/RESULTS.md) exercise tiny equality instances; they do not establish a performance advantage.
 
@@ -37,7 +37,7 @@ A candidate q is p || gamma(b+1) || pi, with |pi|=b. The self-delimiting program
 
 **Prefix-freeness proof.** If one valid program code were a prefix of another, prefix-freeness of gamma forces both to specify the same instruction count. At each instruction, four fixed opcode bits agree, and any gamma operand must agree as well. Induction through the instruction count forces the program endpoints to coincide. For candidates, the program endpoints therefore coincide, the gamma-encoded tape lengths coincide, and both remaining suffixes have that same length. A strict prefix is impossible. Rejecting invalid opcodes or targets only removes codes from this prefix-free language. This is a grammar argument for all lengths; the finite enumeration checks are supporting tests.
 
-At stage s enumerate all binary strings with length <= s in length/lexicographic order, parse, and run each valid candidate afresh for at most 2^(s-|q|) transitions. Return only verifier acceptance. Stop at the declared maximum stage, raw-code count, or transition count and report the limiting resource. The implementation has no wall-time or memory cap. A counter limit is checked before the next operation it would prohibit; acceptance on the final allowed transition succeeds. Rejected candidates can terminate their current allocation early. This simple reference repeats enumeration between stages; later caching optimizations must be measured against it.
+At stage s enumerate all binary strings with length <= s in length/lexicographic order, parse, and run each valid candidate afresh for at most 2^(s-|q|) transitions. Return only verifier acceptance. Stop at the declared maximum stage, raw-code count, or transition count and report the limiting resource. The implementation has no wall-time or process-memory cap. An optional logical workspace cap is described below. A counter limit is checked before the next operation it would prohibit; acceptance on the final allowed transition succeeds. Rejected candidates can terminate their current allocation early. This simple reference repeats enumeration between stages; later caching optimizations must be measured against it.
 
 The transition guarantee is proved in research-note.md. Enumeration and host overhead are explicitly outside that guarantee and must not be omitted from performance reporting.
 
@@ -63,7 +63,7 @@ The transition evaluators are separately written. They share the parser, verifie
 
 ## Recorded measurements and reproduction
 
-Run `python -m unittest discover -s tests -v` for the full 25-test suite, then `python vm_experiments.py` to regenerate the eight-run control study and exhaustive short-code checks. The latter overwrites `vm_results/results.json` and `vm_results/RESULTS.md`. Run a single search with `python bounded_search.py --input 1 --max-stage 14 --backend branch --measure-memory`; choose `--backend compiled` for the matched control.
+Run `python -m unittest discover -s tests -v` for the full 32-test suite, then `python vm_experiments.py` to regenerate the eight-run control study and exhaustive short-code checks. The latter overwrites `vm_results/results.json` and `vm_results/RESULTS.md`. Run a single search with `python bounded_search.py --input 1 --max-stage 14 --backend branch --measure-memory`; choose `--backend compiled` for the matched control.
 
 Each search records raw code attempts (including repeated stages), supplied parser input bits, valid candidate attempts, initialization count, separate program/verifier transition counts, and per-stage allocations and completion flags. Parser input bits are an input-volume proxy, not a count of primitive parser operations. Stage records and candidate attempts expose scheduling work but do not count all host scheduling operations. Logical storage metrics are peak nonzero tape cells, output bits, and live machines (at most one). Optional `tracemalloc` records peak traced Python allocation bytes across the whole search, including enumeration and bookkeeping; it is not process RSS. Instrumented wall time includes search, parsing, initialization, and bookkeeping. One observation per cell supports reproducibility inspection, not a statistical timing comparison.
 
@@ -72,3 +72,9 @@ The study checks 32,767 strings through length 14, yielding 142 program codes an
 ## Memory premise
 
 Ordinary DFS stores the current path, not the entire tree. For the pilot's assignment representation its search state is O(n), excluding the formula; its two-program portfolio retains two such states. A memory-limited research question must concern concrete additional storage (many simultaneously suspended programs, checkpointed general machine states, or a cache) and include reconstruction costs. Merely retaining a DFS prefix does not supply a novel memory tradeoff.
+
+## Optional workspace restriction
+
+`--max-workspace S` enforces initial/visited tape span plus output bits before each transition. It discards only the current candidate attempt on excess and counts that event in `workspace_aborts`; every attempted guard is counted in `workspace_checks`. These do not increase executed `transitions`. `peak_workspace` is the largest admitted span-plus-output value, including initialization. Initial input excess returns `budget_exhausted` with limit `max_workspace_input` before candidate construction. With no cap, the new counters are observational and archived logical counts are unchanged.
+
+The [proof and controls](workspace-bounds.md) preserve the transition guarantee for S-feasible witnesses and separately bound guard checks. This measure includes visited zero cells but excludes descriptions, scheduler storage, Python overhead, and verifier representation overhead. The guard supports the fixed equality verifier; arbitrary verifier allocations are not covered.
