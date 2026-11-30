@@ -37,13 +37,19 @@ These commands need only Python 3.10+. The study script overwrites `vm_results/`
 
 A [constructive simulation theorem](docs/tm-simulation.md) and `tm_compiler.py` translate binary single-tape transition tables into the VM. An n-state source machine needs at most 9n+1 instructions; each source step uses at most five VM transitions. Halting and verification add 1+v transitions. This establishes computational universality using the standard binary-TM model equivalence, but does not establish the stronger description-length assumptions needed for Levin-complexity equivalence.
 
-The [validation record](tm_results/validation.json) covers 5,584 runs, comparing 44,584 source steps with 191,989 compiled steps at corresponding state boundaries, with zero mismatches. Reproduce it with `python tm_validation.py`. The compiler milestone added four tests; subsequent workspace tests bring the full suite to 32. These are baseline correctness results, not a new complexity advantage.
+The [validation record](tm_results/validation.json) covers 5,584 runs, comparing 44,584 source steps with 191,989 compiled steps at corresponding state boundaries, with zero mismatches. Reproduce it with `python tm_validation.py`. The compiler milestone added four tests; subsequent workspace and path-compiler tests bring the full suite to 38. These are baseline correctness results, not a new complexity advantage.
 
 ## Workspace-restricted search
 
 The [workspace theorem and prior-work check](docs/workspace-bounds.md) address a concrete limitation: one live candidate can still grow a large output buffer. `--max-workspace S` caps visited tape span plus output bits before each transition. For a successful candidate that fits S, the usual transition bound is preserved; guard checks have their own bound. This is not an operating-system memory limit or a new optimality claim.
 
-[Reproducible controls](workspace_results/RESULTS.md) cover 4,760 differential cases and 44 bounded searches, with zero mismatches. Run `python workspace_experiments.py` or try `python bounded_search.py --input 1 --max-workspace 5`. The full suite now has 32 tests. Archived uncapped logical counts remain reproducible; new records add guard and workspace counters.
+[Reproducible controls](workspace_results/RESULTS.md) cover 4,760 differential cases and 44 bounded searches, with zero mismatches. Run `python workspace_experiments.py` or try `python bounded_search.py --input 1 --max-workspace 5`. The full suite now has 38 tests. Archived uncapped logical counts remain reproducible; new records add guard and workspace counters.
+
+## Compiling explicit paths
+
+The [path-compilation note](docs/path-compilation.md) separates exact correspondence with the deterministic pair interpreter from compilation into CHOOSE-free VM bytecode. `path_compiler.py` embeds each finite choice tape into program control flow. Successful execution takes at most 2t−1 transitions and preserves logical workspace, with an explicit bound on code growth. This yields a weaker unconditional score comparison within this VM; the stronger additive description-overhead claim remains conditional.
+
+[Compiler controls](path_results/RESULTS.md) cover 1,310 bounded cases with zero mismatches and seven branch-dependent successful examples. Reproduce with `python path_validation.py`. Specialization is established prior art; this supplies a precise baseline, not a novelty claim.
 
 ## Reproduce
 

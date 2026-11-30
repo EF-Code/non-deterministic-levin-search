@@ -5,7 +5,7 @@
 \newtheorem{proposition}{Proposition}
 \title{Non-deterministic Levin Universal Search:\\A Pilot Study of Branch Replay and Prefix Sharing}
 \author{EF-Code \quad (working draft)}
-\date{30 November 2026 --- workspace restriction revision}
+\date{30 November 2026 --- fixed-path compilation revision}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -84,7 +84,7 @@ At stage $s$, the scheduler enumerates every binary string of length at most $s$
 
 The initial control relation is binary-string equality, with one length-check transition followed by one transition per compared bit. A separately written deterministic encoded-pair evaluator uses the same parser, code lengths, verifier, and scheduler. Related states have identical registers, output, and nonzero tape cells; checking each opcode preserves that correspondence, and identical verifier states preserve it thereafter. This elementary control does not establish the compiler overhead assumptions needed for general Levin-complexity comparisons.
 
-Exhaustive parsing of 32,767 raw strings through length 14 yields 142 program codes and 170 candidate codes. Across inputs $\epsilon$, $0$, and $1$, the two evaluators agree on 510 traces totaling 3,202 transitions, capped at 20 per trace. Four search pairs (eight runs) use maximum stage 14, 200,000 raw-code attempts, and 100,000 transitions. Both evaluators accept $\epsilon$, $0$, and $1$ after respectively 23, 872, and 896 cumulative transitions; input $01$ exhausts the stage limit after 992 transitions despite having a witness. All accepted examples use zero choice bits; explicit branch behavior is tested separately. The 32-test repository suite covers encodings, transitions, budget boundaries, scheduling, and analysis. These are correctness checks on tiny examples, not a performance advantage. Raw records include source and input hashes, logical counts, and single observations of instrumented wall time and peak traced Python allocation bytes.
+Exhaustive parsing of 32,767 raw strings through length 14 yields 142 program codes and 170 candidate codes. Across inputs $\epsilon$, $0$, and $1$, the two evaluators agree on 510 traces totaling 3,202 transitions, capped at 20 per trace. Four search pairs (eight runs) use maximum stage 14, 200,000 raw-code attempts, and 100,000 transitions. Both evaluators accept $\epsilon$, $0$, and $1$ after respectively 23, 872, and 896 cumulative transitions; input $01$ exhausts the stage limit after 992 transitions despite having a witness. All accepted examples use zero choice bits; explicit branch behavior is tested separately. The 38-test repository suite covers encodings, transitions, budget boundaries, scheduling, and analysis. These are correctness checks on tiny examples, not a performance advantage. Raw records include source and input hashes, logical counts, and single observations of instrumented wall time and peak traced Python allocation bytes.
 
 \section{Constructive binary-Turing-machine simulation}
 To establish the execution language's expressiveness, we implement a compiler from binary, two-way, single-tape transducers. A source machine has $n$ nonhalting states and halt state $n$, with the same initial tape encoding as the VM. Each state has one action for each scanned bit: write a bit, optionally emit one bit, move by $-1$, $0$, or $1$, and select the next state. There are no source branch choices in this construction.
@@ -116,6 +116,32 @@ This elementary restriction of the allocation argument provides completeness onl
 
 Validation covers 4,760 differential candidate/cap cases, with 27,684 matching admitted transitions and zero mismatches, plus 44 bounded searches with matching backend outcomes and counters. Eight uncapped runs retain the archived logical counts. At quota 65,536 the isolated output loop uses 32,772 workspace units without a cap; cap 8 blocks it after eight executed transitions and nine guard checks. These are correctness and accounting controls, not a hard-task benchmark or evidence of host-time speedup.
 
+\section{Compiling fixed paths into deterministic bytecode}
+The existing deterministic pair interpreter and a CHOOSE-free VM program are distinct reference models. In the former, the description remains $q=p\gamma(b+1)\pi$, with the same logical runtime as branch execution. Let $L_R$ be the unencoded explicit-path score and $E_R$ the fully encoded pair score. For finite $L=L_R(x)$,
+\[
+L+1\le E_R(x)\le L+2\lfloor\log_2(L+1)\rfloor+1.
+\]
+Indeed, the gamma field adds at least one bit to every pair's score, and a pair minimizing $L$ has $b\le L$. This exact-model observation does not establish invariance for an independently chosen universal machine.
+
+We also implement a bytecode compiler with the finite tape encoded in control flow. For a source program with $m$ instructions and $b$ tape bits, form one layer for each consumed-choice count $k=0,\ldots,b$. Each source instruction $i$ has entry address $2(km+i)$ and two target slots. The first copies the source action or remaps its jump; the second jumps to the appropriate continuation. CHOOSE becomes a constant write followed by a continuation in layer $k+1$. Exhausted choices and source fallthrough reach a final WRITE0/out-of-range rejection block. HALT enters the same verifier directly.
+
+\begin{samepage}
+\begin{proposition}
+The resulting program has $M=2m(b+1)+1$ instructions and no CHOOSE opcode. It preserves accepted outputs, rejection, and divergence. Successful execution takes at most $2t-1$ transitions and preserves logical tape-span-plus-output workspace. Its encoded length is $O(M\log(M+2))$ bits.
+\end{proposition}
+\begin{proof}
+At each source boundary, relate the source counter and choice cursor $(i,k)$ to target address $2(km+i)$, with identical tape, head, and output. Copying or remapping an instruction preserves this relation in one or two target steps. A selected choice is replaced by the same write and the next layer. HALT takes one step, and verifier traces coincide, giving the successful bound $2t-1$. Added jumps do not enlarge workspace. The rejection block terminates, though it may erase the current cell on a rejecting run. Nonterminating source execution maps to infinitely many nonempty target blocks. Counting fixed-width opcodes and at most $M-1$ gamma-encoded target addresses gives the length bound.
+\end{proof}
+\end{samepage}
+
+If $D_R^0$ minimizes description length plus log runtime over CHOOSE-free VM programs, this construction yields the weaker unconditional comparison
+\[
+L_R(x)\le D_R^0(x)\le O((L_R(x)+1)^2\log(L_R(x)+2)).
+\]
+The first inequality uses zero-choice embedding. For the second, a minimizing pair has $m\le |p|/4$ and $|p|+b+\lceil\log_2 t\rceil=L_R(x)$; apply the construction and runtime bound. This does not establish the stronger additive comparison assumed elsewhere, nor prove that a better compiler is impossible. Fixing part of a program's input is established specialization~\cite{jones1993}.
+
+Finite validation covers 1,310 cases with 16,091 source transitions and 21,684 target transitions, with zero mismatches at corresponding boundaries. Seven further successful examples exercise choice-dependent output. For 32 output bits, a 57-bit source program with a 65-bit tape compiles to 20,145 program bits, while execution changes from 228 to 373 transitions. This illustrates the simple compiler's expansion, not minimum description complexity or a lower bound on all deterministic encodings. The full repository suite passes 38 tests.
+
 \section{Limitations and research target}
 The shared-prefix implementation is ordinary backtracking without unit propagation or clause learning. No advantage over modern SAT solvers is demonstrated. The portfolio is finite and its code lengths are selected priors. The pilot work metric omits substantial overhead and has no memory profile; the separate VM control records traced Python allocations but no repeated timing study. Instances are small and synthetic, and some controls are intentionally easy. These limitations prevent a general performance or complexity conclusion.
 
@@ -128,5 +154,6 @@ A substantive next contribution would require a result that survives comparison 
 \bibitem{orseau2018} L. Orseau, L. H. S. Lelis, T. Lattimore, and T. Weber. \emph{Single-Agent Policy Tree Search With Guarantees}. NeurIPS, 2018. \url{https://arxiv.org/abs/1811.10928}.
 \bibitem{orseau2023} L. Orseau, M. Hutter, and L. H. S. Lelis. \emph{Levin Tree Search with Context Models}. IJCAI, 2023. \url{https://www.ijcai.org/proceedings/2023/624}.
 \bibitem{schmidhuber} J. Schmidhuber. \emph{Optimal Ordered Problem Solver}. Machine Learning 54, 211--254, 2004. Section 2.2, online exposition: \url{https://people.idsia.ch/~juergen/oopsweb/node6.html}.
+\bibitem{jones1993} N. D. Jones, C. K. Gomard, and P. Sestoft. \emph{Partial Evaluation and Automatic Program Generation}. Prentice Hall, 1993. \url{https://raspi.itu.dk/people/sestoft/pebook/pebook.html}.
 \end{thebibliography}
 \end{document}

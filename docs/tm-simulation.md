@@ -76,7 +76,7 @@ simulated candidate transitions. This follows by substituting the simulation bou
 
 ## Reproducible supporting checks
 
-Run `python tm_validation.py` to regenerate [validation.json](../tm_results/validation.json). Run `python -m unittest discover -s tests -v` for the full repository suite (32 tests after the workspace extension).
+Run `python tm_validation.py` to regenerate [validation.json](../tm_results/validation.json). Run `python -m unittest discover -s tests -v` for the full repository suite (38 tests after the workspace and path-compiler extensions).
 
 The validation enumerates all 1,296 one-nonhalting-state tables in this source model and generates 100 three-state tables with recorded seeds. Four inputs per table give 5,584 runs, each capped at 20 source transitions. It compares the full tape support, head, output, and compiled state entry after every source transition, checks the three-to-five step bound, round-trips compiled encodings, and checks the description-length bound. Halting examples also check verifier results against direct string equality. Recorded totals are 44,584 source transitions and 191,989 compiled simulation transitions, excluding the final HALT and verifier steps. There are 3,583 halted and 2,001 capped runs, with zero mismatches. Capped runs are not classified as divergent.
 
@@ -90,7 +90,7 @@ The source evaluator is separately written but shares table validation and input
 | Staged candidate-transition allocation | Kraft-bound proof and scheduler tests |
 | Binary source-table simulation | Construction and induction above; implemented compiler |
 | Computational universality | Simulation above plus standard binary-TM model equivalence |
-| Additive description-complexity comparison | Conditional on Proposition 2's compiler assumptions |
+| Description-complexity comparisons | [Exact pair correspondence and weaker native bound](path-compilation.md); Proposition 2's stronger additive comparison remains conditional |
 | General relation-search implementation | Current CLI still fixes equality |
 | New advantage over established search | Not established; requires focused prior-art assessment and a distinct result |
 
