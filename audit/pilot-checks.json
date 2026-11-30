@@ -1,0 +1,26 @@
+{
+  "audited_commit": "7cefae9b5d7cb0a56becc1254b9de4cac850a88b",
+  "python": "3.12.14",
+  "replayed_runs": 600,
+  "deterministic_mismatches": [],
+  "verified_sat_witnesses": 421,
+  "exhaustively_checked_unsat_input_ids": 30,
+  "small_solver_checks": 375,
+  "accounting": "120 independent accounting checks passed",
+  "planted_completed": {
+    "padded_replay": 17,
+    "prefix_skip_replay": 24,
+    "shared_dfs": 30,
+    "shared_reverse": 30,
+    "finite_nlus_portfolio": 30
+  },
+  "planted_replay_shared_pairs": 24,
+  "planted_replay_shared_median": 3.9158585942621467,
+  "planted_portfolio_shared_median": 1.4999850133502477,
+  "root_rejection_boundary": {
+    "0": "budget_exhausted",
+    "1": "budget_exhausted",
+    "2": "unsat"
+  },
+  "wall_time_comparison": "Excluded: original timings preserved; no repeated timing inference"
+}

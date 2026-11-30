@@ -5,7 +5,7 @@
 \newtheorem{proposition}{Proposition}
 \title{Non-deterministic Levin Universal Search:\\A Pilot Study of Branch Replay and Prefix Sharing}
 \author{EF-Code \quad (working draft)}
-\date{29 November 2026}
+\date{30 November 2026 --- audit revision}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -20,7 +20,7 @@ Operational improvements must also be compared with tree-search research. Single
 \section{Finite model}
 An input is a CNF formula $F$ with $n$ variables. A fixed branching program assigns variables in a fixed order, tries false before true, and rejects as soon as a clause is fully falsified. It returns the assignment at an accepted depth-$n$ leaf. This is a deterministic simulation of a binary nondeterministic computation tree. Partial checks inspect literals in their stored order and stop inspecting a clause at the first true or unassigned literal.
 
-One work unit is a state visit or a literal probe. This is an implementation-independent logical measure for the specified evaluator, not a Turing-machine step count or a wall-time proxy covering all costs. Tape decoding, stack operations, allocation, and final certificate verification are outside this count. Wall time is also recorded.
+One work unit is a state visit or a literal probe. This is an logical measure fixed to the specified evaluator, not a Turing-machine step count or a wall-time proxy covering all costs. Tape decoding, stack operations, allocation, and final certificate verification are outside this count. Recorded elapsed time covers the search loop and final certificate verification, but excludes initial generator construction and final generator cleanup.
 
 The pilot uses two fixed programs: forward and reverse variable order. It does not enumerate all programs and is not a realization of an unbounded universal machine. The finite portfolio allocates work events in the sequence forward, forward, reverse. Its declared prefix codes are $0$ and $10$; they specify a chosen prior, not actual implementation description lengths.
 
@@ -45,7 +45,7 @@ We generate four families at $n\in\{8,12,16\}$ and seeds 0 through 9. Planted 3S
 
 Five implementations are evaluated: padded tape replay; replay skipping a rejected prefix's extensions; shared forward DFS; shared reverse DFS; and the finite prior-weighted portfolio. All use the same partial-clause evaluator. Each run is limited to 200,000 counted work units. Budget exhaustion is recorded separately from UNSAT. Termination detection at the exact boundary is conservative. All returned assignments are checked independently.
 
-The implementation passed 375 checks against brute-force truth tables on small instances, including empty formulas and empty clauses. A separate instrumentation routine verified the proposition's two predicted work counts against executions on 120 further instances. Inputs, seeds, source and input hashes, every outcome, returned witnesses, counts, and one wall-time observation per run are exported. The supplied script reproduces all 600 runs. Timing is descriptive; no repeated-timing significance claim is made.
+The implementation passed 375 checks against brute-force truth tables on small instances, including empty formulas and empty clauses. A separate instrumentation routine checked the proposition's two predicted work counts against executions on 120 further instances. Inputs, seeds, source and input hashes, every outcome, returned witnesses, counts, and one wall-time observation per run are exported. The supplied script reproduces all 600 runs. Timing is descriptive; no repeated-timing significance claim is made.
 
 \section{Pilot results}
 Table~\ref{tab:completed} reports completed instances, including finite exhaustive UNSAT outcomes, at the common work budget. Within each family there are 30 runs per method.
@@ -72,10 +72,15 @@ On the 24 planted cases completed by both prefix-skip replay and shared DFS, the
 \caption{Left: completed planted instances versus work budget, including all 30 instances. Right: paired portfolio and forward-DFS work. Points above the diagonal use more portfolio work.}\label{fig:pilot}
 \end{figure}
 
+\section{Audit and corrected scope}
+A self-audit of the initial repository release reproduced all 600 outcomes, work counts, and witnesses. A separate total-assignment evaluator checked all 421 returned SAT witnesses, and exhaustive evaluation checked all 30 input IDs reported UNSAT; these latter inputs are repeated trivial contradictions. The headline completion counts and paired ratios were unchanged. Original measurements and timings were preserved.
+
+The analysis script now reads its budget and sample sizes from saved data and excludes censored outcomes from the paired scatter plot. The completion curves use completed work plus one to match the archived runner's conservative termination-detection convention. The theoretical note replaces its fractional-share argument with a staged candidate-code schedule and separates simulated-transition counts from enumeration and host overhead. Its additive description-complexity comparison now states the required compiler assumptions. A finite executable scheduler and a VM design specification accompany the audit; the full interpreter remains unimplemented. These changes and checks are self-review, not independent peer review.
+
 \section{Limitations and research target}
 The shared-prefix implementation is ordinary backtracking without unit propagation or clause learning. No advantage over modern SAT solvers is demonstrated. The portfolio is finite and its code lengths are selected priors. The work metric omits substantial overhead; no memory profile or repeated timing study is available. Instances are small and synthetic, and some controls are intentionally easy. These limitations prevent a general performance or complexity conclusion.
 
-A substantive next contribution would require a result that survives comparison with ordinary backtracking and established Levin Tree Search: for example, a precisely specified scheduler with a distinct resource guarantee or a reproducible empirical finding about scheduling under a fixed memory budget. This pilot does not establish such novelty. External benchmarks, stronger baselines, fully specified simulation assumptions, and independent review are needed before a submission claiming original research.
+A substantive next contribution would require a result that survives comparison with ordinary backtracking and established Levin Tree Search: for example, a precisely specified scheduler with a distinct resource guarantee or a reproducible empirical finding about scheduling under a fixed memory budget. This pilot does not establish such novelty. External benchmarks, stronger baselines, fully specified simulation assumptions, and independent review are needed before a submission claiming original research. Ordinary DFS retains only its current path; a memory study must specify additional suspended states or checkpoints and their reconstruction costs.
 
 \begin{thebibliography}{9}
 \bibitem{allender} E. Allender. \emph{Avoiding Simplicity Is Complex}. ECCC TR10-055, 2010, with subsequent revisions. \url{https://eccc.weizmann.ac.il/report/2010/055/}.
