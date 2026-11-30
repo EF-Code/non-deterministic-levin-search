@@ -57,7 +57,7 @@ python workspace_experiments.py
 python bounded_search.py --input 1 --max-stage 14 --max-workspace 5
 ```
 
-The full suite has 32 tests. The study regenerates [raw records](../workspace_results/results.json) and the [result table](../workspace_results/RESULTS.md). It covers:
+The workspace milestone passed 32 tests; the full suite now has 38 after the path-compiler extension. The study regenerates [raw records](../workspace_results/results.json) and the [result table](../workspace_results/RESULTS.md). It covers:
 
 - 4,760 differential cases from all valid candidate codes through length 14, three inputs, several caps, and both backends, with a 40-transition trace cap. The reference executes a step first and measures its resulting span/output independently of the guard's opcode prediction. There are 27,684 matching admitted transitions, 544 blocked transitions, and 1,700 excluded initial configurations, with zero mismatches.
 - 44 bounded searches on four tiny equality inputs. Both backends agree; all eight uncapped runs preserve the archived logical counters and outcomes. Per-stage Kraft bounds, guard accounting, cap adherence, and successful-target transition bounds pass.

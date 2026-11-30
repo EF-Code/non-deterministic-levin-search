@@ -1,6 +1,6 @@
 # NLUS research note: explicit paths and branch cost
 
-**Version:** 0.5 (workspace restriction revision)
+**Version:** 0.6 (fixed-path compilation revision)
 **Status:** Formal baseline, not a novelty claim
 
 ## Abstract
@@ -95,7 +95,25 @@ Kt_R(x)\le L+O(\log(L+2)).
 
 **Proof.** The zero-choice embedding gives the first bound. For the second, compile a minimizing pair. The length overhead is O(log(b+1)); taking the logarithm of the runtime overhead adds O(log(|p|+b+1) + log log(t+2)). Both are O(log(L+2)). QED.
 
-If only polynomial slowdown in runtime is assumed, additive logarithmic equivalence does not follow; constant-factor comparisons of the scores are the appropriate weaker claim. The pilot does not implement these compilers or verify their machine-level assumptions. Path encoding explains the relation to deterministic descriptions, without establishing a new complexity measure.
+If only polynomial slowdown in runtime is assumed, additive logarithmic equivalence does not follow; constant-factor comparisons of the scores are the appropriate weaker claim. The pilot does not implement compilers satisfying these stronger bounds; the concrete constructions below establish different, explicitly scoped comparisons. Path encoding explains the relation to deterministic descriptions, without establishing a new complexity measure.
+
+### Concrete comparisons for the implemented models
+
+The [fixed-path compilation note](path-compilation.md) distinguishes two unconditional statements from Proposition 2's stronger assumptions. Let E_R minimize the fully encoded pair length plus log runtime for the existing deterministic pair interpreter. Its score is exactly the fully encoded branch score, and for finite L=NLUS^path_R(x),
+
+\[
+L+1\le E_R(x)\le L+2\lfloor\log_2(L+1)\rfloor+1.
+\]
+
+This follows from identical traces and the gamma tape-length field. It is a statement about the specified deterministic interpreter, not an invariance theorem for arbitrary universal machines.
+
+The new bytecode compiler removes every CHOOSE instruction from a source program with m instructions and b choice bits by constructing 2m(b+1)+1 instructions in the existing grammar. Successful runtime is at most 2t-1, and successful logical workspace is preserved. The explicit description bound is O(m(b+1) log(m(b+1)+2)). Consequently, if D_R^0 is the minimum score for CHOOSE-free VM programs, then
+
+\[
+L\le D_R^0(x)\le O((L+1)^2\log_2(L+2)).
+\]
+
+This weaker constructive comparison does not discharge Proposition 2's additive-overhead assumptions or prove that they are impossible. The associated proof and finite checks document the distinction. Program specialization is established prior art.
 
 ## 4. Global nondeterministic-time semantics
 
