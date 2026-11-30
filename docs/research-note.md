@@ -1,17 +1,17 @@
 # NLUS research note: explicit paths and branch cost
 
-**Version:** 0.2
+**Version:** 0.3 (audit revision)
 **Status:** Formal baseline, not a novelty claim
 
 ## Abstract
 
-This note gives a precise interpretation of branch-charged Non-deterministic Levin Universal Search (NLUS). A nondeterministic program together with a fixed sequence of branch choices is treated as one search candidate. A weighted universal scheduler finds any verified witness described this way with the usual Levin-style exponential dependence on description length. The resulting measure is equivalent, up to standard encoding and simulation overhead, to deterministic Levin time-bounded complexity for the same witness relation. If branch choices are free and only the program and global running time are charged, the measure instead falls within established nondeterministic Levin-Kolmogorov complexity.
+This note gives a precise interpretation of branch-charged Non-deterministic Levin Universal Search (NLUS). A nondeterministic program together with a fixed sequence of branch choices is treated as one search candidate. A weighted universal scheduler finds any verified witness described this way with the usual Levin-style exponential dependence on description length. The resulting measure is equivalent, up to standard encoding and simulation overhead, to deterministic Levin time-bounded complexity for the same witness relation. An uncharged-choice string-description measure with consistent output across branches is related to established nondeterministic Levin-Kolmogorov complexity. A relation-search measure allowing different valid witnesses is a different object.
 
 The note establishes these facts as a clean baseline. They demonstrate a formal NLUS model, but do not by themselves establish a new complexity measure.
 
 ## 1. Model
 
-Fix a prefix-free set of program codes and a binary-choice nondeterministic machine model. Let $R(x,y)$ be a decidable witness relation: $x$ is an instance and $y$ is a valid witness when $R(x,y)=1$. The running time below includes the cost of checking $R$.
+Fix an effectively decidable prefix-free program syntax with a polynomial-time parser, and a binary-choice nondeterministic machine model. Prefix-freeness alone does not supply an effective parser or enumerator. Let $R(x,y)$ be a decidable witness relation: $x$ is an instance and $y$ is a valid witness when $R(x,y)=1$. The running time below includes the cost of checking $R$.
 
 For a program $p$ and a finite branch string $\pi\in\{0,1\}^b$, write $M_p(x;\pi)$ for the deterministic execution obtained by supplying the bits of $\pi$ whenever $p$ makes a binary nondeterministic choice. A run that requests more than $b$ choices aborts. Let $t\ge 1$ be the number of steps until the run halts and its output is checked.
 
@@ -25,63 +25,77 @@ Define the **explicit-path NLUS score**
   \ R(x,y)=1\right\}.
 \]
 
-This definition charges for one successful computation path. It places no time bound on other paths of \(p\), because those paths are not run by this candidate.
+The minimum is infinity when no witness exists; the inequalities below concern finite scores. This definition charges for one successful computation path. It places no time bound on other paths of \(p\), because those paths are not run by this candidate.
 
-## 2. Universal-search guarantee
+## 2. An explicit staged search schedule
 
-For every triple $(p,b,\pi)$, where $|\pi|=b$, assign scheduling weight
-
-\[
-  w(p,b,\pi)=c\,2^{-|p|-b}(b+1)^{-2},
-\]
-
-where \(c>0\) normalizes the total weight to at most one. This is possible because the program codes are prefix-free and
+Encode the nonnegative branch length b by the Elias gamma code of b+1: floor(log2(b+1)) zeroes followed by the binary expansion of b+1. Its length is 2 floor(log2(b+1))+1. A candidate code is
 
 \[
-  \sum_p 2^{-|p|}
-  \sum_{b\ge 0}\sum_{\pi\in\{0,1\}^b}
-       2^{-b}(b+1)^{-2}
-  \le \sum_{b\ge 0}(b+1)^{-2}<\infty.
+q=p\,\gamma(b+1)\,\pi,\qquad
+\ell(q)=|p|+b+2\lfloor\log_2(b+1)\rfloor+1.
 \]
 
-NLUS dovetails the fixed-path executions, giving each candidate its assigned share of computation. When a candidate returns a witness, NLUS checks \(R\) and halts if the check succeeds.
+The parser first consumes the complete program p, then the gamma integer, then exactly b choice bits. Reject trailing bits. The resulting candidate set Q is prefix-free: distinct programs or gamma codes cannot prefix one another, and tapes with the same b have the same length. Therefore its Kraft sum is at most one.
 
-### Theorem 1 — explicit-path search bound
+For stages s = 0, 1, 2, ...:
 
-If a candidate $(p,\pi)$ with $|\pi|=b$ produces a valid witness in $t$ steps, then the weighted scheduler finds a valid witness in
+1. Enumerate and parse all binary strings q of length at most s, in length/lexicographic order.
+2. For each valid q, start its fixed-path execution from the initial input state. Allocate at most 2^(s - ell(q)) simulated transitions, including witness verification.
+3. Return only a verified witness. A failed candidate does not imply that the relation has no witness.
+
+Each stage starts candidates afresh. A stage timeout is inconclusive. The unbounded procedure need not terminate on inputs without a witness. Finite enumeration and simulation limits only exhaust the specified search budget, not all possible programs.
+
+### Theorem 1 — simulated-transition bound
+
+If q produces a verified witness in t >= 1 simulated transitions, staged search finds some valid witness within fewer than
 
 \[
-  O\!\left(2^{|p|+b}(b+1)^2\,t\right)
+4\,2^{\ell(q)}t
+\ \le\ 8\,2^{|p|+b}(b+1)^2t
 \]
 
-steps in the ideal multitasking model. On a standard multitape implementation, include the usual universal-interpreter overhead, polynomial in the instance size and the simulated program description.
+**simulated candidate transitions**. This statement does not count enumeration, parsing, initialization, or scheduler overhead as free physical work.
 
-Equivalently, with $s=|p|+b+\lceil\log_2 t\rceil$, the guarantee is $2^s$ times a polynomial factor in the description and simulation overhead.
+**Proof.** At stage s the total allocation is bounded by
 
-**Proof.** The target candidate receives a fraction \(w(p,b,\pi)\) of scheduler time. It therefore receives its \(t\) simulated steps after at most \(t/w(p,b,\pi)\) total steps, up to normalization and simulator overhead. Substitution of the weight gives the stated bound. \(\square\)
+\[
+\sum_{q\in Q:\ell(q)\le s}2^{s-\ell(q)}\le 2^s.
+\]
 
-The factor $(b+1)^2$ pays for scheduling branch strings of every possible length while keeping the total scheduling weight finite. If the branch budget is fixed in advance, this factor can be omitted from the fixed-budget schedule.
+At s* = ell(q) + ceil(log2 t), the target receives at least t transitions. Cumulative allocation through that stage is at most 2^(s*+1)-1 < 4 times 2^ell(q) times t. Finally, 2^ell(q) <= 2 times 2^(|p|+b) times (b+1)^2. Actual execution can finish earlier than allocated. This also proves completeness for a witness with a finite code and runtime. Soundness follows from checking each returned witness. QED.
+
+Enumerating and parsing all raw strings through stage s* costs O(2^s* poly(s*)) with the stated parser assumption. Input initialization adds its own cost, for example a factor polynomial in |x| if each candidate copies its input. An actual universal interpreter must additionally charge its transition implementation costs. Thus the ideal transition bound must not be reported as a wall-time or unspecified Turing-machine bound. The executable finite-pool scheduling reference and the proposed VM are described in [interpreter-spec.md](interpreter-spec.md).
+
+This replaces the earlier fractional-share proof, which did not supply an effective scheduling and enumeration construction. The b-dependent encoding overhead is necessary to accommodate every finite tape length in one prefix-free family; for a fixed b supplied externally, tapes alone have a constant Kraft sum.
 
 ## 3. Relation to deterministic Levin complexity
 
-Let $Kt_R(x)$ be the minimum $|q|+\lceil\log t\rceil$ over deterministic programs $q$ that output some $y$ satisfying $R(x,y)$ within $t$ steps.
+Let Kt_R(x) be the minimum of |q| + ceil(log2 t) over deterministic programs producing a verified R-witness within t transitions. Include verification in both runtime conventions.
 
-### Proposition 2 — path encoding
+### Proposition 2 — compiler-dependent comparison
 
-Under a standard efficient universal-machine convention,
+The former additive comparison requires explicit compiler assumptions. Suppose fixed compilers satisfy:
+
+- A deterministic program q embeds as a zero-choice nondeterministic program with at most c extra bits and runtime at most A t.
+- A pair (p, pi), with b = |pi|, compiles to a deterministic program of length at most |p| + b + 2 floor(log2(b+1)) + c and runtime at most
 
 \[
-  \operatorname{NLUS}^{\mathrm{path}}_R(x)
-  \le Kt_R(x)+O(1),
-  \qquad
-  Kt_R(x)
-  \le \operatorname{NLUS}^{\mathrm{path}}_R(x)
-       +O(\log(\operatorname{NLUS}^{\mathrm{path}}_R(x)+2)).
+A t (|p|+b+1)^a(\log_2(t+2))^d,
 \]
 
-**Proof.** For the first inequality, a deterministic program is a nondeterministic program that makes zero choices. For the second, encode \((p,\pi)\) as a deterministic program: it simulates \(p\) while supplying the fixed choices in \(\pi\), then performs the verifier check. Pairing and universal-simulation overhead add at most logarithmic description overhead under the stated convention. \(\square\)
+where A, a, d, c are constants independent of p, pi, x, t. These are assumptions on the chosen machines, not consequences of their universality alone.
 
-Thus the branch-charged score is a useful decomposition of a deterministic witness description into a machine description, a path description, and a runtime term. It is not, by itself, a new nondeterministic complexity measure.
+For finite L = NLUS^path_R(x), these assumptions imply
+
+\[
+L\le Kt_R(x)+O(1),\qquad
+Kt_R(x)\le L+O(\log(L+2)).
+\]
+
+**Proof.** The zero-choice embedding gives the first bound. For the second, compile a minimizing pair. The length overhead is O(log(b+1)); taking the logarithm of the runtime overhead adds O(log(|p|+b+1) + log log(t+2)). Both are O(log(L+2)). QED.
+
+If only polynomial slowdown in runtime is assumed, additive logarithmic equivalence does not follow; constant-factor comparisons of the scores are the appropriate weaker claim. The pilot does not implement these compilers or verify their machine-level assumptions. Path encoding explains the relation to deterministic descriptions, without establishing a new complexity measure.
 
 ## 4. Global nondeterministic-time semantics
 
@@ -102,7 +116,7 @@ Consider an oracle that answers whether a queried branch string $\pi\in\{0,1\}^B
 
 Every deterministic algorithm requires $2^B$ oracle queries in the worst case. Exhaustive branch enumeration uses $2^B$ queries, so it is optimal in this model.
 
-**Proof.** If an algorithm stops after querying fewer than \(2^B\) strings, choose an unqueried string \(\pi^*\). The all-rejecting oracle and an oracle that accepts only on \(\pi^*\) give identical answers to every query made so far, but require different outputs. Therefore the algorithm cannot be correct on both. \(\square\)
+**Proof.** Answer zero to every query. If the algorithm stops after querying fewer than \(2^B\) strings on this transcript, choose an unqueried string \(\pi^*\). The all-rejecting oracle and an oracle that accepts only on \(\pi^*\) give identical answers to every query made so far, but require different outputs. Therefore the algorithm cannot be correct on both. \(\square\)
 
 This lower bound is deliberately limited to black-box access. It does not rule out exploiting structure in the program or its computation tree.
 
@@ -119,7 +133,7 @@ The central branch-charged definition above reduces to deterministic \(Kt\). The
 * Jinqiao Hu, Zhenjian Lu, and Igor Oliveira, [“Equivalence Between Coding and Complexity Lower Bounds,” ICALP 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol374-icalp2026/html/LIPIcs.ICALP.2026.110/LIPIcs.ICALP.2026.110.html).
 * Luca Trevisan, [“The Program-Enumeration Bottleneck in Average-Case Complexity Theory,” ECCC TR10-034](https://eccc.weizmann.ac.il/report/2010/034/), on limits to improving Levin universal search.
 
-A credible new NLUS result must go beyond Theorems 1–3. A natural target is a branch-tree parameter that captures exploitable structure—such as a verified bound on the number of reachable branch prefixes by depth—and a theorem showing when that parameter yields a deterministic search bound smaller than \(2^B T\), together with a lower bound showing the parameter is necessary in an appropriate model. Any such proposal needs a focused prior-art check on restricted nondeterminism before being presented as novel.
+A credible new NLUS result must go beyond these baseline propositions. A natural target is a branch-tree parameter that captures exploitable structure—such as a verified bound on the number of reachable branch prefixes by depth—and a theorem showing when that parameter yields a deterministic search bound smaller than \(2^B T\), together with a lower bound showing the parameter is necessary in an appropriate model. Any such proposal needs a focused prior-art check on restricted nondeterminism before being presented as novel.
 
 ## Computational continuation
 

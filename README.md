@@ -6,7 +6,7 @@ NLUS is a research project studying program descriptions, nondeterministic branc
 
 ## Findings and artifacts
 
-The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 independent accounting checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
+The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 separate instrumentation checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
 
 - [Working paper (PDF)](manuscript.pdf) and [LaTeX source](manuscript.tex)
 - [Definitions and theoretical baseline](docs/research-note.md)
@@ -36,7 +36,7 @@ The experiment uses Python's standard library. The figure script requires matplo
 
 120 instances: four families, n = 8, 12, 16, and seeds 0–9. Families are planted 3SAT with round(4.2 n) clauses, unique solutions encoded by unit clauses, immediate rejection by an empty clause, and tautologies. Planted formulas are conditional samples known to be satisfiable, not uniform random 3SAT. Identical root-rejection and tautology cases repeat across seeds; the 30 rows in these families are not 30 independent random instances. All formulas are exported.
 
-Each candidate program branches on Boolean values, checking whether any clause has already become false. Work counts one partial-state visit and one unit for each literal examined. Allocation, integer arithmetic, Python stack handling, final witness checking, and tape decoding are not counted in this logical measure. Whole-run wall time includes these costs and is recorded, but was measured only once per cell.
+Each candidate program branches on Boolean values, checking whether any clause has already become false. Work counts one partial-state visit and one unit for each literal examined. Allocation, integer arithmetic, Python stack handling, final witness checking, and tape decoding are not counted in this logical measure. Recorded timing covers the search loop and final witness verification, including execution-time allocation and tape decoding. It excludes initial generator construction and final generator cleanup. There is only one timing observation per cell.
 
 Methods:
 
@@ -57,6 +57,17 @@ The results demonstrate repeated work from branch replay, the benefit of retaini
 `manuscript.tex` is a working pilot manuscript, not submission-ready. The exact work identity is elementary accounting, not an established novelty claim. The remaining scientific work is to determine whether there is a substantive new result relative to Levin Tree Search and prior universal-search implementations, then test that claim on external benchmarks with a contemporary solver baseline, memory measurements, and repeated timing. A theoretical result alone can support a paper; an implementation alone does not establish originality. An independent proof/code review and a substantive novelty assessment remain outstanding.
 
 Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
+
+## Audit and next implementation
+
+The [self-audit](audit/AUDIT.md) reproduced all 600 recorded runs without changing the archived data. Read the [machine-readable checks](audit/pilot-checks.json) and [bounded interpreter specification](docs/interpreter-spec.md). The staged scheduler reference in `scheduler_spec.py` implements finite candidate allocation; it is not yet the proposed VM or program enumerator.
+
+```
+python audit_pilot.py
+python -m unittest discover -s tests -v
+```
+
+Run validation without Python's `-O` flag. `analyze.py` accepts `--data-dir` and `--output-dir`, reads the cap from metadata, and plots only jointly completed pairs. Plotting partial completion curves follows the archived runner's work+1 termination-detection threshold. Independent expert review remains pending.
 
 ## Related work
 
