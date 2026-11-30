@@ -1,6 +1,6 @@
 # Non-deterministic Levin Universal Search (NLUS)
 
-**Status: exploratory research and reproducible computational pilot.** Maintained by [EF-Code](https://github.com/EF-Code).
+**Status: exploratory research, reproducible computational pilot, and bounded interpreter.** Maintained by [EF-Code](https://github.com/EF-Code).
 
 NLUS is a research project studying program descriptions, nondeterministic branch choices, and the cost of deterministic search. The current findings establish a formal baseline and measure branch replay, prefix sharing, and finite portfolio scheduling. Novelty beyond existing universal search and backtracking has not been established.
 
@@ -12,10 +12,26 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 - [Definitions and theoretical baseline](docs/research-note.md)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
 - [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
+- [Bounded interpreter specification](docs/interpreter-spec.md), [control-study results](vm_results/RESULTS.md), and [raw VM measurements](vm_results/results.json)
 
 ![Pilot completion curves and portfolio work comparison](outputs/pilot.png)
 
-This is a finite, deterministic simulation study supporting development of NLUS. It does not implement an NTM as physical parallel hardware, enumerate all programs, or demonstrate a new complexity class. The two-program portfolio is an explicit finite approximation to prior-weighted scheduling, not an implementation of the ideal universal scheduler in the earlier note.
+The SAT pilot is a finite, deterministic simulation study supporting development of NLUS. Its two-program portfolio is an explicit finite approximation to prior-weighted scheduling. A separate bounded interpreter now enumerates actual program and choice-tape codes under staged budgets. Neither implementation demonstrates a new complexity class or implements an NTM as physical parallel hardware.
+
+## Bounded interpreter
+
+`vm.py` defines a binary work-tape machine, explicit branch tapes, and a prefix-free program/candidate grammar. `bounded_search.py` enumerates raw codes and allocates verified execution by code length. `compiled_baseline.py` separately evaluates the same encoded pairs as deterministic programs, using identical code lengths and budgets. Verification consumes the allocation; finite exhaustion is always inconclusive.
+
+The equality-relation control study checks all 32,767 raw strings through length 14 and compares 510 paired traces, with zero mismatches across 3,202 transitions. All eight bounded searches agree in their deterministic statistics and outcomes. These tiny examples validate semantics and accounting; they are not a SAT benchmark or a speedup result. A universality proof and substantive research novelty remain outstanding.
+
+```
+python -m unittest discover -s tests -v
+python vm_experiments.py
+python bounded_search.py --input 1 --max-stage 14 --backend branch --measure-memory
+python bounded_search.py --input 1 --max-stage 14 --backend compiled --measure-memory
+```
+
+These commands need only Python 3.10+. The study script overwrites `vm_results/`; deterministic counts reproduce, while instrumented time and peak Python allocations may vary. See the specification for accounting boundaries and shared components in the comparison.
 
 ## Reproduce
 
@@ -58,9 +74,9 @@ The results demonstrate repeated work from branch replay, the benefit of retaini
 
 Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
 
-## Audit and next implementation
+## Pilot audit
 
-The [self-audit](audit/AUDIT.md) reproduced all 600 recorded runs without changing the archived data. Read the [machine-readable checks](audit/pilot-checks.json) and [bounded interpreter specification](docs/interpreter-spec.md). The staged scheduler reference in `scheduler_spec.py` implements finite candidate allocation; it is not yet the proposed VM or program enumerator.
+The [self-audit](audit/AUDIT.md) reproduced all 600 recorded runs without changing the archived data. Read the [machine-readable checks](audit/pilot-checks.json). The historical audit proposed the bounded interpreter now implemented above; `scheduler_spec.py` remains the separate finite-pool scheduling reference.
 
 ```
 python audit_pilot.py
