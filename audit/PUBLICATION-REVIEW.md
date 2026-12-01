@@ -97,3 +97,7 @@ For an original result, write a one-page comparison before adding another algori
 4. Is the executable comparison useful as a technical/expository artifact even if no original complexity result is claimed?
 
 These questions are prepared for user-directed review. No reviewer was contacted and no manuscript was submitted by this audit.
+
+## Follow-up, 1 December 2026
+
+The [consumed-path comparison](../docs/semantic-paths.md) corrects the blanket necessity claim for a branch-length field and derives a sharper computation-tree bound from established results. Its source ledger adds Orseau, Hutter, and Lelis (2025), whose slenderness cost already captures the proposed branch-placement refinement. Executable controls accompany the specialization. This strengthens the technical baseline but does not change the novelty assessment above. The five-study manifest remains a record of the earlier reviewed baseline; the new tree study has its own source hashes.

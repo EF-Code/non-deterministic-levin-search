@@ -1,6 +1,6 @@
 # NLUS research note: explicit paths and branch cost
 
-**Version:** 0.7 (publication-readiness review)
+**Version:** 0.8 (consumed paths and computation-tree comparison)
 **Status:** Formal baseline, not a novelty claim
 
 ## Abstract
@@ -67,7 +67,18 @@ At s* = ell(q) + ceil(log2 t), the target receives at least t transitions. Cumul
 
 Enumerating and parsing all raw strings through stage s* costs O(2^s* poly(s*)) with the stated parser assumption. Input initialization adds its own cost, for example a factor polynomial in |x| if each candidate copies its input. An actual universal interpreter must additionally charge its transition implementation costs. Thus the ideal transition bound must not be reported as a wall-time or unspecified Turing-machine bound. The executable finite-pool scheduling reference and bounded VM are described in [interpreter-spec.md](interpreter-spec.md).
 
-This replaces the earlier fractional-share proof, which did not supply an effective scheduling and enumeration construction. The b-dependent encoding overhead is necessary to accommodate every finite tape length in one prefix-free family; for a fixed b supplied externally, tapes alone have a constant Kraft sum.
+This replaces the earlier fractional-share proof, which did not supply an effective scheduling and enumeration construction. A length prior or delimiter is needed by this syntax admitting every finite tape: assigning each tape weight 2^(-b) at every length would have divergent total mass. This is **not** an intrinsic lower bound for all representations. Successfully consumed tapes form a semantic prefix-free set for fixed input and program, as proved in the [computation-tree comparison](semantic-paths.md). That set need not be decidable. The existing parser and staged bound remain unchanged.
+
+### Alternative tree formulation: known sharper bounds
+
+The same comparison applies established Levin/slenderness search to a program-bit trie followed by unit VM transitions. If a successful trace uses ell=|p| program bits and t transitions, with b_i choices consumed by step i and b=b_t, its node-visit guarantees are
+
+\[
+N_D\leq1+(\ell+t)2^{\ell+b},\qquad
+N_S\leq2^{\ell+1}-1+2^\ell\sum_{i=1}^t2^{b_i}.
+\]
+
+These charge program-trie depth and count the root. The second is a direct specialization of the known slenderness cost of Orseau, Hutter, and Lelis (2025), not a new NLUS theorem. It can be much tighter when deterministic work precedes branching. The tree mass differs from the gamma-coded candidate prior; the two tree orderings themselves use identical masses. Node visits do not charge the variable costs of configuration copies, parsing, or heap operations. The accompanying reference records generated transitions and frontier counts separately.
 
 ## 3. Relation to deterministic Levin complexity
 
@@ -153,7 +164,7 @@ Under Proposition 2's compiler assumptions, the central branch-charged definitio
 * Jinqiao Hu, Zhenjian Lu, and Igor Oliveira, [“Equivalence Between Coding and Complexity Lower Bounds,” ICALP 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol374-icalp2026/html/LIPIcs.ICALP.2026.110/LIPIcs.ICALP.2026.110.html).
 * Luca Trevisan, [“The Program-Enumeration Bottleneck in Average-Case Complexity Theory,” ECCC TR10-034](https://eccc.weizmann.ac.il/report/2010/034/), on limits to improving Levin universal search.
 
-A credible new NLUS result must go beyond these baseline propositions. A natural target is a branch-tree parameter that captures exploitable structure—such as a verified bound on the number of reachable branch prefixes by depth—and a theorem showing when that parameter yields a deterministic search bound smaller than \(2^B T\), together with a lower bound showing the parameter is necessary in an appropriate model. Any such proposal needs a focused prior-art check on restricted nondeterminism before being presented as novel.
+A credible new NLUS result must go beyond these baseline propositions. The [follow-up comparison](semantic-paths.md) finds that a branch-placement refinement is already provided by known slenderness bounds. Generic proposals about reachable prefixes or retaining checkpoints require comparison with those bounds, ordinary backtracking, and rerooted tree search. A remaining question to investigate is what can be proved while charging total description/state storage and restoration work; this project has not established that such a question is open or that NLUS improves any known tradeoff.
 
 ## Computational continuation
 
