@@ -67,7 +67,7 @@ The [checkpoint model](docs/checkpoints.md) specifies a restricted offline recon
 
 [Controls](checkpoint_results/RESULTS.md) show why both setup cost and restore size matter: one checkpoint increases modeled work from 14 to 18 for a single request, but reduces it from 140 to 54 for ten repeats. A deeper checkpoint can cost more to restore than a shallower one. These are abstract modeled costs, not measured speedups. Reproduce with `python checkpoint_validation.py`. The study checks 1,290 checkpoint sets on 104 inputs, with zero mismatches against a separate event walker. The full repository suite now has 48 tests.
 
-The net-benefit objective has a standard submodular form and is not claimed novel. The next meaningful measurement requires realizable VM profiles and a justified fixed-storage reserve; planner work must remain separate from reconstruction work.
+The net-benefit objective has a standard submodular form and is not claimed novel. The [serialized VM experiment](checkpoint_results/VM-PROFILES.md) supplies measured payload lengths and replay counts for four workloads. Run `python vm_checkpoint_study.py` to reproduce the plans, outcomes and timings.
 
 ## Reproduce
 
