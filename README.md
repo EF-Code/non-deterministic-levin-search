@@ -69,6 +69,8 @@ The [checkpoint model](docs/checkpoints.md) specifies a restricted offline recon
 
 The net-benefit objective has a standard submodular form and is not claimed novel. The [serialized VM experiment](checkpoint_results/VM-PROFILES.md) supplies measured payload lengths and replay counts for four workloads. Run `python vm_checkpoint_study.py` to reproduce the plans, outcomes and timings.
 
+The [first-witness experiment](checkpoint_results/FIRST-WITNESS.md) stops on verified acceptance and compares root replay, one saved prefix and ordinary DFS across every witness rank in a four-choice program. Reproduce with `python first_witness_study.py`.
+
 ## Reproduce
 
 The [next research comparison](docs/storage-baseline.md) derives the conventional doubling-DFS bound (fewer than 4C admitted visits), states the configuration-size and reconstruction costs it excludes, and gives a counterexample to bounding DFS storage by the winning goal's depth. Its abstract checker covers 539 finite tree shapes and 8,952 goal/ordering cases: run `python storage_baseline_checks.py`. This is a research baseline, not a new storage-bounded VM implementation or a memory benchmark.

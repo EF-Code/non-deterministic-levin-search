@@ -5,7 +5,7 @@
 \newtheorem{proposition}{Proposition}
 \title{Non-deterministic Levin Universal Search:\\An Executable Study of Explicit Paths and Resource Accounting}
 \author{EF-Code \quad (working draft)}
-\date{1 December 2026 --- VM checkpoint experiment}
+\date{1 December 2026 --- first-witness experiment}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -168,7 +168,23 @@ Validation covers six program-trie searches, 64 exact-count family runs, and 672
 \section{Checkpoint reconstruction on the VM}
 To measure the cost of reusing a state, we request the two terminal configurations of a fixed branching program. On input 1 the program moves left, performs a prescribed number of writes, reads a choice bit, emits it and verifies equality. One branch accepts and the other rejects. Each request starts from a serialized root or a saved ancestor. A saved ancestor is built once from the root, with its construction charged to the plan. The three eligible locations are the shared prefix endpoint and the two verifier states following the length check. We enumerate all eight static placements and select the cheapest source per request. A byte contributes eight payload-transfer units, each VM transition contributes one unit and each recorded or consulted source identifier contributes three units.
 
-With eight requests per branch and eight shared writes, root replay minimizes this objective. It uses 248 transitions and reads 800 bytes. With 2,048 shared writes and the same requests, a 57-byte checkpoint at the common prefix reduces executed transitions from 32,888 to 2,153. Total payload read and written rises from 800 to 1,019 bytes, including setup. Every placement reproduces the requested outputs and verdicts. For the short prefix, raising the price per transition from one to eight changes the selected placement to the common prefix. The comparison concerns a specified reconstruction workload and exposes its dependence on the relative prices of copying and execution. For eight requests per branch, median times over nine batches were 6.17 ms from the root and 0.45 ms from the common checkpoint in the long-prefix case. On the short prefix, the common checkpoint also had a smaller median (70.8 versus 89.4 microseconds), although the unit-price objective selected root replay. The archive provides the individual timings and a storage ledger for encoded data. Peak Python memory and first-witness discovery require separate measurements.
+With eight requests per branch and eight shared writes, root replay minimizes this objective. It uses 248 transitions and reads 800 bytes. With 2,048 shared writes and the same requests, a 57-byte checkpoint at the common prefix reduces executed transitions from 32,888 to 2,153. Total payload read and written rises from 800 to 1,019 bytes, including setup. Every placement reproduces the requested outputs and verdicts. For the short prefix, raising the price per transition from one to eight changes the selected placement to the common prefix. The comparison concerns a specified reconstruction workload and exposes its dependence on the relative prices of copying and execution. For eight requests per branch, median times over nine batches were 6.17 ms from the root and 0.45 ms from the common checkpoint in the long-prefix case. On the short prefix, the common checkpoint also had a smaller median (70.8 versus 89.4 microseconds), although the unit-price objective selected root replay. The archive provides the individual timings and a storage ledger for encoded data. The storage ledger covers encoded data. Peak Python memory remains unmeasured.
+
+\subsection{Early stopping at the first verified witness}
+A second control varies the position of the accepting leaf. After the shared writes the VM echoes four choice bits and verifies equality. For each delay we test all 16 four-bit targets and one five-bit exhaustion control. All methods follow the same lexical leaf order and stop when verification accepts. Root replay begins every path afresh. A single checkpoint retains the state just before the first choice. Ordinary DFS retains a serialized parent at each choice until the unexplored sibling is needed. The program and width are supplied, and equality makes the target rank explicit.
+
+For delay $a$ and successful rank $r$, the single checkpoint saves exactly $(r-1)(a+1)$ transitions against root replay. Both execute the same suffix and verifier for each attempted leaf. Root replay repeats the initial move and $a$ writes for all $r$ leaves while the checkpoint method executes them once. Summing over all 16 witness positions gives the following measured totals.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Shared writes & Root replay & One checkpoint & DFS \\
+\midrule
+8 & 3,612 & 2,532 & 1,624 \\
+2,048 & 281,052 & 35,172 & 34,264 \\
+\bottomrule
+\end{tabular}
+\end{center}
+For 2,048 writes the median across per-input median times was 4.085, 0.605 and 0.596 ms respectively, using nine timed repetitions per method and input. For eight writes the corresponding medians were 60.5, 63.8 and 73.6 microseconds. The shared prefix explains most of the long-delay transition savings. DFS also reuses prefixes below the first choice. These workloads establish a reconstruction effect for the specified VM and stopping rule. A general NLUS search advantage remains unestablished.
 
 \section{Limitations and research target}
 The shared-prefix implementation is ordinary backtracking without unit propagation or clause learning. No advantage over modern SAT solvers is demonstrated. The portfolio is finite and its code lengths are selected priors. The pilot work metric omits substantial overhead and has no memory profile; the separate VM control records traced Python allocations but no repeated timing study. Instances are small and synthetic, and some controls are intentionally easy. These limitations prevent a general performance or complexity conclusion.
