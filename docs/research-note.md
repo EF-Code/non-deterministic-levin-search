@@ -179,3 +179,5 @@ The [workspace-restriction note](workspace-bounds.md) exhibits output growth in 
 ## Publication review
 
 The [claim-by-claim review](../audit/PUBLICATION-REVIEW.md) records primary-source passages, remaining assumptions, and pinned experimental snapshots. It assesses the current work as a reproducible technical baseline with no established original complexity result. Generic restart, memory-limited search, and specialization directions must be compared with their closest existing results before being presented as contributions.
+
+The [static checkpoint model](checkpoints.md) provides a restricted offline reconstruction comparator with charged setup/copy work and an exact finite oracle. Its standard submodular benefit structure does not establish a new complexity result. Applying it to NLUS requires realizable VM profiles, a justified storage layout, and accounting for any workload change caused by early witness discovery.
