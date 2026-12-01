@@ -1,0 +1,2256 @@
+{
+  "width": 4,
+  "python": "3.12.14",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "source_sha256": {
+    "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992",
+    "vm_checkpoint_study.py": "52ca9b987d2656f219367c93570f2c4fb0e36b96b492bf2bc8bd1d5a875a6578",
+    "first_witness_study.py": "50738c4eb6b1ce322cf4af1112ed57460b88e4c15f78919bb8f00eb408af2de5"
+  },
+  "cases": [
+    {
+      "delay": 8,
+      "target": "0000",
+      "results": {
+        "root": {
+          "transitions": 27,
+          "leaves": 1,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0000",
+          "elapsed_ns": [
+            9944,
+            8303,
+            7992,
+            8192,
+            7792,
+            7662,
+            14261,
+            7731,
+            7621
+          ],
+          "median_ns": 7992
+        },
+        "prefix": {
+          "transitions": 27,
+          "leaves": 1,
+          "written_bytes": 51,
+          "read_bytes": 0,
+          "peak_saved_bytes": 51,
+          "witness": "0000",
+          "elapsed_ns": [
+            14441,
+            11106,
+            10546,
+            10436,
+            10015,
+            9935,
+            9955,
+            10545,
+            10215
+          ],
+          "median_ns": 10436
+        },
+        "dfs": {
+          "transitions": 27,
+          "leaves": 1,
+          "written_bytes": 222,
+          "read_bytes": 0,
+          "peak_saved_bytes": 222,
+          "witness": "0000",
+          "elapsed_ns": [
+            100599,
+            19850,
+            18348,
+            17747,
+            18337,
+            17606,
+            17356,
+            54150,
+            17867
+          ],
+          "median_ns": 18337
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0001",
+      "results": {
+        "root": {
+          "transitions": 55,
+          "leaves": 2,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0001",
+          "elapsed_ns": [
+            15373,
+            15002,
+            14521,
+            15664,
+            19620,
+            15042,
+            14782,
+            14552,
+            15162
+          ],
+          "median_ns": 15042
+        },
+        "prefix": {
+          "transitions": 46,
+          "leaves": 2,
+          "written_bytes": 53,
+          "read_bytes": 53,
+          "peak_saved_bytes": 53,
+          "witness": "0001",
+          "elapsed_ns": [
+            23445,
+            19148,
+            18047,
+            21452,
+            21372,
+            18427,
+            17736,
+            17506,
+            18527
+          ],
+          "median_ns": 18527
+        },
+        "dfs": {
+          "transitions": 37,
+          "leaves": 2,
+          "written_bytes": 230,
+          "read_bytes": 61,
+          "peak_saved_bytes": 230,
+          "witness": "0001",
+          "elapsed_ns": [
+            27752,
+            25769,
+            197803,
+            25598,
+            42343,
+            23645,
+            22924,
+            22764,
+            28232
+          ],
+          "median_ns": 25769
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0010",
+      "results": {
+        "root": {
+          "transitions": 81,
+          "leaves": 3,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0010",
+          "elapsed_ns": [
+            22794,
+            21692,
+            21462,
+            22113,
+            208460,
+            21392,
+            21632,
+            23645,
+            21442
+          ],
+          "median_ns": 21692
+        },
+        "prefix": {
+          "transitions": 63,
+          "leaves": 3,
+          "written_bytes": 53,
+          "read_bytes": 106,
+          "peak_saved_bytes": 53,
+          "witness": "0010",
+          "elapsed_ns": [
+            26929,
+            25508,
+            24827,
+            24637,
+            27010,
+            24666,
+            64876,
+            28081,
+            25789
+          ],
+          "median_ns": 25789
+        },
+        "dfs": {
+          "transitions": 48,
+          "leaves": 3,
+          "written_bytes": 294,
+          "read_bytes": 120,
+          "peak_saved_bytes": 230,
+          "witness": "0010",
+          "elapsed_ns": [
+            34812,
+            32499,
+            32729,
+            31256,
+            69964,
+            32558,
+            32188,
+            469617,
+            103604
+          ],
+          "median_ns": 32729
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0011",
+      "results": {
+        "root": {
+          "transitions": 110,
+          "leaves": 4,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0011",
+          "elapsed_ns": [
+            29563,
+            28912,
+            28702,
+            29113,
+            29253,
+            29314,
+            29774,
+            73299,
+            46709
+          ],
+          "median_ns": 29314
+        },
+        "prefix": {
+          "transitions": 83,
+          "leaves": 4,
+          "written_bytes": 55,
+          "read_bytes": 165,
+          "peak_saved_bytes": 55,
+          "witness": "0011",
+          "elapsed_ns": [
+            34391,
+            32748,
+            31977,
+            31838,
+            32608,
+            33169,
+            32638,
+            35142,
+            89523
+          ],
+          "median_ns": 32748
+        },
+        "dfs": {
+          "transitions": 58,
+          "leaves": 4,
+          "written_bytes": 304,
+          "read_bytes": 190,
+          "peak_saved_bytes": 238,
+          "witness": "0011",
+          "elapsed_ns": [
+            38287,
+            37946,
+            37415,
+            36534,
+            39389,
+            37986,
+            37897,
+            37806,
+            39288
+          ],
+          "median_ns": 37946
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0100",
+      "results": {
+        "root": {
+          "transitions": 132,
+          "leaves": 5,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0100",
+          "elapsed_ns": [
+            36774,
+            36304,
+            36364,
+            36645,
+            38417,
+            36344,
+            36565,
+            35873,
+            35883
+          ],
+          "median_ns": 36364
+        },
+        "prefix": {
+          "transitions": 96,
+          "leaves": 5,
+          "written_bytes": 53,
+          "read_bytes": 212,
+          "peak_saved_bytes": 53,
+          "witness": "0100",
+          "elapsed_ns": [
+            40600,
+            39669,
+            39398,
+            39859,
+            39969,
+            38497,
+            81340,
+            38737,
+            38427
+          ],
+          "median_ns": 39669
+        },
+        "dfs": {
+          "transitions": 68,
+          "leaves": 5,
+          "written_bytes": 417,
+          "read_bytes": 241,
+          "peak_saved_bytes": 230,
+          "witness": "0100",
+          "elapsed_ns": [
+            50094,
+            49413,
+            100409,
+            49494,
+            78226,
+            47651,
+            48031,
+            46840,
+            46870
+          ],
+          "median_ns": 49413
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0101",
+      "results": {
+        "root": {
+          "transitions": 161,
+          "leaves": 6,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0101",
+          "elapsed_ns": [
+            72397,
+            44836,
+            44076,
+            44226,
+            43435,
+            43715,
+            44977,
+            44296,
+            77915
+          ],
+          "median_ns": 44296
+        },
+        "prefix": {
+          "transitions": 116,
+          "leaves": 6,
+          "written_bytes": 55,
+          "read_bytes": 275,
+          "peak_saved_bytes": 55,
+          "witness": "0101",
+          "elapsed_ns": [
+            48351,
+            90865,
+            100990,
+            47580,
+            47320,
+            46569,
+            47491,
+            47160,
+            47961
+          ],
+          "median_ns": 47580
+        },
+        "dfs": {
+          "transitions": 78,
+          "leaves": 6,
+          "written_bytes": 431,
+          "read_bytes": 312,
+          "peak_saved_bytes": 238,
+          "witness": "0101",
+          "elapsed_ns": [
+            58477,
+            56985,
+            56514,
+            54972,
+            72388,
+            57005,
+            97275,
+            53209,
+            105497
+          ],
+          "median_ns": 57005
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0110",
+      "results": {
+        "root": {
+          "transitions": 188,
+          "leaves": 7,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0110",
+          "elapsed_ns": [
+            52638,
+            74921,
+            51296,
+            51657,
+            51086,
+            51366,
+            74270,
+            51577,
+            51957
+          ],
+          "median_ns": 51657
+        },
+        "prefix": {
+          "transitions": 134,
+          "leaves": 7,
+          "written_bytes": 55,
+          "read_bytes": 330,
+          "peak_saved_bytes": 55,
+          "witness": "0110",
+          "elapsed_ns": [
+            55823,
+            55292,
+            53469,
+            112297,
+            54752,
+            54250,
+            55162,
+            54922,
+            54370
+          ],
+          "median_ns": 54922
+        },
+        "dfs": {
+          "transitions": 89,
+          "leaves": 7,
+          "written_bytes": 497,
+          "read_bytes": 376,
+          "peak_saved_bytes": 238,
+          "witness": "0110",
+          "elapsed_ns": [
+            63414,
+            63785,
+            62843,
+            64216,
+            62012,
+            65817,
+            62463,
+            62953,
+            61671
+          ],
+          "median_ns": 62953
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "0111",
+      "results": {
+        "root": {
+          "transitions": 218,
+          "leaves": 8,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0111",
+          "elapsed_ns": [
+            59418,
+            59328,
+            59228,
+            59178,
+            74741,
+            59558,
+            59298,
+            58447,
+            58857
+          ],
+          "median_ns": 59298
+        },
+        "prefix": {
+          "transitions": 155,
+          "leaves": 8,
+          "written_bytes": 57,
+          "read_bytes": 399,
+          "peak_saved_bytes": 57,
+          "witness": "0111",
+          "elapsed_ns": [
+            62463,
+            87970,
+            61622,
+            61582,
+            112416,
+            61902,
+            86118,
+            100859,
+            61401
+          ],
+          "median_ns": 62463
+        },
+        "dfs": {
+          "transitions": 99,
+          "leaves": 8,
+          "written_bytes": 513,
+          "read_bytes": 456,
+          "peak_saved_bytes": 246,
+          "witness": "0111",
+          "elapsed_ns": [
+            68141,
+            67270,
+            114340,
+            66609,
+            108862,
+            68972,
+            67891,
+            66699,
+            114680
+          ],
+          "median_ns": 68141
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1000",
+      "results": {
+        "root": {
+          "transitions": 232,
+          "leaves": 9,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1000",
+          "elapsed_ns": [
+            62443,
+            61621,
+            61592,
+            61421,
+            61922,
+            62042,
+            94731,
+            61451,
+            61381
+          ],
+          "median_ns": 61621
+        },
+        "prefix": {
+          "transitions": 160,
+          "leaves": 9,
+          "written_bytes": 53,
+          "read_bytes": 424,
+          "peak_saved_bytes": 53,
+          "witness": "1000",
+          "elapsed_ns": [
+            65747,
+            65377,
+            64456,
+            64796,
+            65157,
+            75993,
+            64936,
+            65086,
+            63845
+          ],
+          "median_ns": 65086
+        },
+        "dfs": {
+          "transitions": 104,
+          "leaves": 9,
+          "written_bytes": 661,
+          "read_bytes": 481,
+          "peak_saved_bytes": 230,
+          "witness": "1000",
+          "elapsed_ns": [
+            102302,
+            79027,
+            78476,
+            77485,
+            78997,
+            78016,
+            79127,
+            79889,
+            76814
+          ],
+          "median_ns": 78997
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1001",
+      "results": {
+        "root": {
+          "transitions": 261,
+          "leaves": 10,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1001",
+          "elapsed_ns": [
+            117665,
+            70074,
+            87230,
+            70524,
+            69173,
+            116262,
+            69183,
+            70354,
+            69423
+          ],
+          "median_ns": 70354
+        },
+        "prefix": {
+          "transitions": 180,
+          "leaves": 10,
+          "written_bytes": 55,
+          "read_bytes": 495,
+          "peak_saved_bytes": 55,
+          "witness": "1001",
+          "elapsed_ns": [
+            74521,
+            73630,
+            73209,
+            71876,
+            73348,
+            74590,
+            73840,
+            99588,
+            73049
+          ],
+          "median_ns": 73630
+        },
+        "dfs": {
+          "transitions": 114,
+          "leaves": 10,
+          "written_bytes": 683,
+          "read_bytes": 560,
+          "peak_saved_bytes": 238,
+          "witness": "1001",
+          "elapsed_ns": [
+            87160,
+            86379,
+            85246,
+            96032,
+            84415,
+            86849,
+            83374,
+            83965,
+            145116
+          ],
+          "median_ns": 86379
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1010",
+      "results": {
+        "root": {
+          "transitions": 288,
+          "leaves": 11,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1010",
+          "elapsed_ns": [
+            79678,
+            77935,
+            303441,
+            78827,
+            76974,
+            149652,
+            80790,
+            77796,
+            76483
+          ],
+          "median_ns": 78827
+        },
+        "prefix": {
+          "transitions": 198,
+          "leaves": 11,
+          "written_bytes": 55,
+          "read_bytes": 550,
+          "peak_saved_bytes": 55,
+          "witness": "1010",
+          "elapsed_ns": [
+            82893,
+            81661,
+            919274,
+            127840,
+            82512,
+            166436,
+            102472,
+            270522,
+            116232
+          ],
+          "median_ns": 116232
+        },
+        "dfs": {
+          "transitions": 125,
+          "leaves": 11,
+          "written_bytes": 749,
+          "read_bytes": 621,
+          "peak_saved_bytes": 238,
+          "witness": "1010",
+          "elapsed_ns": [
+            287196,
+            94831,
+            183532,
+            97765,
+            95752,
+            106478,
+            333795,
+            254177,
+            104735
+          ],
+          "median_ns": 106478
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1011",
+      "results": {
+        "root": {
+          "transitions": 318,
+          "leaves": 12,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1011",
+          "elapsed_ns": [
+            87920,
+            112507,
+            130504,
+            84165,
+            85086,
+            85908,
+            85637,
+            95291,
+            84775
+          ],
+          "median_ns": 85908
+        },
+        "prefix": {
+          "transitions": 219,
+          "leaves": 12,
+          "written_bytes": 57,
+          "read_bytes": 627,
+          "peak_saved_bytes": 57,
+          "witness": "1011",
+          "elapsed_ns": [
+            328767,
+            89212,
+            115612,
+            86989,
+            88532,
+            92427,
+            100970,
+            88441,
+            87169
+          ],
+          "median_ns": 89212
+        },
+        "dfs": {
+          "transitions": 135,
+          "leaves": 12,
+          "written_bytes": 773,
+          "read_bytes": 709,
+          "peak_saved_bytes": 246,
+          "witness": "1011",
+          "elapsed_ns": [
+            107129,
+            297341,
+            100610,
+            98926,
+            101080,
+            108200,
+            101130,
+            99829,
+            98947
+          ],
+          "median_ns": 101080
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1100",
+      "results": {
+        "root": {
+          "transitions": 341,
+          "leaves": 13,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1100",
+          "elapsed_ns": [
+            94820,
+            93779,
+            119337,
+            95982,
+            95321,
+            95391,
+            95302,
+            93980,
+            93689
+          ],
+          "median_ns": 95302
+        },
+        "prefix": {
+          "transitions": 233,
+          "leaves": 13,
+          "written_bytes": 55,
+          "read_bytes": 660,
+          "peak_saved_bytes": 55,
+          "witness": "1100",
+          "elapsed_ns": [
+            96433,
+            165376,
+            98146,
+            145486,
+            219306,
+            103023,
+            97154,
+            116793,
+            94671
+          ],
+          "median_ns": 103023
+        },
+        "dfs": {
+          "transitions": 145,
+          "leaves": 13,
+          "written_bytes": 876,
+          "read_bytes": 749,
+          "peak_saved_bytes": 238,
+          "witness": "1100",
+          "elapsed_ns": [
+            110243,
+            110243,
+            112357,
+            111815,
+            135661,
+            153628,
+            108231,
+            108471,
+            107800
+          ],
+          "median_ns": 110243
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1101",
+      "results": {
+        "root": {
+          "transitions": 371,
+          "leaves": 14,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1101",
+          "elapsed_ns": [
+            114319,
+            101901,
+            102061,
+            102302,
+            101962,
+            103373,
+            103754,
+            113629,
+            102912
+          ],
+          "median_ns": 102912
+        },
+        "prefix": {
+          "transitions": 254,
+          "leaves": 14,
+          "written_bytes": 57,
+          "read_bytes": 741,
+          "peak_saved_bytes": 57,
+          "witness": "1101",
+          "elapsed_ns": [
+            104676,
+            103233,
+            158495,
+            103644,
+            104134,
+            118365,
+            103683,
+            103584,
+            103713
+          ],
+          "median_ns": 103713
+        },
+        "dfs": {
+          "transitions": 155,
+          "leaves": 14,
+          "written_bytes": 904,
+          "read_bytes": 838,
+          "peak_saved_bytes": 246,
+          "witness": "1101",
+          "elapsed_ns": [
+            116112,
+            114991,
+            172376,
+            154028,
+            155811,
+            115471,
+            135571,
+            115321,
+            114310
+          ],
+          "median_ns": 116112
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1110",
+      "results": {
+        "root": {
+          "transitions": 399,
+          "leaves": 15,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1110",
+          "elapsed_ns": [
+            111456,
+            135992,
+            111285,
+            111536,
+            110374,
+            110213,
+            139227,
+            113068,
+            156562
+          ],
+          "median_ns": 111536
+        },
+        "prefix": {
+          "transitions": 273,
+          "leaves": 15,
+          "written_bytes": 57,
+          "read_bytes": 798,
+          "peak_saved_bytes": 57,
+          "witness": "1110",
+          "elapsed_ns": [
+            114310,
+            113519,
+            110854,
+            111536,
+            144033,
+            112186,
+            111044,
+            111906,
+            112206
+          ],
+          "median_ns": 112186
+        },
+        "dfs": {
+          "transitions": 166,
+          "leaves": 15,
+          "written_bytes": 972,
+          "read_bytes": 904,
+          "peak_saved_bytes": 246,
+          "witness": "1110",
+          "elapsed_ns": [
+            128501,
+            126228,
+            122973,
+            123243,
+            140058,
+            139807,
+            128290,
+            124274,
+            125756
+          ],
+          "median_ns": 126228
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "1111",
+      "results": {
+        "root": {
+          "transitions": 430,
+          "leaves": 16,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1111",
+          "elapsed_ns": [
+            158485,
+            116222,
+            117084,
+            118445,
+            158235,
+            143683,
+            119487,
+            168860,
+            116102
+          ],
+          "median_ns": 119487
+        },
+        "prefix": {
+          "transitions": 295,
+          "leaves": 16,
+          "written_bytes": 59,
+          "read_bytes": 885,
+          "peak_saved_bytes": 59,
+          "witness": "1111",
+          "elapsed_ns": [
+            120468,
+            265454,
+            120679,
+            119418,
+            121561,
+            136753,
+            120188,
+            163512,
+            139958
+          ],
+          "median_ns": 121561
+        },
+        "dfs": {
+          "transitions": 176,
+          "leaves": 16,
+          "written_bytes": 1002,
+          "read_bytes": 1002,
+          "peak_saved_bytes": 254,
+          "witness": "1111",
+          "elapsed_ns": [
+            129943,
+            131615,
+            131896,
+            129742,
+            153608,
+            181359,
+            152316,
+            182520,
+            131886
+          ],
+          "median_ns": 131896
+        }
+      }
+    },
+    {
+      "delay": 8,
+      "target": "00000",
+      "results": {
+        "root": {
+          "transitions": 400,
+          "leaves": 16,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": null,
+          "elapsed_ns": [
+            162081,
+            111165,
+            111064,
+            119417,
+            151354,
+            110975,
+            110964,
+            108101,
+            112127
+          ],
+          "median_ns": 111165
+        },
+        "prefix": {
+          "transitions": 265,
+          "leaves": 16,
+          "written_bytes": 51,
+          "read_bytes": 765,
+          "peak_saved_bytes": 51,
+          "witness": null,
+          "elapsed_ns": [
+            110895,
+            111275,
+            111044,
+            109072,
+            110574,
+            109232,
+            151214,
+            109703,
+            111876
+          ],
+          "median_ns": 110895
+        },
+        "dfs": {
+          "transitions": 146,
+          "leaves": 16,
+          "written_bytes": 882,
+          "read_bytes": 882,
+          "peak_saved_bytes": 222,
+          "witness": null,
+          "elapsed_ns": [
+            120018,
+            151014,
+            122061,
+            117774,
+            117855,
+            132637,
+            143293,
+            117484,
+            201418
+          ],
+          "median_ns": 122061
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0000",
+      "results": {
+        "root": {
+          "transitions": 2067,
+          "leaves": 1,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0000",
+          "elapsed_ns": [
+            538028,
+            569685,
+            497538,
+            460463,
+            421756,
+            412111,
+            472230,
+            432642,
+            431069
+          ],
+          "median_ns": 460463
+        },
+        "prefix": {
+          "transitions": 2067,
+          "leaves": 1,
+          "written_bytes": 57,
+          "read_bytes": 0,
+          "peak_saved_bytes": 57,
+          "witness": "0000",
+          "elapsed_ns": [
+            599059,
+            460904,
+            458560,
+            498499,
+            486631,
+            475405,
+            487293,
+            469026,
+            471689
+          ],
+          "median_ns": 475405
+        },
+        "dfs": {
+          "transitions": 2067,
+          "leaves": 1,
+          "written_bytes": 240,
+          "read_bytes": 0,
+          "peak_saved_bytes": 240,
+          "witness": "0000",
+          "elapsed_ns": [
+            484228,
+            495716,
+            502205,
+            563345,
+            574493,
+            471209,
+            472250,
+            480683,
+            492891
+          ],
+          "median_ns": 492891
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0001",
+      "results": {
+        "root": {
+          "transitions": 4135,
+          "leaves": 2,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0001",
+          "elapsed_ns": [
+            1058671,
+            900646,
+            914356,
+            968667,
+            847968,
+            986533,
+            900135,
+            1191728,
+            975907
+          ],
+          "median_ns": 968667
+        },
+        "prefix": {
+          "transitions": 2086,
+          "leaves": 2,
+          "written_bytes": 59,
+          "read_bytes": 59,
+          "peak_saved_bytes": 59,
+          "witness": "0001",
+          "elapsed_ns": [
+            550957,
+            508154,
+            575133,
+            468125,
+            504038,
+            508484,
+            554592,
+            629564,
+            528845
+          ],
+          "median_ns": 528845
+        },
+        "dfs": {
+          "transitions": 2077,
+          "leaves": 2,
+          "written_bytes": 248,
+          "read_bytes": 65,
+          "peak_saved_bytes": 248,
+          "witness": "0001",
+          "elapsed_ns": [
+            500463,
+            581222,
+            595183,
+            483658,
+            497127,
+            491609,
+            490407,
+            557927,
+            571518
+          ],
+          "median_ns": 500463
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0010",
+      "results": {
+        "root": {
+          "transitions": 6201,
+          "leaves": 3,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0010",
+          "elapsed_ns": [
+            1456221,
+            1385525,
+            1476691,
+            1555778,
+            1362021,
+            1410282,
+            1343733,
+            1688435,
+            1597480
+          ],
+          "median_ns": 1456221
+        },
+        "prefix": {
+          "transitions": 2103,
+          "leaves": 3,
+          "written_bytes": 59,
+          "read_bytes": 118,
+          "peak_saved_bytes": 59,
+          "witness": "0010",
+          "elapsed_ns": [
+            556936,
+            516897,
+            496867,
+            522555,
+            520822,
+            521584,
+            493523,
+            721470,
+            660099
+          ],
+          "median_ns": 521584
+        },
+        "dfs": {
+          "transitions": 2088,
+          "leaves": 3,
+          "written_bytes": 316,
+          "read_bytes": 128,
+          "peak_saved_bytes": 248,
+          "witness": "0010",
+          "elapsed_ns": [
+            502425,
+            518780,
+            567061,
+            574012,
+            677104,
+            587952,
+            518429,
+            552900,
+            532400
+          ],
+          "median_ns": 552900
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0011",
+      "results": {
+        "root": {
+          "transitions": 8270,
+          "leaves": 4,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0011",
+          "elapsed_ns": [
+            2006096,
+            1750036,
+            1768314,
+            1950463,
+            1794152,
+            1808913,
+            2709769,
+            1925917,
+            1989302
+          ],
+          "median_ns": 1925917
+        },
+        "prefix": {
+          "transitions": 2123,
+          "leaves": 4,
+          "written_bytes": 61,
+          "read_bytes": 183,
+          "peak_saved_bytes": 61,
+          "witness": "0011",
+          "elapsed_ns": [
+            603605,
+            540562,
+            520553,
+            496076,
+            579570,
+            555744,
+            733743,
+            518098,
+            734349
+          ],
+          "median_ns": 555744
+        },
+        "dfs": {
+          "transitions": 2098,
+          "leaves": 4,
+          "written_bytes": 326,
+          "read_bytes": 202,
+          "peak_saved_bytes": 256,
+          "witness": "0011",
+          "elapsed_ns": [
+            674220,
+            648342,
+            527052,
+            487293,
+            584036,
+            529976,
+            868087,
+            812345,
+            595433
+          ],
+          "median_ns": 595433
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0100",
+      "results": {
+        "root": {
+          "transitions": 10332,
+          "leaves": 5,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0100",
+          "elapsed_ns": [
+            2721968,
+            2543954,
+            2719174,
+            2562892,
+            2543463,
+            2346731,
+            2608600,
+            2449314,
+            2391017
+          ],
+          "median_ns": 2543954
+        },
+        "prefix": {
+          "transitions": 2136,
+          "leaves": 5,
+          "written_bytes": 59,
+          "read_bytes": 236,
+          "peak_saved_bytes": 59,
+          "witness": "0100",
+          "elapsed_ns": [
+            517849,
+            572610,
+            586330,
+            581613,
+            627221,
+            673079,
+            651416,
+            704755,
+            645037
+          ],
+          "median_ns": 627221
+        },
+        "dfs": {
+          "transitions": 2108,
+          "leaves": 5,
+          "written_bytes": 447,
+          "read_bytes": 257,
+          "peak_saved_bytes": 248,
+          "witness": "0100",
+          "elapsed_ns": [
+            608173,
+            585008,
+            573711,
+            525279,
+            534683,
+            667030,
+            654411,
+            611317,
+            626009
+          ],
+          "median_ns": 608173
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0101",
+      "results": {
+        "root": {
+          "transitions": 12401,
+          "leaves": 6,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0101",
+          "elapsed_ns": [
+            5105233,
+            2919942,
+            3091146,
+            3093569,
+            2950777,
+            3132317,
+            3163353,
+            3247487,
+            4517291
+          ],
+          "median_ns": 3132317
+        },
+        "prefix": {
+          "transitions": 2156,
+          "leaves": 6,
+          "written_bytes": 61,
+          "read_bytes": 305,
+          "peak_saved_bytes": 61,
+          "witness": "0101",
+          "elapsed_ns": [
+            528013,
+            587772,
+            803892,
+            607731,
+            568954,
+            717094,
+            803973,
+            638948,
+            587111
+          ],
+          "median_ns": 607731
+        },
+        "dfs": {
+          "transitions": 2118,
+          "leaves": 6,
+          "written_bytes": 461,
+          "read_bytes": 332,
+          "peak_saved_bytes": 256,
+          "witness": "0101",
+          "elapsed_ns": [
+            2907543,
+            602914,
+            597246,
+            596104,
+            544408,
+            707560,
+            596745,
+            585118,
+            561233
+          ],
+          "median_ns": 596745
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0110",
+      "results": {
+        "root": {
+          "transitions": 14468,
+          "leaves": 7,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0110",
+          "elapsed_ns": [
+            9375849,
+            8371819,
+            6804725,
+            3652108,
+            3852896,
+            3434866,
+            4747303,
+            3789892,
+            3467063
+          ],
+          "median_ns": 3852896
+        },
+        "prefix": {
+          "transitions": 2174,
+          "leaves": 7,
+          "written_bytes": 61,
+          "read_bytes": 366,
+          "peak_saved_bytes": 61,
+          "witness": "0110",
+          "elapsed_ns": [
+            579550,
+            598347,
+            547772,
+            548244,
+            712717,
+            583596,
+            546341,
+            581412,
+            606409
+          ],
+          "median_ns": 581412
+        },
+        "dfs": {
+          "transitions": 2129,
+          "leaves": 7,
+          "written_bytes": 531,
+          "read_bytes": 400,
+          "peak_saved_bytes": 256,
+          "witness": "0110",
+          "elapsed_ns": [
+            669954,
+            603806,
+            568784,
+            558378,
+            559099,
+            978542,
+            629584,
+            1488688,
+            570316
+          ],
+          "median_ns": 603806
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "0111",
+      "results": {
+        "root": {
+          "transitions": 16538,
+          "leaves": 8,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "0111",
+          "elapsed_ns": [
+            3869901,
+            3826556,
+            3726308,
+            3816462,
+            3764394,
+            3785005,
+            4333960,
+            4099972,
+            4007355
+          ],
+          "median_ns": 3826556
+        },
+        "prefix": {
+          "transitions": 2195,
+          "leaves": 8,
+          "written_bytes": 63,
+          "read_bytes": 441,
+          "peak_saved_bytes": 63,
+          "witness": "0111",
+          "elapsed_ns": [
+            568924,
+            572049,
+            585038,
+            562254,
+            545389,
+            695541,
+            567402,
+            632368,
+            549245
+          ],
+          "median_ns": 568924
+        },
+        "dfs": {
+          "transitions": 2139,
+          "leaves": 8,
+          "written_bytes": 547,
+          "read_bytes": 484,
+          "peak_saved_bytes": 264,
+          "witness": "0111",
+          "elapsed_ns": [
+            568083,
+            557367,
+            552359,
+            575744,
+            569254,
+            790683,
+            566480,
+            794939,
+            657445
+          ],
+          "median_ns": 569254
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1000",
+      "results": {
+        "root": {
+          "transitions": 18592,
+          "leaves": 9,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1000",
+          "elapsed_ns": [
+            4317025,
+            4106222,
+            4055326,
+            4148995,
+            4347039,
+            4316153,
+            4261502,
+            4505354,
+            4765189
+          ],
+          "median_ns": 4316153
+        },
+        "prefix": {
+          "transitions": 2200,
+          "leaves": 9,
+          "written_bytes": 59,
+          "read_bytes": 472,
+          "peak_saved_bytes": 59,
+          "witness": "1000",
+          "elapsed_ns": [
+            682722,
+            718015,
+            558849,
+            560732,
+            562024,
+            613541,
+            536877,
+            629214,
+            612709
+          ],
+          "median_ns": 612709
+        },
+        "dfs": {
+          "transitions": 2144,
+          "leaves": 9,
+          "written_bytes": 707,
+          "read_bytes": 515,
+          "peak_saved_bytes": 248,
+          "witness": "1000",
+          "elapsed_ns": [
+            626249,
+            571718,
+            553491,
+            601492,
+            544137,
+            586810,
+            559290,
+            667761,
+            696684
+          ],
+          "median_ns": 586810
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1001",
+      "results": {
+        "root": {
+          "transitions": 20661,
+          "leaves": 10,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1001",
+          "elapsed_ns": [
+            4312337,
+            4455870,
+            4329423,
+            4418885,
+            4370754,
+            4527898,
+            4807862,
+            4798358,
+            4580245
+          ],
+          "median_ns": 4455870
+        },
+        "prefix": {
+          "transitions": 2220,
+          "leaves": 10,
+          "written_bytes": 61,
+          "read_bytes": 549,
+          "peak_saved_bytes": 61,
+          "witness": "1001",
+          "elapsed_ns": [
+            529346,
+            567301,
+            530888,
+            557397,
+            578418,
+            556465,
+            548974,
+            634201,
+            598567
+          ],
+          "median_ns": 557397
+        },
+        "dfs": {
+          "transitions": 2154,
+          "leaves": 10,
+          "written_bytes": 729,
+          "read_bytes": 598,
+          "peak_saved_bytes": 256,
+          "witness": "1001",
+          "elapsed_ns": [
+            600080,
+            558198,
+            561693,
+            538058,
+            543827,
+            665267,
+            555053,
+            546611,
+            563005
+          ],
+          "median_ns": 558198
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1010",
+      "results": {
+        "root": {
+          "transitions": 22728,
+          "leaves": 11,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1010",
+          "elapsed_ns": [
+            4849364,
+            6947897,
+            5348645,
+            5107246,
+            5161207,
+            4790266,
+            5249548,
+            6412012,
+            5972710
+          ],
+          "median_ns": 5249548
+        },
+        "prefix": {
+          "transitions": 2238,
+          "leaves": 11,
+          "written_bytes": 61,
+          "read_bytes": 610,
+          "peak_saved_bytes": 61,
+          "witness": "1010",
+          "elapsed_ns": [
+            641301,
+            606650,
+            581563,
+            1132460,
+            552630,
+            601683,
+            578889,
+            622964,
+            544157
+          ],
+          "median_ns": 601683
+        },
+        "dfs": {
+          "transitions": 2165,
+          "leaves": 11,
+          "written_bytes": 799,
+          "read_bytes": 663,
+          "peak_saved_bytes": 256,
+          "witness": "1010",
+          "elapsed_ns": [
+            547152,
+            576535,
+            659588,
+            666790,
+            562625,
+            581042,
+            560231,
+            563285,
+            587231
+          ],
+          "median_ns": 576535
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1011",
+      "results": {
+        "root": {
+          "transitions": 24798,
+          "leaves": 12,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1011",
+          "elapsed_ns": [
+            5316077,
+            5472229,
+            5947413,
+            7746031,
+            6098166,
+            5140866,
+            5813334,
+            5735009,
+            5772593
+          ],
+          "median_ns": 5772593
+        },
+        "prefix": {
+          "transitions": 2259,
+          "leaves": 12,
+          "written_bytes": 63,
+          "read_bytes": 693,
+          "peak_saved_bytes": 63,
+          "witness": "1011",
+          "elapsed_ns": [
+            567021,
+            568603,
+            593891,
+            750954,
+            596465,
+            616034,
+            710334,
+            805956,
+            624066
+          ],
+          "median_ns": 616034
+        },
+        "dfs": {
+          "transitions": 2175,
+          "leaves": 12,
+          "written_bytes": 823,
+          "read_bytes": 755,
+          "peak_saved_bytes": 264,
+          "witness": "1011",
+          "elapsed_ns": [
+            641381,
+            586830,
+            1030258,
+            1197396,
+            1140371,
+            616685,
+            612028,
+            635764,
+            717004
+          ],
+          "median_ns": 641381
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1100",
+      "results": {
+        "root": {
+          "transitions": 26861,
+          "leaves": 13,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1100",
+          "elapsed_ns": [
+            6294718,
+            6996800,
+            6530197,
+            6091206,
+            6468225,
+            7034165,
+            6546652,
+            7247442,
+            6995569
+          ],
+          "median_ns": 6546652
+        },
+        "prefix": {
+          "transitions": 2273,
+          "leaves": 13,
+          "written_bytes": 61,
+          "read_bytes": 732,
+          "peak_saved_bytes": 61,
+          "witness": "1100",
+          "elapsed_ns": [
+            744304,
+            615884,
+            592439,
+            591407,
+            648332,
+            718025,
+            667199,
+            645658,
+            656865
+          ],
+          "median_ns": 648332
+        },
+        "dfs": {
+          "transitions": 2185,
+          "leaves": 13,
+          "written_bytes": 934,
+          "read_bytes": 799,
+          "peak_saved_bytes": 256,
+          "witness": "1100",
+          "elapsed_ns": [
+            660200,
+            628622,
+            691636,
+            633149,
+            615924,
+            599059,
+            791905,
+            647441,
+            697244
+          ],
+          "median_ns": 647441
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1101",
+      "results": {
+        "root": {
+          "transitions": 28931,
+          "leaves": 14,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1101",
+          "elapsed_ns": [
+            7284677,
+            8379361,
+            6845576,
+            7798539,
+            8063421,
+            8454643,
+            8563895,
+            7377795,
+            7757969
+          ],
+          "median_ns": 7798539
+        },
+        "prefix": {
+          "transitions": 2294,
+          "leaves": 14,
+          "written_bytes": 63,
+          "read_bytes": 819,
+          "peak_saved_bytes": 63,
+          "witness": "1101",
+          "elapsed_ns": [
+            790884,
+            641041,
+            697465,
+            674661,
+            930511,
+            648913,
+            613630,
+            787549,
+            723353
+          ],
+          "median_ns": 697465
+        },
+        "dfs": {
+          "transitions": 2195,
+          "leaves": 14,
+          "written_bytes": 962,
+          "read_bytes": 892,
+          "peak_saved_bytes": 264,
+          "witness": "1101",
+          "elapsed_ns": [
+            813757,
+            821238,
+            746718,
+            666349,
+            660640,
+            735772,
+            618557,
+            700840,
+            828779
+          ],
+          "median_ns": 735772
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1110",
+      "results": {
+        "root": {
+          "transitions": 30999,
+          "leaves": 15,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1110",
+          "elapsed_ns": [
+            7876965,
+            8569983,
+            9719459,
+            9456178,
+            12255951,
+            12015299,
+            8461533,
+            7479987,
+            7164768
+          ],
+          "median_ns": 8569983
+        },
+        "prefix": {
+          "transitions": 2313,
+          "leaves": 15,
+          "written_bytes": 63,
+          "read_bytes": 882,
+          "peak_saved_bytes": 63,
+          "witness": "1110",
+          "elapsed_ns": [
+            645437,
+            966114,
+            678466,
+            726107,
+            1369892,
+            2669370,
+            658917,
+            684155,
+            629914
+          ],
+          "median_ns": 684155
+        },
+        "dfs": {
+          "transitions": 2206,
+          "leaves": 15,
+          "written_bytes": 1034,
+          "read_bytes": 962,
+          "peak_saved_bytes": 264,
+          "witness": "1110",
+          "elapsed_ns": [
+            630605,
+            681632,
+            739927,
+            853005,
+            684305,
+            660370,
+            2814515,
+            796010,
+            643094
+          ],
+          "median_ns": 684305
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "1111",
+      "results": {
+        "root": {
+          "transitions": 33070,
+          "leaves": 16,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": "1111",
+          "elapsed_ns": [
+            8581250,
+            10691621,
+            7597211,
+            8058525,
+            8090081,
+            7915543,
+            7990133,
+            7543071,
+            8110923
+          ],
+          "median_ns": 8058525
+        },
+        "prefix": {
+          "transitions": 2335,
+          "leaves": 16,
+          "written_bytes": 65,
+          "read_bytes": 975,
+          "peak_saved_bytes": 65,
+          "witness": "1111",
+          "elapsed_ns": [
+            585018,
+            772055,
+            673509,
+            653860,
+            777213,
+            720068,
+            683254,
+            713007,
+            730113
+          ],
+          "median_ns": 713007
+        },
+        "dfs": {
+          "transitions": 2216,
+          "leaves": 16,
+          "written_bytes": 1064,
+          "read_bytes": 1064,
+          "peak_saved_bytes": 272,
+          "witness": "1111",
+          "elapsed_ns": [
+            622343,
+            820707,
+            645758,
+            752466,
+            689072,
+            690615,
+            661191,
+            724114,
+            751325
+          ],
+          "median_ns": 690615
+        }
+      }
+    },
+    {
+      "delay": 2048,
+      "target": "00000",
+      "results": {
+        "root": {
+          "transitions": 33040,
+          "leaves": 16,
+          "written_bytes": 0,
+          "read_bytes": 0,
+          "peak_saved_bytes": 0,
+          "witness": null,
+          "elapsed_ns": [
+            7994510,
+            6955078,
+            8487061,
+            6969940,
+            7039543,
+            7382602,
+            7681756,
+            7503882,
+            7487688
+          ],
+          "median_ns": 7487688
+        },
+        "prefix": {
+          "transitions": 2305,
+          "leaves": 16,
+          "written_bytes": 57,
+          "read_bytes": 855,
+          "peak_saved_bytes": 57,
+          "witness": null,
+          "elapsed_ns": [
+            727999,
+            576746,
+            800438,
+            594622,
+            589405,
+            600571,
+            627851,
+            671295,
+            595934
+          ],
+          "median_ns": 600571
+        },
+        "dfs": {
+          "transitions": 2186,
+          "leaves": 16,
+          "written_bytes": 944,
+          "read_bytes": 944,
+          "peak_saved_bytes": 240,
+          "witness": null,
+          "elapsed_ns": [
+            1038190,
+            750623,
+            640330,
+            652818,
+            607411,
+            655643,
+            730564,
+            640080,
+            717935
+          ],
+          "median_ns": 655643
+        }
+      }
+    }
+  ]
+}
