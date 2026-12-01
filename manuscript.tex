@@ -3,15 +3,64 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{1em}
-\newtheorem{proposition}{Proposition}
-\title{Non-deterministic Levin Universal Search:\\An Executable Study of Explicit Paths and Resource Accounting}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Non-deterministic Levin Universal Search:\\Finding Hidden Witnesses with a Fixed Snapshot Budget}
 \author{EF-Code}
 \date{1 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic work does it take to find a witness described by a program and a successful sequence of binary choices? We study this question in an explicit-path model of Non-deterministic Levin Universal Search (NLUS). We derive a staged search bound for self-delimiting program--tape pairs and specialize an established computation-tree bound to choices supplied on demand. A virtual-machine experiment holds leaf order and verifier fixed while varying the rank of the first witness. Saving a prefix of $a+1$ transitions saves exactly $(r-1)(a+1)$ transitions at witness rank $r$. With 2,048 initial writes, summing over all 16 witness positions gives 281,052 transitions for root replay, 35,172 for one checkpoint, and 34,264 for ordinary depth-first search. With eight writes, root replay has the shortest median elapsed time. The executable study locates the source of the savings in shared prefix execution and measures the cost of retaining that prefix.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same worst-case exponent in expectation for always-correct randomized search. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
 \end{abstract}
+
+\section{The cost of discovering a hidden witness}\label{sec:tradeoff}
+
+A deterministic simulator executes a binary nondeterministic computation by exploring its tree of configurations. At a choice it can follow either child. To try the other child later it must obtain the parent configuration again. Which part of the resulting cost is unavoidable if the simulator is free to choose the order of exploration?
+
+Give the root mass one. A unary edge preserves mass, and each child of a binary node receives half its parent's mass. Write $b(u)$ for the number of binary steps from the root to $u$. The slenderness cost~\cite[Sec.\ 4.1]{orseau2025} of a node $v$ is
+\[
+ C(v)=\sum_{u\preceq v}2^{b(u)},
+\]
+including both endpoints. An early step shared by many paths contributes at its original mass.
+
+The searcher starts with one active configuration at the root and $k$ empty snapshot slots. It can inspect the active node's arity and verified-goal flag. A forward transition replaces the active configuration with a chosen child and costs one. The searcher may reset to the root, save the active configuration, restore a saved configuration while keeping the saved copy, or evict a copy. These operations cost zero in the transition count. The searcher may record arbitrary observations, indices and choice bits. Only a forward transition, reset or restore can supply an active configuration. Success requires observing an accepting flag. Snapshot size and transfer cost can vary in an implementation.
+
+\begin{theorem}\label{thm:main}
+Fix $k\ge0$. Over rooted unary/binary trees containing a verified goal of cost at most $C$, the optimal worst-case forward work to find a goal is
+\[
+ \Theta_k\!\left(C^{1+1/(k+1)}\right).
+\]
+One deterministic searcher achieves the upper bound without knowing $C$. The lower bound holds even with advance knowledge of the unmarked topology and extends to worst-case expected work for always-correct randomized searchers.
+\end{theorem}
+
+\paragraph{An upper bound from branch counts.}
+At threshold $B\ge1$, let $T_B=\{v:C(v)\le B\}$. It is finite because depth is less than $B$. Follow a random path with the given branching probabilities until the path ends or would leave $T_B$. Each admitted $u$ is reached with probability $2^{-b(u)}$. The expected sum of inverse masses along the admitted path is therefore $|T_B|$. Each realized sum is at most $B$, so $|T_B|\le B$. Also $b(u)\le h=\lfloor\log_2 B\rfloor$ on this subtree.
+
+For $h>0$ divide the branch choices on each path into consecutive groups of at most $q=\lceil h/(k+1)\rceil$ bits. From a group entry, enumerate $q$-bit tapes. Follow each tape through admitted edges, checking for acceptance. If a route ends before consuming $q$ bits, skip the remaining tapes with that same consumed prefix. After the $q$th choice follow admitted unary edges up to the next split or stopping point. If an admitted split remains, save that configuration as the next group's entry, process the deeper group once, then discard its entry. Replay each subsequent tape from the current group's entry. The root needs only a reset. At most $k$ other group entries are live. Admission is decidable at the parent because both children of a split have the same cost increment.
+
+Each admitted edge belongs to one group's region. Within that region at most $2^q$ tapes traverse it, each at most once. A deeper group has one entry prefix and its internal edges are charged there. Thus a phase takes at most $2^q(|T_B|-1)$ forward steps. For $h=0$ simply inspect the root. Since $2^q\le2B^{1/(k+1)}$, doubling thresholds from one through the first power of two at least as large as the goal cost proves the upper bound.
+
+\paragraph{Relation to earlier upper bounds.}
+Ben-Amram and Petersen's amortized simulation~\cite{backing} uses $(p-1)a+2$ one-way pointers to simulate $a$ bidirectional list pointers in time $O(n+n^{1/p}t)$ for $t$ simulated steps on a list of length $n$, with fixed $p$. For a depth-first walk use one virtual cursor and set $p=k+1$. The pointers are the root, one temporary active position, and $k$ saved positions. Apply the interval arithmetic to depth along the current path, with $B+1$ as the length bound. Saved positions trail the cursor on that path. To reconstruct a position, restore the appropriate ancestor and execute the recorded child choices. After backing up, the surviving positions remain ancestors if the walk chooses a different child. Matias and Porat explicitly describe this use of recorded choices on implicit directed trees~\cite[Sec.\ 7 of the preprint]{synopses}. The virtual walk uses $O(|T_B|)$ moves and inspections. Hence these earlier techniques also give the upper exponent. We examine tightness when the scheduler may choose the inspection order.
+
+\paragraph{Trees with expensive repeated prefixes.}
+Let $m\ge2$ be a power of two. Build $H_d(m)$, $d\ge1$, from a unary stem of $m^d$ edges and a complete binary fork with $m$ tips at its end. For $d=1$ the tips are leaves. For $d>1$ identify each tip with the root of a separate $H_{d-1}(m)$, called a group. There are $N=m^d$ leaves. Each stem on a root-to-leaf path contributes $m^d$ to slenderness because its length decreases by the same factor by which inverse mass grows. The binary steps contribute $2+4+\cdots+2^{d\log_2 m}=2m^d-2$. Including the root, each leaf has cost $C_d=(d+2)m^d-1$.
+
+\begin{lemma}\label{lem:distinct}
+Any run from the root of $H_d(m)$ with $d-1$ initially empty snapshot slots that inspects $j$ distinct leaves executes at least $mj$ forward transitions.
+\end{lemma}
+\begin{proof}
+With $d=1$ each new leaf requires another traversal of the $m$-edge stem. For $d>1$, call a group captured if at some instant it contains the active configuration and all $d-1$ saved configurations, with every slot occupied. Order the $g$ distinct captured groups by time of first capture. The first capture requires traversing the common stem. At each first capture, the only accessible configuration outside that group is the resettable root. Before the next group's first capture, every edge of the common stem must therefore be executed again. These disjoint intervals cost at least $g m^d$ top-stem steps. The captured groups contain at most $g m^{d-1}$ inspected leaves.
+
+A group never captured has at most $d-2$ local snapshots at all times, since creating the last local copy would put the active configuration there as well. Project the run onto that group. An entry by its parent edge becomes a free reset to its root. An entry by restore uses an existing local snapshot. Keep its internal steps and the saves and evictions of its local snapshots, including evictions made while active elsewhere. This gives a feasible run from empty slots within $H_{d-1}(m)$. Induction charges $m$ internal edges, counted with multiplicity, per distinct leaf it inspects. These charges use disjoint groups and exclude the top stem. Together the charges cover all $j$ leaves.
+\end{proof}
+
+\paragraph{From coverage to the first witness.}
+For a deterministic searcher, answer every inspection with rejection. Completeness on all possible single-mark placements forces the searcher eventually to inspect each leaf on this transcript. Put the unique mark at the last first-inspected leaf. The run agrees up to its inspection and costs at least $mN$. For a uniform hidden mark and fixed searcher coins, the mean rank in the same order is $(N+1)/2$. Lemma~\ref{lem:distinct} bounds the mean work below by $m(N+1)/2$. Averaging over coins gives a fixed placement with at least that expected work. Almost-sure correctness suffices because the set of placements is finite. Setting $d=k+1$ proves the lower exponent in Theorem~\ref{thm:main}. Successive powers of two in $m$ multiply $C_d+1$ by $2^d$, so monotonicity extends the bound to all sufficiently large cost budgets.
+
+Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
 
 \section{Programs, choices, and witnesses}
 Levin's universal search allocates effort according to program description length~\cite{levin,schmidhuber}. A binary nondeterministic program adds a second resource: at each choice, one bit determines which computation continues. For a deterministic searcher, both the program and the choices can be unknown. We use NLUS to denote the following explicit-path interpretation and compare two ways of paying for that missing information.
@@ -42,15 +91,35 @@ For fixed $x$, restrict attention to accepting tapes whose bits are all consumed
 
 Search it indirectly by reading program bits in a binary tree and then following unit VM and verifier transitions. A program bit or choice halves the node's path mass $w$. A deterministic transition preserves $w$. Success is recognized on visiting a verified terminal node. For a path of program length $\ell$, write $b_i$ for the number of choices consumed by transition $i$. The successful node has depth $\ell+t$ and mass $2^{-\ell-b_t}$.
 
-The established slenderness priority~\cite[Sec.\ 4.1]{orseau2025} is $C(v)=\sum_{u\preceq v}1/w(u)$, including the root. Best-first search with this priority visits at most $C(v)$ nodes through a goal $v$. To see why, normalize root mass to one. In a subtree reached with relative probability $q$, a descendant of normalized cost $C'$ has global cost $1+C'/q$. By induction a threshold $z\ge1$ admits at most $1+\sum_q q(z-1)\le z$ nodes. Thresholds below one admit none, and truncation at depth $\lfloor z\rfloor$ suffices because every edge increases the cost by at least one. Monotonicity gives the visit bound. Specializing it to the VM gives
+For the slenderness cost of Section~\ref{sec:tradeoff}, the number of admitted nodes at threshold $C(v)$ is at most $C(v)$. Best-first search therefore visits at most that many nodes through a goal $v$~\cite[Sec.\ 4.1]{orseau2025}. Specializing $C(v)$ to the VM gives the following upper bound on visits
 \[
  N\le 2^{\ell+1}-1+2^\ell\sum_{i=1}^{t}2^{b_i}.
 \]
-The geometric term counts the program-bit ancestors. Each remaining term uses the mass at the time the work occurs. In particular, minimizing over accepting descriptions gives $N<3\cdot2^{L_R(x)}$ for finite $L_R(x)$: the sum is at most $t2^{b_t}$ and unused tape bits can be removed. This corollary applies the known bound to a particular tree. Its path mass differs from the standalone candidate prior by the gamma length field. The two bounds also count different operations, candidate transitions and tree visits. Retaining and copying frontier configurations adds implementation costs~\cite[Sec.\ 5]{orseau2018}.
+The geometric term counts the program-bit ancestors. Each remaining term uses the mass at the time the work occurs. In particular, minimizing over accepting descriptions gives $N<3\cdot2^{L_R(x)}$ for finite $L_R(x)$: the sum is at most $t2^{b_t}$ and unused tape bits can be removed. The same estimate bounds $C(v)$ for the minimizing path. Theorem~\ref{thm:main} therefore yields $O_k(2^{(1+1/(k+1))L_R(x)})$ forward edges to find a verified witness in this program-and-choice tree. The lower bound concerns opaque trees and supplies no matching lower bound in $L_R(x)$ for competing programs. Its path mass differs from the standalone candidate prior by the gamma length field. The two bounds also count different operations, candidate transitions and tree visits. Retaining and copying frontier configurations adds implementation costs~\cite[Sec.\ 5]{orseau2018}.
 
-\section{Finding the first verified witness}\label{sec:first}
+\section{Experiments on verified witnesses}\label{sec:first}
 We use a two-way binary-tape VM with instructions for tape movement, writing, branching, jumping, emitting output, and halting. HALT transfers control to an equality verifier. One transition checks output length, then one per bit checks equality until the first mismatch or final match. Appendix~\ref{app:machine} describes two compiler controls.
 
+\paragraph{Testing the fixed-slot scheduler.}
+We implement the threshold algorithm of Section~\ref{sec:tradeoff} on a supplied echo program. It moves left, writes zero eight times, then emits its six successive binary choices. For each of the 64 possible six-bit targets the scheduler starts at threshold one and doubles until the verifier accepts. We count every VM and verifier transition, including unsuccessful phases. A saved image serializes the VM state for this fixed input and program. Table~\ref{tab:slots} reports work and data movement separately. The scheduler returned the observed accepting output in each of the 192 runs. Increasing the budget from one slot to two reduced execution by 45,168 transitions while adding 85,184 restored bytes. Since the equality target is present in the input, the experiment demonstrates execution of the scheduler on a fixed program. The opaque-goal lower bound derives from Lemma~\ref{lem:distinct}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Slots & Transitions & Bytes saved & Bytes restored & Peak saved bytes\\
+\midrule
+0 & 290,637 & 0 & 0 & 0\\
+1 & 186,173 & 300,240 & 598,192 & 81\\
+2 & 141,005 & 163,432 & 683,376 & 79\\
+\bottomrule
+\end{tabular}
+\caption{Six-bit first-witness runs. Each row sums work across 64 targets. The last column is the maximum simultaneous serialized payload in any run. Slot count changes where the algorithm saves a configuration.}\label{tab:slots}
+\end{table}
+
+For an exact small-instance check on $H_2(2)$, a 0--1 breadth-first search records the active node, the set of saved nodes, and the set of inspected leaves. Snapshot administration has cost zero and each forward edge costs one. With one slot the minimum work to inspect one, two, three and four distinct leaves is 8, 9, 13 and 17 transitions. A full threshold phase of the implemented scheduler uses 32. The example illustrates the difference between a tight worst-case exponent and the best schedule for a particular tree.
+
+\paragraph{Isolating the effect of a shared prefix.}
 The supplied program moves left, writes zero $a$ times, reads four successive binary choices, and emits those choices. For each of $a=8$ and $a=2{,}048$, we use every four-bit input as a target and one five-bit input to check exhaustion of the supplied program. Echoing the choices makes the accepting leaf's rank known to the experimenter. All methods try leaves in the same lexical order and stop on verified acceptance. Root replay starts the VM anew for each leaf. The single-checkpoint method saves the state before the first choice, continues on the active state, and restores the image for each subsequent leaf. Depth-first search (DFS) saves the parent at each choice and restores it when visiting the unexplored sibling. The two reuse methods share a JSON state codec.
 
 \begin{proposition}
@@ -92,9 +161,9 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \end{figure}
 
 \section{Interpretation and reproducibility}
-The standalone description pays for a tape-length field, while the computation tree can allocate mass as each choice is consumed. In the supplied-program experiments the branch order fixes the leaves examined. The exact saving then comes from retaining computation shared by those leaves. DFS supplies that mechanism, and the relative price of copies and VM steps determines whether the benefit is visible in elapsed time. The experiments leave a general advantage for NLUS and mathematical novelty unresolved.
+The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The experimental sources and raw records for this edition are pinned to revision \texttt{2f7e260} of the \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/2f7e260456345b3efe1e885e6a526d41221a63e7}{research repository}. From that revision, run \texttt{python first\_witness\_study.py} for Table~\ref{tab:first}, \texttt{python vm\_checkpoint\_study.py} for the reconstruction workload, and \texttt{python audit\_pilot.py} for the SAT pilot. The archived per-target and per-plan records include source hashes and individual timing samples. The accompanying technical notes give the full VM syntax, workspace convention, compiler proofs and prior-work review. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent review of the mathematical claims remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/fd46ac6001c9302fe6543325d1f47d28ba3a8fdf}{research repository at revision \texttt{fd46ac6}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. The earlier controls can be run with Python from the same revision. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -120,7 +189,11 @@ At each source boundary, relate the source counter and choice cursor $(i,k)$ to 
 
 Fixing a choice tape is an instance of program specialization~\cite{jones1993}. These constructions give explicit machine-dependent costs. An additive comparison between scores for independently specified universal languages requires separate assumptions on their compilers.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{backing} A. M. Ben-Amram and H. Petersen. \emph{Backing up in Singly Linked Lists}. Journal of the ACM 53(4), 681--705, 2006. \url{https://doi.org/10.1145/1162349.1162353}.
+\bibitem{synopses} Y. Matias and E. Porat. \emph{Efficient Pebbling for List Traversal Synopses}. 2003 preprint, Sections 5 and 7. \url{https://arxiv.org/abs/cs/0306104}.
+\bibitem{reversal} A. Griewank and A. Walther. \emph{Optimal program execution reversal}. ANZIAM Journal 42, 2000. \url{https://doi.org/10.21914/anziamj.v42i0.616}.
+\bibitem{chex} N. N. Manne, S. Satpati, T. Malik, A. Bagchi, A. Gehani, and A. Chaudhary. \emph{CHEX: Multiversion Replay with Ordered Checkpoints}. Proceedings of the VLDB Endowment 15(6), 2022. \url{https://doi.org/10.14778/3514061.3514075}.
 \bibitem{levin} L. A. Levin. \emph{Universal Sequential Search Problems}. Problems of Information Transmission 9(3), 265--266, 1973. \url{https://www.mathnet.ru/eng/ppi914}.
 \bibitem{allender} E. Allender and H. Spakowski. \emph{Avoiding Simplicity Is Complex}. ECCC TR10-055, revision 2, October 2010. \url{https://eccc.weizmann.ac.il/report/2010/055/}.
 \bibitem{synergies} H. Goldberg, J. Hu, Z. Lu, J. Lyu, and I. C. Oliveira. \emph{Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity}. ECCC TR25-215, revision 1, February 2026. \url{https://eccc.weizmann.ac.il/report/2025/215/}.

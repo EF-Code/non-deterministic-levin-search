@@ -2,13 +2,13 @@
 
 **Status: exploratory research, reproducible computational pilot, and bounded interpreter.** Maintained by [EF-Code](https://github.com/EF-Code).
 
-NLUS is a research project studying program descriptions, nondeterministic branch choices, and the cost of deterministic search. The current findings establish a formal baseline and measure branch replay, prefix sharing, and finite portfolio scheduling. Novelty beyond existing universal search and backtracking has not been established.
+NLUS is a research project studying program descriptions, nondeterministic branch choices, and the cost of deterministic search. The working paper proves a tight worst-case bound for finding a hidden witness when a forward simulator can save only a fixed number of configurations. The candidate contribution is the lower bound for arbitrary leaf order. Historical priority and independent mathematical review remain open. [Prior-work audit](docs/snapshot-prior-art.md)
 
 ## Findings and artifacts
 
 The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 separate instrumentation checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
 
-- [Six-page working paper (PDF)](manuscript.pdf), [standalone source bundle](paper/nlus-source.tar.gz), and [build instructions](paper/README.md)
+- [Working paper on fixed-snapshot witness search (PDF)](manuscript.pdf), [standalone source bundle](paper/nlus-source.tar.gz), and [build instructions](paper/README.md)
 - [Definitions and theoretical baseline](docs/research-note.md)
 - [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
 - [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)

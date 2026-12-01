@@ -1,6 +1,6 @@
 # Build the review manuscript
 
-The [working paper](../manuscript.pdf) describes an explicit-path interpretation of NLUS, relates its score to established tree-search guarantees, and tests prefix reuse against replay and depth-first search. Appendix A gives the machine simulation and path compiler. The main text points to the immutable experimental revision used for its numerical results.
+The [working paper](../manuscript.pdf) proves a distinct-leaf lower bound for free-order witness search under a fixed snapshot budget. It derives a matching upper exponent, relates it to classical pointer simulation, and reports both VM transitions and serialized bytes across 64 targets. The reproducibility section links to the experimental revision and commands. Appendix A gives the machine simulation and path compiler.
 
 The [source archive](nlus-source.tar.gz) contains the LaTeX manuscript and the PDF figure at the path used by LaTeX. The bibliography is embedded. Build in an empty directory with pdfLaTeX and the standard packages listed in the manuscript preamble.
 
