@@ -12,6 +12,7 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 - [Definitions and theoretical baseline](docs/research-note.md)
 - [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
 - [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)
+- [Static checkpoint cost model](docs/checkpoints.md), with [exact offline controls](checkpoint_results/RESULTS.md)
 - [Publication-readiness review](audit/PUBLICATION-REVIEW.md) and [pinned study snapshots](audit/publication-manifest.json)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
 - [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
@@ -58,7 +59,15 @@ The [path-compilation note](docs/path-compilation.md) separates exact correspond
 
 The [computation-tree comparison](docs/semantic-paths.md) sharpens the theoretical baseline: successfully consumed choice tapes are prefix-free for a fixed input and program. The gamma length field is needed by our chosen all-tapes syntax, not intrinsically by nondeterministic search. A program-bit trie followed by execution admits known Levin and slenderness bounds without that field. The latter accounts for when branches occur and is explicitly attributed to Orseau, Hutter, and Lelis (2025).
 
-`tree_search.py` supplies both known orderings on the same tree and prior. [Controls](tree_results/RESULTS.md) cover 6 program-enumeration runs, 64 exact-count family runs, and 672 bounded differential runs, with zero mismatches. In one example a bound tightens from 4,609 to 319 visits, with 256 measured visits; both orderings do the same work there. This is a tighter guarantee, not an observed speedup. State copies and frontier sizes are counted separately; no total-memory or wall-time bound is established. Reproduce with `python tree_validation.py`. The full suite now has 43 tests.
+`tree_search.py` supplies both known orderings on the same tree and prior. [Controls](tree_results/RESULTS.md) cover 6 program-enumeration runs, 64 exact-count family runs, and 672 bounded differential runs, with zero mismatches. In one example a bound tightens from 4,609 to 319 visits, with 256 measured visits; both orderings do the same work there. This is a tighter guarantee, not an observed speedup. State copies and frontier sizes are counted separately; no total-memory or wall-time bound is established. Reproduce with `python tree_validation.py`.
+
+## Static checkpoint cost model
+
+The [checkpoint model](docs/checkpoints.md) specifies a restricted offline reconstruction workload, charging independent checkpoint construction, payload copies, edge execution, and identifiers. Storage reserves include temporary states and a declared fixed reserve for descriptions and control. `checkpoint_model.py` exhaustively selects the best feasible static checkpoint set, including the option to retain none. This is not a dynamic search scheduler or a verified memory cap for the VM.
+
+[Controls](checkpoint_results/RESULTS.md) show why both setup cost and restore size matter: one checkpoint increases modeled work from 14 to 18 for a single request, but reduces it from 140 to 54 for ten repeats. A deeper checkpoint can cost more to restore than a shallower one. These are abstract modeled costs, not measured speedups. Reproduce with `python checkpoint_validation.py`. The study checks 1,290 checkpoint sets on 104 inputs, with zero mismatches against a separate event walker. The full repository suite now has 48 tests.
+
+The net-benefit objective has a standard submodular form and is not claimed novel. The next meaningful measurement requires realizable VM profiles and a justified fixed-storage reserve; planner work must remain separate from reconstruction work.
 
 ## Reproduce
 

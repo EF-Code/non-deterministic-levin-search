@@ -76,7 +76,7 @@ simulated candidate transitions. This follows by substituting the simulation bou
 
 ## Reproducible supporting checks
 
-Run `python tm_validation.py` to regenerate [validation.json](../tm_results/validation.json). Run `python -m unittest discover -s tests -v` for the full repository suite (43 tests after the subsequent workspace, path-compiler, and tree-search extensions).
+Run `python tm_validation.py` to regenerate [validation.json](../tm_results/validation.json). Run `python -m unittest discover -s tests -v` for the full repository suite (see README.md for the current count).
 
 The validation enumerates all 1,296 one-nonhalting-state tables in this source model and generates 100 three-state tables with recorded seeds. Four inputs per table give 5,584 runs, each capped at 20 source transitions. It compares the full tape support, head, output, and compiled state entry after every source transition, checks the three-to-five step bound, round-trips compiled encodings, and checks the description-length bound. Halting examples also check verifier results against direct string equality. Recorded totals are 44,584 source transitions and 191,989 compiled simulation transitions, excluding the final HALT and verifier steps. There are 3,583 halted and 2,001 capped runs, with zero mismatches. Capped runs are not classified as divergent.
 
