@@ -10,6 +10,7 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 
 - [Working paper (PDF)](manuscript.pdf) and [LaTeX source](manuscript.tex)
 - [Definitions and theoretical baseline](docs/research-note.md)
+- [Publication-readiness review](audit/PUBLICATION-REVIEW.md) and [pinned study snapshots](audit/publication-manifest.json)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
 - [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
 - [Bounded interpreter specification](docs/interpreter-spec.md), [control-study results](vm_results/RESULTS.md), and [raw VM measurements](vm_results/results.json)
@@ -88,7 +89,7 @@ The results demonstrate repeated work from branch replay, the benefit of retaini
 
 ## Publication status
 
-`manuscript.tex` is a working pilot manuscript, not submission-ready. The exact work identity is elementary accounting, not an established novelty claim. The remaining scientific work is to determine whether there is a substantive new result relative to Levin Tree Search and prior universal-search implementations, then test that claim on external benchmarks with a contemporary solver baseline, memory measurements, and repeated timing. A theoretical result alone can support a paper; an implementation alone does not establish originality. An independent proof/code review and a substantive novelty assessment remain outstanding.
+`manuscript.tex` is a working technical study, not a submission-ready claim of new complexity theory. The [publication review](audit/PUBLICATION-REVIEW.md) identifies the smallest defensible current contribution as an executable reference and explicit comparison of representations and costs. Independent proof/novelty review remains outstanding. A theory paper needs a differentiated theorem; a performance paper needs a meaningful matched comparison. An expository or software-oriented report may be another route, but suitability for arXiv or a venue is not established by this self-review.
 
 Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
 
@@ -101,12 +102,14 @@ python audit_pilot.py
 python -m unittest discover -s tests -v
 ```
 
+The [snapshot verifier](verify_archives.py) checks the five archived studies and 20 declared source hashes without overwriting data: run `python verify_archives.py`. Use the pinned commits for exact historical source reproduction.
+
 Run validation without Python's `-O` flag. `analyze.py` accepts `--data-dir` and `--output-dir`, reads the cap from metadata, and plots only jointly completed pairs. Plotting partial completion curves follows the archived runner's work+1 termination-detection threshold. Independent expert review remains pending.
 
 ## Related work
 
 - [The Program-Enumeration Bottleneck in Average-Case Complexity Theory](https://eccc.weizmann.ac.il/report/2010/034/) (Trevisan, 2010)
-- [Avoiding Simplicity Is Complex](https://eccc.weizmann.ac.il/report/2010/055/) (ECCC TR10-055, 2010, subsequent revisions)
+- [Avoiding Simplicity Is Complex](https://eccc.weizmann.ac.il/report/2010/055/) (Allender and Spakowski, ECCC TR10-055 revision 2, 2010)
 - [Single-Agent Policy Tree Search With Guarantees](https://arxiv.org/abs/1811.10928) (Orseau et al., 2018)
 - [Levin Tree Search with Context Models](https://www.ijcai.org/proceedings/2023/624) (Orseau, Hutter, and Lelis, 2023)
 - [Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity](https://eccc.weizmann.ac.il/report/2025/215/) (Goldberg et al., 2025/2026)

@@ -1,6 +1,6 @@
 # NLUS research note: explicit paths and branch cost
 
-**Version:** 0.6 (fixed-path compilation revision)
+**Version:** 0.7 (publication-readiness review)
 **Status:** Formal baseline, not a novelty claim
 
 ## Abstract
@@ -117,7 +117,9 @@ This weaker constructive comparison does not discharge Proposition 2's additive-
 
 ## 4. Global nondeterministic-time semantics
 
-If branch choices are **not** charged, the definition changes. A standard nondeterministic Levin-Kolmogorov score charges \(|p|+\lceil\log t\rceil\), requires every branch to halt within \(t\), and requires at least one branch to produce the target output (with other branches returning a failure symbol). The standard string-description version belongs to the established nKt/KNt family. Allowing different valid witnesses on different branches instead defines a relation-search analogue; it is not automatically equivalent to string nKt. In particular, a fixed guess-and-verify program already handles polynomially balanced NP witness relations in polynomial nondeterministic time on satisfiable instances. Output consistency is therefore essential when comparing with the compression literature.
+If branch choices are **not** charged, the definition changes. In Goldberg et al., TR25-215 revision 1, Definition 2.8 (printed p. 19), nKt charges program length plus log time: every choice string yields the target string or failure within the bound, and some choice yields the target. This pins the consistent-output convention used here to a specific source. Allender and Spakowski, TR10-055 revision 2, §2, use a related oracle-based KNt convention; we do not identify those definitions without a translation.
+
+Allowing different valid witnesses on different branches instead defines a relation-search analogue. A fixed guess-and-verify program already handles polynomially balanced NP witness relations in polynomial nondeterministic time on satisfiable instances. That fact does not identify the relation-search score with a single-string description measure.
 
 The distinction is essential:
 
@@ -144,9 +146,9 @@ For a formula $\varphi$ with $n$ variables, use a fixed program that guesses an 
 
 ## 7. Prior-work boundary and next theorem target
 
-Under Proposition 2's compiler assumptions, the central branch-charged definition above reduces to deterministic \(Kt\) with the stated additive overhead. The branch-free, globally bounded version is already studied as nondeterministic Levin-Kolmogorov complexity. In particular, Allender's *Avoiding Simplicity Is Complex* relates \(Kt\) and \(KNt\), and later work develops \(nKt\) and coding/lower-bound characterizations.
+Under Proposition 2's compiler assumptions, the central branch-charged definition above reduces to deterministic \(Kt\) with the stated additive overhead. The branch-free, globally bounded version is already studied as nondeterministic Levin-Kolmogorov complexity. In particular, Allender and Spakowski's revised *Avoiding Simplicity Is Complex* relates \(Kt\) and \(KNt\), and later work develops \(nKt\) and coding/lower-bound characterizations.
 
-* Eric Allender, [“Avoiding Simplicity Is Complex,” ECCC TR10-055](https://eccc.weizmann.ac.il/report/2010/055/).
+* Eric Allender and Holger Spakowski, [“Avoiding Simplicity Is Complex,” ECCC TR10-055 revision 2](https://eccc.weizmann.ac.il/report/2010/055/revision/2/download/), October 2010.
 * Halley Goldberg, Jinqiao Hu, Zhenjian Lu, Jingyi Lyu, and Igor Oliveira, [“Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity,” ECCC TR25-215](https://eccc.weizmann.ac.il/report/2025/215/).
 * Jinqiao Hu, Zhenjian Lu, and Igor Oliveira, [“Equivalence Between Coding and Complexity Lower Bounds,” ICALP 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol374-icalp2026/html/LIPIcs.ICALP.2026.110/LIPIcs.ICALP.2026.110.html).
 * Luca Trevisan, [“The Program-Enumeration Bottleneck in Average-Case Complexity Theory,” ECCC TR10-034](https://eccc.weizmann.ac.il/report/2010/034/), on limits to improving Levin universal search.
@@ -161,3 +163,8 @@ A finite pilot, raw data, validation scripts, and a working manuscript are avail
 ## Workspace-restricted continuation
 
 The [workspace-restriction note](workspace-bounds.md) exhibits output growth in a single live candidate and proves a conditional guarantee for a fixed cap on visited tape span plus buffered output. A feasible successful candidate of length ell and runtime t is still found within fewer than 4·2^ell·t executed transitions and separately fewer than that many guard checks, absent other limits. This follows directly from the existing stage allocation proof and is not claimed novel. It does not provide a total Python-memory bound or extend the current equality verifier to arbitrary relations. The note records a focused prior-work check and reproducible cap/guard controls.
+
+
+## Publication review
+
+The [claim-by-claim review](../audit/PUBLICATION-REVIEW.md) records primary-source passages, remaining assumptions, and pinned experimental snapshots. It assesses the current work as a reproducible technical baseline with no established original complexity result. Generic restart, memory-limited search, and specialization directions must be compared with their closest existing results before being presented as contributions.

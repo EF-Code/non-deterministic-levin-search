@@ -1,0 +1,77 @@
+{
+  "reviewed_commit": "653a12de237b5f6a2544d06ef53d3a2f8004d10a",
+  "review_date": "2026-11-30",
+  "scope": "Recorded source and artifact identity; not a fresh replay or independent proof review",
+  "studies": [
+    {
+      "study": "sat-pilot",
+      "snapshot_commit": "7cefae9b5d7cb0a56becc1254b9de4cac850a88b",
+      "record": "outputs/metadata.json",
+      "record_sha256": "ad8b6b9a73d13e892304bc74637afec60a0fccc69b9bb37dd0e379f92ce4acd0",
+      "recorded_sources": {
+        "experiment.py": "fdded926a2a646fe81f0970d0a9da0c47f59b4a6ced3003acbcb210a36589cba"
+      },
+      "recorded_python": "3.12.14",
+      "reproduce_command": "python experiment.py --cap 200000 --seeds 10"
+    },
+    {
+      "study": "bounded-vm",
+      "snapshot_commit": "2caf3d9448adc088693655e19df02760e4c594e0",
+      "record": "vm_results/results.json",
+      "record_sha256": "b46b289635404fd7da9bfddeae04a60db256b487faf82a90ec6bc868828c2119",
+      "recorded_sources": {
+        "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992",
+        "compiled_baseline.py": "bbd8b36521c845a778521a46548b9fe88197384d5cbdbb94586e3b7b604c4ef2",
+        "bounded_search.py": "cb582ea85bd573d8e861655eedb989949acb539b5fb826936193715db34c7b06",
+        "vm_experiments.py": "11595fbedfb482a4ad3d6fa4e91a61dc6bb758760fbb20b1fee634605a32e010"
+      },
+      "recorded_python": "3.12.14",
+      "reproduce_command": "python vm_experiments.py"
+    },
+    {
+      "study": "binary-tm",
+      "snapshot_commit": "2d2828fb2682e19fe0cab3c52fd56ec1ea52a53b",
+      "record": "tm_results/validation.json",
+      "record_sha256": "d4251f8549e39402e2c486240b95c462d6c2da406d65f09f098c265c2bfc5a71",
+      "recorded_sources": {
+        "tm_compiler.py": "85631ebd48d94336d723bf96637bfa3f8eed624c8571959a82fa02cb2934a00a",
+        "tm_reference.py": "0f4aafe79543715e0c2051ca186a02e48b7f6b22fd51fcc24304ef854e62a86e",
+        "tm_validation.py": "ecd965f34bf033a1cdce3a22b8e1a6ac5708e7add0372cfd7be960dba79f64e6",
+        "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992"
+      },
+      "recorded_python": "3.12.14",
+      "reproduce_command": "python tm_validation.py"
+    },
+    {
+      "study": "workspace",
+      "snapshot_commit": "e939497a4b440ffa3c30ca4dd55a3827e0313871",
+      "record": "workspace_results/results.json",
+      "record_sha256": "743bb40b2bf21c675499945e5aa9991cc0a04d8bb5ccf1803d1a2de587f550b6",
+      "recorded_sources": {
+        "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992",
+        "compiled_baseline.py": "bbd8b36521c845a778521a46548b9fe88197384d5cbdbb94586e3b7b604c4ef2",
+        "bounded_search.py": "fd7546eaeff614f2f42e07f49f30dd053a4b25ba9c8d46f643d04cf5156600a7",
+        "workspace_limits.py": "76c70ad4a010c73d29bcf2a3660ae32ddfcab7fe671d29a7d6f9190a136b1fe8",
+        "workspace_experiments.py": "1f69a4699329fba403dd855d6fc1ae3ed6b0a64019b113f368b802e49a3cacb9"
+      },
+      "recorded_python": "3.12.14",
+      "reproduce_command": "python workspace_experiments.py"
+    },
+    {
+      "study": "fixed-path",
+      "snapshot_commit": "920bb315816a48afad4953404e16740a254c965b",
+      "record": "path_results/validation.json",
+      "record_sha256": "8bf667ba2f9f63024cf8e0ae1e7d8db82eb8e68483982b08374ffe08ee4a2a1f",
+      "recorded_sources": {
+        "path_compiler.py": "0e25bc08c301c319094fb8cf566d5235d72fe99c0e03cbca784804afe1970deb",
+        "path_validation.py": "3115b00ebe9fdedfdbff71646136f415fe694bdfd49cd3bed5ad979d11d5c4bc",
+        "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992",
+        "bounded_search.py": "fd7546eaeff614f2f42e07f49f30dd053a4b25ba9c8d46f643d04cf5156600a7",
+        "compiled_baseline.py": "bbd8b36521c845a778521a46548b9fe88197384d5cbdbb94586e3b7b604c4ef2",
+        "workspace_limits.py": "76c70ad4a010c73d29bcf2a3660ae32ddfcab7fe671d29a7d6f9190a136b1fe8"
+      },
+      "recorded_python": "3.12.14",
+      "reproduce_command": "python path_validation.py"
+    }
+  ]
+}
