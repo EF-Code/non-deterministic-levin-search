@@ -1,92 +1,103 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{1em}
 \newtheorem{proposition}{Proposition}
 \title{Non-deterministic Levin Universal Search:\\An Executable Study of Explicit Paths and Resource Accounting}
-\author{EF-Code \quad (working draft)}
-\date{1 December 2026 --- first-witness experiment}
+\author{EF-Code}
+\date{1 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-We study an explicit-path interpretation of Non-deterministic Levin Universal Search (NLUS), in which a program and its finite binary choice tape form a deterministic search candidate. We give an executable prefix-free language, a staged scheduler with a simulated-transition bound, a workspace restriction, and concrete compilers with stated runtime and description-size costs. We also specialize established computation-tree bounds to consumed paths, distinguishing semantic prefix-freeness from our all-tapes syntax. The study distinguishes exact correspondence for an encoded-pair interpreter from stronger comparisons that require additional machine assumptions. A separate SAT pilot evaluates branch replay, shared-prefix traversal, and finite portfolio scheduling on 120 small synthetic instances. Among 24 jointly completed planted cases, replay uses a median 3.916 times the counted work of shared DFS; the two-program portfolio uses a median 1.500 times forward DFS work across all 30 planted cases. These observations reflect ordinary backtracking and scheduling overhead. Source, inputs, archived measurements, and bounded correctness checks accompany the constructions. The contribution offered is a reproducible technical baseline and explicit resource accounting; no new complexity measure, general SAT speedup, or established mathematical novelty is claimed.
+How much deterministic work does it take to find a witness described by a program and a successful sequence of binary choices? We study this question in an explicit-path model of Non-deterministic Levin Universal Search (NLUS). We derive a staged search bound for self-delimiting program--tape pairs and specialize an established computation-tree bound to choices supplied on demand. A virtual-machine experiment holds leaf order and verifier fixed while varying the rank of the first witness. Saving a prefix of $a+1$ transitions saves exactly $(r-1)(a+1)$ transitions at witness rank $r$. With 2,048 initial writes, summing over all 16 witness positions gives 281,052 transitions for root replay, 35,172 for one checkpoint, and 34,264 for ordinary depth-first search. With eight writes, root replay has the shortest median elapsed time. The executable study locates the source of the savings in shared prefix execution and measures the cost of retaining that prefix.
 \end{abstract}
 
-\section{Scope and prior work}
-Levin-style universal search motivates allocating computation according to description priors. Charging both a nondeterministic program and its selected branch tape permits encoding them as one deterministic program. Consequently, the score $|p|+b+\lceil\log_2 t\rceil$ does not by itself establish a new complexity measure. For the consistent-output nKt convention, we use Definition 2.8 of Goldberg et al.~\cite{synergies}. The related KNt convention in Allender and Spakowski~\cite{allender} uses a different formulation; this paper does not prove a translation between them.
+\section{Programs, choices, and witnesses}
+Levin's universal search allocates effort according to program description length~\cite{levin,schmidhuber}. A binary nondeterministic program adds a second resource: at each choice, one bit determines which computation continues. For a deterministic searcher, both the program and the choices can be unknown. We use NLUS to denote the following explicit-path interpretation and compare two ways of paying for that missing information.
 
-Operational improvements must also be compared with tree-search research. Single-Agent Policy Tree Search with Guarantees~\cite{orseau2018} and Levin Tree Search with Context Models~\cite{orseau2023} provide direct prior-art context. We have not established that the operational framework in this pilot is novel. Trevisan's program-enumeration results~\cite{trevisan} additionally caution against treating universal search overhead as freely removable.
+Fix an input $x$, a decidable relation $R(x,y)$ and a prefix-free language of programs with an effective parser. A program $p$ reads bits from a finite tape $\pi$ only at a choice instruction. An attempt that requests a missing bit fails. After halting with output $y$, execution checks $R(x,y)$. Write $t\ge1$ for the number of program and verifier transitions through acceptance. Let
+\[
+ L_R(x)=\min_{(p,\pi)\text{ accepting on }x}
+ \{\,|p|+|\pi|+\lceil\log_2 t\rceil\,\}.
+\]
+An empty minimum has value $+\infty$. This is a relation-search score on a specified machine. Different successful branches may supply different valid witnesses. The consistent-output string-description convention in Goldberg et al., Definition 2.8~\cite{synergies}, constrains all branches and charges program length and log time. Allender and Spakowski use an oracle formulation for their related $KNt$ measure~\cite{allender}.
 
-\section{Finite model}
-An input is a CNF formula $F$ with $n$ variables. A fixed branching program assigns variables in a fixed order, tries false before true, and rejects as soon as a clause is fully falsified. It returns the assignment at an accepted depth-$n$ leaf. This is a deterministic simulation of a binary nondeterministic computation tree. Partial checks inspect literals in their stored order and stop inspecting a clause at the first true or unassigned literal.
+Section~\ref{sec:representation} gives the search guarantees when programs and choices are unknown. Section~\ref{sec:first} supplies a program and searches its branches. Conditioning on a supplied program lets us measure precisely which transitions deterministic traversal repeats. Section~\ref{sec:sat} examines the same accounting principle in a finite SAT search.
 
-One work unit is a state visit or a literal probe. This is a logical measure fixed to the specified evaluator, not a Turing-machine step count or a wall-time proxy covering all costs. Tape decoding, stack operations, allocation, and final certificate verification are outside this count. Recorded elapsed time covers the search loop and final certificate verification, but excludes initial generator construction and final generator cleanup.
-
-The pilot uses two fixed programs: forward and reverse variable order. It does not enumerate all programs and is not a realization of an unbounded universal machine. The finite portfolio allocates work events in the sequence forward, forward, reverse. Its declared prefix codes are $0$ and $10$; they specify a chosen prior, not actual implementation description lengths.
-
-\section{Accounting for shared prefixes}
-Consider the portion of a finite computation tree traversed in a fixed depth-first order until the first accepting leaf, or until exhaustion. Let $V$ be its visited nodes and $L$ its terminal visited leaves, including rejections. Let $c(v)>0$ be the deterministic local checking cost at node $v$. Assume the evaluator depends only on the prefix, and does not cache results across independent replays. Let $m(v)$ count leaves in $L$ descended from $v$, including $v$ itself when terminal.
+\section{Two representations of a successful path}\label{sec:representation}
+\paragraph{Standalone candidate.}
+Encode a pair as $q=p\,\gamma(b+1)\,\pi$, where $b=|\pi|$ and the Elias gamma code for $b+1$ has length $2\lfloor\log_2(b+1)\rfloor+1$. The parser consumes one program, one length and exactly $b$ bits. These candidates are prefix-free. At stage $s=0,1,\dots$, enumerate binary strings of length at most $s$, restart each valid candidate $q$, and give it up to $2^{s-|q|}$ transitions. Return the first verified witness.
 
 \begin{proposition}
-For a replay procedure that skips all extensions of a rejected prefix, and a simulator retaining the same prefixes in depth-first order,
-\[
-W_{\rm replay}=\sum_{v\in V}m(v)c(v),\qquad
-W_{\rm shared}=\sum_{v\in V}c(v).
-\]
-Thus $1\le W_{\rm replay}/W_{\rm shared}\le |L|$.
+A successful $q$ with runtime $t$ ensures discovery of some verified witness in fewer than $4\,2^{|q|}t$ simulated transitions.
 \end{proposition}
 \begin{proof}
-Each replay to a terminal leaf visits every node on its root-to-leaf path. Summing its local costs over all terminal leaves and interchanging the finite sums gives the first identity. A depth-first traversal retaining its stack checks each visited prefix once, giving the second. Every visited node is on at least one terminal visited path, so $1\le m(v)\le |L|$. The ratio is a positive weighted average of these multiplicities.
+Kraft's inequality bounds each stage's total allocation by $2^s$. Stage $s^*=|q|+\lceil\log_2 t\rceil$ has sufficient allocation for the successful candidate. Summing the stage budgets gives at most $2^{s^*+1}-1<4\,2^{|q|}t$ transitions.
 \end{proof}
-This is elementary accounting, not a novelty claim. It separates repeated ancestor evaluation from padding waste. If every complete length-$n$ tape is replayed even when the root rejects, padded replay uses $2^n$ root checks whereas prefix skipping and shared traversal each use one. That apparent exponential gain is an artifact of the padded baseline.
+This count includes verification. Host costs also include enumeration, decoding, input initialization and implementation of VM transitions. A finite cutoff may leave a solvable instance unresolved. The executable pair interpreter uses the same code lengths and transitions as fixed-choice execution, so their fully encoded scores agree by construction. Comparing independent programming languages additionally requires a compiler with specified length and runtime overhead.
 
-\section{Experimental protocol}
-We generate four families at $n\in\{8,12,16\}$ and seeds 0 through 9. Planted 3SAT contains $\operatorname{round}(4.2n)$ clauses formed by choosing three distinct variables and random signs, retaining only clauses satisfied by a sampled hidden assignment. This distribution is satisfiable by construction and differs from uniform random 3SAT. Unique-solution instances consist of unit clauses, immediate contradictions contain an empty clause, and easy instances contain tautological clauses. The last two families repeat the same formula across seeds at each size, so their repeated rows are not independent random instances.
+\paragraph{Choices on demand.}
+For fixed $x$, restrict attention to accepting tapes whose bits are all consumed. Removing an unused suffix preserves the execution and cannot increase $L_R(x)$. The strings $p\pi$ of these consumed pairs are prefix-free: distinct programs cannot prefix each other, and extending an accepting tape for the same program leaves its extra bits unread. This domain depends on $x$ and recognition can require unbounded computation.
 
-Five implementations are evaluated: padded tape replay; replay skipping a rejected prefix's extensions; shared forward DFS; shared reverse DFS; and the finite prior-weighted portfolio. All use the same partial-clause evaluator. Each run is limited to 200,000 counted work units. Budget exhaustion is recorded separately from UNSAT. Termination detection at the exact boundary is conservative. All returned assignments are checked independently.
+Search it indirectly by reading program bits in a binary tree and then following unit VM and verifier transitions. A program bit or choice halves the node's path mass $w$. A deterministic transition preserves $w$. Success is recognized on visiting a verified terminal node. For a path of program length $\ell$, write $b_i$ for the number of choices consumed by transition $i$. The successful node has depth $\ell+t$ and mass $2^{-\ell-b_t}$.
 
-The implementation passed 375 checks against brute-force truth tables on small instances, including empty formulas and empty clauses. A separate instrumentation routine checked the proposition's two predicted work counts against executions on 120 further instances. Inputs, seeds, source and input hashes, every outcome, returned witnesses, counts, and one wall-time observation per run are exported. The supplied script reproduces all 600 runs. Timing is descriptive; no repeated-timing significance claim is made.
+The established slenderness priority~\cite[Sec.\ 4.1]{orseau2025} is $C(v)=\sum_{u\preceq v}1/w(u)$, including the root. Best-first search with this priority visits at most $C(v)$ nodes through a goal $v$. To see why, normalize root mass to one. In a subtree reached with relative probability $q$, a descendant of normalized cost $C'$ has global cost $1+C'/q$. By induction a threshold $z\ge1$ admits at most $1+\sum_q q(z-1)\le z$ nodes. Thresholds below one admit none, and truncation at depth $\lfloor z\rfloor$ suffices because every edge increases the cost by at least one. Monotonicity gives the visit bound. Specializing it to the VM gives
+\[
+ N\le 2^{\ell+1}-1+2^\ell\sum_{i=1}^{t}2^{b_i}.
+\]
+The geometric term counts the program-bit ancestors. Each remaining term uses the mass at the time the work occurs. In particular, minimizing over accepting descriptions gives $N<3\cdot2^{L_R(x)}$ for finite $L_R(x)$: the sum is at most $t2^{b_t}$ and unused tape bits can be removed. This corollary applies the known bound to a particular tree. Its path mass differs from the standalone candidate prior by the gamma length field. The two bounds also count different operations, candidate transitions and tree visits. Retaining and copying frontier configurations adds implementation costs~\cite[Sec.\ 5]{orseau2018}.
 
-\section{Pilot results}
-Table~\ref{tab:completed} reports completed instances, including finite exhaustive UNSAT outcomes, at the common work budget. Within each family there are 30 runs per method.
+\section{Finding the first verified witness}\label{sec:first}
+We use a two-way binary-tape VM with instructions for tape movement, writing, branching, jumping, emitting output, and halting. HALT transfers control to an equality verifier. One transition checks output length, then one per bit checks equality until the first mismatch or final match. Appendix~\ref{app:machine} describes two compiler controls.
+
+The supplied program moves left, writes zero $a$ times, reads four successive binary choices, and emits those choices. For each of $a=8$ and $a=2{,}048$, we use every four-bit input as a target and one five-bit input to check exhaustion of the supplied program. Echoing the choices makes the accepting leaf's rank known to the experimenter. All methods try leaves in the same lexical order and stop on verified acceptance. Root replay starts the VM anew for each leaf. The single-checkpoint method saves the state before the first choice, continues on the active state, and restores the image for each subsequent leaf. Depth-first search (DFS) saves the parent at each choice and restores it when visiting the unexplored sibling. The two reuse methods share a JSON state codec.
+
+\begin{proposition}
+For a first verified witness at one-based rank $r$, the single checkpoint saves exactly $(r-1)(a+1)$ VM transitions relative to root replay.
+\end{proposition}
+\begin{proof}
+Each method executes the same choice-dependent suffix and the same verifier for each of the first $r$ leaves. The initial move and $a$ writes execute $r$ times under root replay and once under checkpointing. Serialization generates host work outside the VM transition count.
+\end{proof}
+
 \begin{table}[ht]
 \centering
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrr}
 \toprule
-Method & Planted & Unique & Root reject & Easy\\
+Shared writes and metric & Root replay & One checkpoint & DFS\\
 \midrule
-Padded replay &17&20&30&30\\
-Prefix-skip replay &24&30&30&30\\
-Shared DFS &30&30&30&30\\
-Reverse DFS &30&30&30&30\\
-Finite NLUS portfolio &30&30&30&30\\
+8: transitions & 3,612 & 2,532 & 1,624\\
+8: elapsed ($\mu$s) & 60.5 & 63.8 & 73.6\\
+2,048: transitions & 281,052 & 35,172 & 34,264\\
+2,048: elapsed (ms) & 4.085 & 0.605 & 0.596\\
 \bottomrule
 \end{tabular}
-\caption{Completed instances out of 30 per family. Budget exhaustion is not a negative satisfiability result.}\label{tab:completed}
+\caption{First-witness search over all 16 successful target ranks. Transitions sum across targets. Time is the median across the 16 per-target medians. Each target and method had one warm-up and nine timed runs in rotating order.}\label{tab:first}
 \end{table}
 
-On the 24 planted cases completed by both prefix-skip replay and shared DFS, the median ratio of replay work to shared work is 3.916. This conditional ratio excludes six censored replay runs and must not be interpreted as an unconditional speedup. On all 30 planted cases, the finite portfolio's median work relative to shared forward DFS is 1.500. On easy cases, the corresponding median is 1.498. A portfolio can spend work on a program that does not provide the winning witness sooner. Figure~\ref{fig:pilot} shows both completions and the per-instance portfolio comparison.
+Across ranks 1 through 16, $\sum(r-1)=120$, which accounts for the entire difference between the first two transition columns in Table~\ref{tab:first}. At rank 1 a checkpoint saves zero transitions and still incurs the cost of saving an image. At rank 16 with the long delay, a single checkpoint retains 65 serialized bytes. DFS peaks at 272 saved bytes and executes 119 fewer transitions. These sizes cover the retained payloads. Interpreter frames, active machines and codec temporaries also occupy memory. For the short prefix, root replay has the lowest median elapsed time despite executing the most transitions. Timings include initialization, instrumentation, verifier work and serialization where used. All timings come from a single Python environment.
 
+\paragraph{Pricing checkpoint construction.}
+A separate reconstruction workload requires both terminal states of a one-choice program with a shared prefix. The offline policy builds each selected checkpoint independently from the root. Every request restores the cheapest eligible ancestor and replays to its target. Across all eight subsets of three candidate checkpoints, we minimize a declared cost of one unit per transferred payload bit, one per VM transition, and three per consulted or stored source identifier. For eight requests per branch and 2,048 writes, a 57-byte checkpoint reduces replay from 32,888 to 2,153 transitions including construction. Total payload transferred increases from 800 to 1,019 bytes. The storage figures and transition counts let a reader apply different prices. The workload must serve every request, so the first-witness stopping rule above would change its objective.
+
+\section{A finite SAT comparison}\label{sec:sat}
+The same accounting applies when the work performed at each node varies. For a fixed traversal let $c(v)$ be the local checking cost of a visited node and $m(v)$ the number of visited terminal leaves below it, including itself if terminal. Summing local costs over root-to-leaf replays and interchanging the finite sums gives $W_{\rm replay}=\sum_v m(v)c(v)$. DFS with a retained stack uses $W_{\rm DFS}=\sum_v c(v)$. Both identities assume identical branch order and local tests.
+
+We evaluate five deterministic procedures on 120 small synthetic CNFs: planted 3SAT, unit-clause unique solutions, immediate empty-clause contradictions, and tautologies. Each family uses $n=8,12,16$ variables and seeds 0 through 9. The contradiction and tautology cases repeat across seeds at each size. Planted formulas use $\operatorname{round}(4.2n)$ clauses sampled conditional on satisfying a hidden assignment. Each procedure has a budget of 200,000 state visits plus literal probes. This cost excludes stack operations and final certificate checking. All returned assignments are separately verified.
+
+Of 30 planted instances, padded replay completed 17, replay skipping extensions of rejected prefixes completed 24, and forward and reverse DFS each completed 30. On the 24 jointly completed instances, the median prefix-skip replay to forward DFS work ratio was 3.916. The six budget-exhausted replay cases are excluded from this ratio. A finite portfolio scheduling forward and reverse DFS events in a $2:1$ ratio completed all 30 and used a median of 1.500 times forward DFS work. Figure~\ref{fig:pilot} includes the censored instances in the completion curves. These solver codes are declared priors in a two-program dictionary. Generalizing the comparison to SAT performance would require different instances and stronger solver baselines.
 \begin{figure}[ht]
 \centering\includegraphics[width=\linewidth]{outputs/pilot.pdf}
-\caption{Left: completed planted instances versus work budget, including all 30 instances. Right: paired portfolio and forward-DFS work. Points above the diagonal use more portfolio work.}\label{fig:pilot}
+\caption{Completion at increasing work budgets for the planted family, and paired portfolio versus forward DFS work. The archived runner detects termination on the next resumption, so the completion plot uses completed work plus one.}\label{fig:pilot}
 \end{figure}
 
-\section{Audit and corrected scope}
-A self-audit of the initial repository release reproduced all 600 outcomes, work counts, and witnesses. A separate total-assignment evaluator checked all 421 returned SAT witnesses, and exhaustive evaluation checked all 30 input IDs reported UNSAT; these latter inputs are repeated trivial contradictions. The headline completion counts and paired ratios were unchanged. Original measurements and timings were preserved.
+\section{Interpretation and reproducibility}
+The standalone description pays for a tape-length field, while the computation tree can allocate mass as each choice is consumed. In the supplied-program experiments the branch order fixes the leaves examined. The exact saving then comes from retaining computation shared by those leaves. DFS supplies that mechanism, and the relative price of copies and VM steps determines whether the benefit is visible in elapsed time. The experiments leave a general advantage for NLUS and mathematical novelty unresolved.
 
-The analysis script now reads its budget and sample sizes from saved data and excludes censored outcomes from the paired scatter plot. The completion curves use completed work plus one to match the archived runner's conservative termination-detection convention. The theoretical note replaces its fractional-share argument with a staged candidate-code schedule and separates simulated-transition counts from enumeration and host overhead. Its additive description-complexity comparison now states the required compiler assumptions. A finite executable scheduler and a VM design specification accompanied the audit; the bounded implementation below is a subsequent milestone. These changes and checks are self-review, not independent peer review.
+The experimental sources and raw records for this edition are pinned to revision \texttt{2f7e260} of the \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/2f7e260456345b3efe1e885e6a526d41221a63e7}{research repository}. From that revision, run \texttt{python first\_witness\_study.py} for Table~\ref{tab:first}, \texttt{python vm\_checkpoint\_study.py} for the reconstruction workload, and \texttt{python audit\_pilot.py} for the SAT pilot. The archived per-target and per-plan records include source hashes and individual timing samples. The accompanying technical notes give the full VM syntax, workspace convention, compiler proofs and prior-work review. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent review of the mathematical claims remains pending.
 
-\section{Bounded program-enumeration control}
-A separate reference implementation now parses and enumerates program and choice-tape descriptions. A program begins with an Elias gamma encoding of its instruction count plus one, followed by fixed-width opcodes and self-delimiting jump operands. Candidate codes have the form $q=p\,\gamma(b+1)\,\pi$, where $|\pi|=b$. This grammar is prefix-free: matching program prefixes force matching instruction counts and endpoints; matching tape-length codes then force matching suffix lengths. The machine supports binary tape movement and writes, conditional jumps, explicit choices, output, and transfer to a stepwise verifier. The subsequent binary-TM simulation below establishes its computational expressiveness.
-
-At stage $s$, the scheduler enumerates every binary string of length at most $s$, parses valid candidates, and restarts each for at most $2^{s-|q|}$ transitions, including verification. Kraft's inequality bounds the stage allocation by $2^s$. A candidate accepting within $t$ transitions receives enough allocation by stage $|q|+\lceil\log_2 t\rceil$; cumulative simulated transitions before discovery are fewer than $4\cdot 2^{|q|}t$, provided external limits do not interrupt the search. Enumeration, parsing, initialization, and host execution costs are outside this logical bound; separate counters and aggregate host measurements expose this overhead. Finite exhaustion never certifies UNSAT.
-
-The initial control relation is binary-string equality, with one length-check transition followed by one transition per compared bit. A separately written deterministic encoded-pair evaluator uses the same parser, code lengths, verifier, and scheduler. Related states have identical registers, output, and nonzero tape cells; checking each opcode preserves that correspondence, and identical verifier states preserve it thereafter. This elementary control does not establish the compiler overhead assumptions needed for general Levin-complexity comparisons.
-
-Exhaustive parsing of 32,767 raw strings through length 14 yields 142 program codes and 170 candidate codes. Across inputs $\epsilon$, $0$, and $1$, the two evaluators agree on 510 traces totaling 3,202 transitions, capped at 20 per trace. Four search pairs (eight runs) use maximum stage 14, 200,000 raw-code attempts, and 100,000 transitions. Both evaluators accept $\epsilon$, $0$, and $1$ after respectively 23, 872, and 896 cumulative transitions; input $01$ exhausts the stage limit after 992 transitions despite having a witness. All accepted examples use zero choice bits; explicit branch behavior is tested separately. The repository test suite covers encodings, transitions, budget boundaries, scheduling, and analysis. These are correctness checks on tiny examples, not a performance advantage. Raw records include source and input hashes, logical counts, and single observations of instrumented wall time and peak traced Python allocation bytes.
-
-\section{Constructive binary-Turing-machine simulation}
+\appendix
+\section{Machine and compilation controls}\label{app:machine}
 To establish the execution language's expressiveness, we implement a compiler from binary, two-way, single-tape transducers. A source machine has $n$ nonhalting states and halt state $n$, with the same initial tape encoding as the VM. Each state has one action for each scanned bit: write a bit, optionally emit one bit, move by $-1$, $0$, or $1$, and select the next state. There are no source branch choices in this construction.
 
 \begin{proposition}
@@ -95,33 +106,6 @@ Every such source table compiles to a zero-choice VM program with at most $9n+1$
 \begin{proof}
 At each state's entry, a conditional jump dispatches to its read-zero or read-one action. Each action consists of a write, optional output, optional head movement, and a jump to the next state's entry. This needs at most nine instructions per state and at most five executed instructions per source step. One final HALT instruction enters verification. Initially the source and VM tape, head, and output agree. The dispatch reads the same bit, the selected action makes the same updates, and the final jump restores the correspondence at the next state entry. Induction proves correspondence for every finite execution prefix, as well as preservation of nonhalting executions. There are $3n$ jump operands; their gamma-encoded addresses require $O(\log(n+2))$ bits each. Fixed-width opcodes and the self-delimiting instruction-count header give the stated description bound.
 \end{proof}
-
-Together with the standard equivalence of binary single-tape machines to general Turing computation, this establishes computational universality. Finite alphabets can be represented by fixed-width binary blocks with all-zero blanks and finite control for scanning and rewriting blocks. The factor of five applies after conversion to the stated binary source model. That alphabet conversion is not implemented by our compiler. Computational universality alone does not establish the additive description-overhead assumptions needed for Levin-complexity comparisons, or extend the equality-only search interface to arbitrary relations.
-
-The supporting validation enumerates all 1,296 one-nonhalting-state tables in the stated model, plus 100 seeded three-state tables. Four inputs per table yield 5,584 runs capped at 20 source transitions. All 44,584 source transitions match the corresponding VM states after 191,989 compiled simulation transitions. There are 3,583 halting runs and 2,001 capped runs, with zero mismatches. Final HALT and verifier transitions are checked separately and excluded from those simulation totals. These finite checks support the structural proof; capped runs do not certify divergence. The construction is a conventional simulation baseline, not an established novelty claim.
-
-\section{Workspace-restricted scheduling}
-One live candidate does not imply small workspace. On input $1$, the two-instruction program EMIT0; JUMP 0 uses tape span plus output $W(Q)=4+\lceil Q/2\rceil$ after $Q$ executed transitions. Its 13-bit candidate code receives quota $2^{s-13}$ if reached at stage $s$. This is an allocation-level growth example, not a claim that a full search must reach that stage before finding a witness.
-
-We define workspace as the length of the interval containing the initial input and every visited head position, plus the buffered output length. An optional cap $S$ is checked before each transition; excess discards the current candidate attempt. Descriptions, scheduler bookkeeping, verifier representation overhead, and Python allocations are separate. The current guard is specific to the equality verifier and is not an operating-system memory limit.
-
-\begin{proposition}
-Suppose a candidate $q$ of length $\ell$ accepts within $t$ VM/verifier transitions and always fits workspace cap $S$. Without intervening global limits, guarded staged search finds a verified witness within fewer than $4\cdot 2^\ell t$ executed transitions and, separately, fewer than $4\cdot 2^\ell t$ guard checks.
-\end{proposition}
-\begin{proof}
-The feasible target's execution is unchanged by the guard and receives sufficient quota by stage $\ell+\lceil\log_2 t\rceil$. Each candidate's quota bounds both executed transitions and guard checks: if it is blocked after $e$ transitions within quota $A$, then $e+1\le A$ checks were used. Kraft's inequality bounds each stage's allocation by $2^s$; summing through the target stage gives both claims. Pre-transition enforcement keeps every admitted configuration within $S$.
-\end{proof}
-
-This elementary restriction of the allocation argument provides completeness only for feasible witnesses. It does not improve the exponential description factor or establish original research novelty. Restarting weighted search and related storage concerns already appear in the OOPS account of LSEARCH~\cite{schmidhuber}. The accompanying note records the limited scope of our prior-work check.
-
-Validation covers 4,760 differential candidate/cap cases, with 27,684 matching admitted transitions and zero mismatches, plus 44 bounded searches with matching backend outcomes and counters. Eight uncapped runs retain the archived logical counts. At quota 65,536 the isolated output loop uses 32,772 workspace units without a cap; cap 8 blocks it after eight executed transitions and nine guard checks. These are correctness and accounting controls, not a hard-task benchmark or evidence of host-time speedup.
-
-\section{Compiling fixed paths into deterministic bytecode}
-The existing deterministic pair interpreter and a CHOOSE-free VM program are distinct reference models. In the former, the description remains $q=p\gamma(b+1)\pi$, with the same logical runtime as branch execution. Let $L_R$ be the unencoded explicit-path score and $E_R$ the fully encoded pair score. For finite $L=L_R(x)$,
-\[
-L+1\le E_R(x)\le L+2\lfloor\log_2(L+1)\rfloor+1.
-\]
-Indeed, the gamma field adds at least one bit to every pair's score, and a pair minimizing $L$ has $b\le L$. This exact-model observation does not establish invariance for an independently chosen universal machine.
 
 We also implement a bytecode compiler with the finite tape encoded in control flow. For a source program with $m$ instructions and $b$ tape bits, form one layer for each consumed-choice count $k=0,\ldots,b$. Each source instruction $i$ has entry address $2(km+i)$ and two target slots. The first copies the source action or remaps its jump; the second jumps to the appropriate continuation. CHOOSE becomes a constant write followed by a continuation in layer $k+1$. Exhausted choices and source fallthrough reach a final WRITE0/out-of-range rejection block. HALT enters the same verifier directly.
 
@@ -134,71 +118,15 @@ At each source boundary, relate the source counter and choice cursor $(i,k)$ to 
 \end{proof}
 \end{samepage}
 
-If $D_R^0$ minimizes description length plus log runtime over CHOOSE-free VM programs, this construction yields the weaker unconditional comparison
-\[
-L_R(x)\le D_R^0(x)\le O((L_R(x)+1)^2\log(L_R(x)+2)).
-\]
-The first inequality uses zero-choice embedding. For the second, a minimizing pair has $m\le |p|/4$ and $|p|+b+\lceil\log_2 t\rceil=L_R(x)$; apply the construction and runtime bound. This does not establish the stronger additive comparison assumed elsewhere, nor prove that a better compiler is impossible. Fixing part of a program's input is established specialization~\cite{jones1993}.
-
-Finite validation covers 1,310 cases with 16,091 source transitions and 21,684 target transitions, with zero mismatches at corresponding boundaries. Seven further successful examples exercise choice-dependent output. For 32 output bits, a 57-bit source program with a 65-bit tape compiles to 20,145 program bits, while execution changes from 228 to 373 transitions. This illustrates the simple compiler's expansion, not minimum description complexity or a lower bound on all deterministic encodings. The path-compiler milestone brought the suite to 38 tests; the subsequent tree-search controls bring it to 43.
-
-\section{Consumed paths and established tree-search bounds}
-The gamma tape-length field belongs to our decidable all-tapes syntax; it is not intrinsically necessary for nondeterministic search. Suppose choices are read only on demand and the program cannot inspect unused bits or tape length. For fixed input $x$, let $D_x$ contain $p\pi$ exactly when execution accepts and consumes all of $\pi$. This semantic domain is prefix-free: program codes cannot prefix one another, and if a tape $\pi$ accepts, a strict extension follows the same trace and leaves an unused suffix. Discarding unused bits preserves a successful trace, so restricting to consumed pairs leaves the explicit-path score unchanged. Membership in $D_x$ need not be decidable, and prefix-freeness is conditional on $x$.
-
-An alternative effective search reads program bits in a binary trie, then follows computation steps. A program-bit edge or CHOOSE branch halves probability mass; an ordinary VM or verifier step preserves it. Terminal configurations have no children. Invalid syntactic prefixes may be retained and extended without affecting completeness. A successful node with program length $\ell$, runtime $t$ including verification, and $b$ choices has depth $\ell+t$ and mass $2^{-(\ell+b)}$.
-
-For node $v$ of depth $d(v)$ and mass $w(v)$, consider priorities
-\[
-C_D(v)=1+d(v)/w(v),\qquad
-C_S(v)=\sum_{u\preceq v}1/w(u),
-\]
-where the root is included. $C_S$ is the established slenderness cost of Orseau, Hutter, and Lelis~\cite{orseau2025}; the depth-based order is Levin tree search~\cite{orseau2018}. Both are monotone and self-counting: at most $z$ nodes have cost at most $z$. For completeness, a short proof for $C_S$ proceeds recursively. A child with relative mass $q$ has global cost $1+C'_S/q$, where $C'_S$ is its normalized subtree cost. A threshold $z\ge1$ therefore admits at most $1+\sum q(z-1)\le z$ nodes by induction; for $z<1$ it admits none. Infinite trees can be truncated because $C_S(v)\ge d(v)+1$. Since $C_S\le C_D$, the same sublevel bound holds for $C_D$. Monotone best-first search then visits any target within its priority bound, counting the root.
-
-Let $b_i$ be the choices consumed by transition $i$. Specializing these known bounds yields
-\[
-N_D\le1+(\ell+t)2^{\ell+b},\qquad
-N_S\le 2^{\ell+1}-1+2^\ell\sum_{i=1}^t2^{b_i}.
-\]
-The geometric term counts the program-trie ancestors. These node-visit statements do not improve the unchanged staged scheduler under its original prior: the tree mass omits the gamma-field penalty and thus differs from that candidate prior. The two tree orderings themselves have identical masses. Neither formula charges variable host costs for parsing, input initialization, heap operations, or copying configurations.
-
-Our reference implements both orderings on the VM and separately counts generated transitions, state copies, and peak queued nodes. It also supports a supplied-program mode with a mass-one root, excluding program enumeration and description cost. In this conditional mode, a program with $a$ deterministic steps before $b$ choices, followed by HALT and empty-output verification, has $C_D=1+(a+b+2)2^b$ and $C_S=a+4\cdot2^b-1$. At $a=64,b=6$ these bounds are 4,609 and 319, with 256 actual visits, 318 generated VM transitions, and 64 peak queued nodes. Both orderings have identical counts on this symmetric example; a tighter bound alone is not an observed speedup. Moving the delay after the choices changes the tree and yields 4,288 visits, as ordinary prefix sharing predicts.
-
-Validation covers six program-trie searches, 64 exact-count family runs, and 672 bounded differential runs, including 84 with witnesses supplied by separate fixed-tape executions. All controls pass. The implementation retains and copies configurations; frontier counts are not bytes or total live memory. These results specialize established bounds and correct an encoding claim, without establishing a new complexity theorem or a total-storage tradeoff.
-
-\section{Checkpoint reconstruction on the VM}
-To measure the cost of reusing a state, we request the two terminal configurations of a fixed branching program. On input 1 the program moves left, performs a prescribed number of writes, reads a choice bit, emits it and verifies equality. One branch accepts and the other rejects. Each request starts from a serialized root or a saved ancestor. A saved ancestor is built once from the root, with its construction charged to the plan. The three eligible locations are the shared prefix endpoint and the two verifier states following the length check. We enumerate all eight static placements and select the cheapest source per request. A byte contributes eight payload-transfer units, each VM transition contributes one unit and each recorded or consulted source identifier contributes three units.
-
-With eight requests per branch and eight shared writes, root replay minimizes this objective. It uses 248 transitions and reads 800 bytes. With 2,048 shared writes and the same requests, a 57-byte checkpoint at the common prefix reduces executed transitions from 32,888 to 2,153. Total payload read and written rises from 800 to 1,019 bytes, including setup. Every placement reproduces the requested outputs and verdicts. For the short prefix, raising the price per transition from one to eight changes the selected placement to the common prefix. The comparison concerns a specified reconstruction workload and exposes its dependence on the relative prices of copying and execution. For eight requests per branch, median times over nine batches were 6.17 ms from the root and 0.45 ms from the common checkpoint in the long-prefix case. On the short prefix, the common checkpoint also had a smaller median (70.8 versus 89.4 microseconds), although the unit-price objective selected root replay. The archive provides the individual timings and a storage ledger for encoded data. The storage ledger covers encoded data. Peak Python memory remains unmeasured.
-
-\subsection{Early stopping at the first verified witness}
-A second control varies the position of the accepting leaf. After the shared writes the VM echoes four choice bits and verifies equality. For each delay we test all 16 four-bit targets and one five-bit exhaustion control. All methods follow the same lexical leaf order and stop when verification accepts. Root replay begins every path afresh. A single checkpoint retains the state just before the first choice. Ordinary DFS retains a serialized parent at each choice until the unexplored sibling is needed. The program and width are supplied, and equality makes the target rank explicit.
-
-For delay $a$ and successful rank $r$, the single checkpoint saves exactly $(r-1)(a+1)$ transitions against root replay. Both execute the same suffix and verifier for each attempted leaf. Root replay repeats the initial move and $a$ writes for all $r$ leaves while the checkpoint method executes them once. Summing over all 16 witness positions gives the following measured totals.
-\begin{center}
-\begin{tabular}{rrrr}
-\toprule
-Shared writes & Root replay & One checkpoint & DFS \\
-\midrule
-8 & 3,612 & 2,532 & 1,624 \\
-2,048 & 281,052 & 35,172 & 34,264 \\
-\bottomrule
-\end{tabular}
-\end{center}
-For 2,048 writes the median across per-input median times was 4.085, 0.605 and 0.596 ms respectively, using nine timed repetitions per method and input. For eight writes the corresponding medians were 60.5, 63.8 and 73.6 microseconds. The shared prefix explains most of the long-delay transition savings. DFS also reuses prefixes below the first choice. These workloads establish a reconstruction effect for the specified VM and stopping rule. A general NLUS search advantage remains unestablished.
-
-\section{Limitations and research target}
-The shared-prefix implementation is ordinary backtracking without unit propagation or clause learning. No advantage over modern SAT solvers is demonstrated. The portfolio is finite and its code lengths are selected priors. The pilot work metric omits substantial overhead and has no memory profile; the separate VM control records traced Python allocations but no repeated timing study. Instances are small and synthetic, and some controls are intentionally easy. These limitations prevent a general performance or complexity conclusion.
-
-The current artifact supports a technical study, not an established new complexity result. A theory contribution needs a result differentiated from the closest known theorem; a performance contribution needs a meaningful comparison under matched costs and baselines. Independent review remains outstanding. Memory-aware search alone is not a distinct novelty claim: Section 5 of the LevinTS paper already discusses storage and iterative-deepening variants~\cite{orseau2018}. Any checkpoint study must charge stored descriptions, suspended states, and restoration work. The repository includes a source-specific publication review and pinned historical experiment snapshots.
+Fixing a choice tape is an instance of program specialization~\cite{jones1993}. These constructions give explicit machine-dependent costs. An additive comparison between scores for independently specified universal languages requires separate assumptions on their compilers.
 
 \begin{thebibliography}{9}
+\bibitem{levin} L. A. Levin. \emph{Universal Sequential Search Problems}. Problems of Information Transmission 9(3), 265--266, 1973. \url{https://www.mathnet.ru/eng/ppi914}.
 \bibitem{allender} E. Allender and H. Spakowski. \emph{Avoiding Simplicity Is Complex}. ECCC TR10-055, revision 2, October 2010. \url{https://eccc.weizmann.ac.il/report/2010/055/}.
 \bibitem{synergies} H. Goldberg, J. Hu, Z. Lu, J. Lyu, and I. C. Oliveira. \emph{Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity}. ECCC TR25-215, revision 1, February 2026. \url{https://eccc.weizmann.ac.il/report/2025/215/}.
-\bibitem{trevisan} L. Trevisan. \emph{The Program-Enumeration Bottleneck in Average-Case Complexity Theory}. ECCC TR10-034, 2010. \url{https://eccc.weizmann.ac.il/report/2010/034/}.
 \bibitem{orseau2018} L. Orseau, L. H. S. Lelis, T. Lattimore, and T. Weber. \emph{Single-Agent Policy Tree Search With Guarantees}. NeurIPS, 2018. \url{https://arxiv.org/abs/1811.10928}.
-\bibitem{orseau2023} L. Orseau, M. Hutter, and L. H. S. Lelis. \emph{Levin Tree Search with Context Models}. IJCAI, 2023. \url{https://www.ijcai.org/proceedings/2023/624}.
 \bibitem{orseau2025} L. Orseau, M. Hutter, and L. H. S. Lelis. \emph{Exponential Speedups by Rerooting Levin Tree Search}. arXiv:2412.05196v2, March 2025, Section 4.1. \url{https://arxiv.org/abs/2412.05196v2}.
-\bibitem{schmidhuber} J. Schmidhuber. \emph{Optimal Ordered Problem Solver}. Machine Learning 54, 211--254, 2004. Section 2.2, online exposition: \url{https://people.idsia.ch/~juergen/oopsweb/node6.html}.
 \bibitem{jones1993} N. D. Jones, C. K. Gomard, and P. Sestoft. \emph{Partial Evaluation and Automatic Program Generation}. Prentice Hall, 1993. \url{https://raspi.itu.dk/people/sestoft/pebook/pebook.html}.
+\bibitem{schmidhuber} J. Schmidhuber. \emph{Optimal Ordered Problem Solver}. Machine Learning 54, 211--254, 2004. Section 2.2, online exposition: \url{https://people.idsia.ch/~juergen/oopsweb/node6.html}.
 \end{thebibliography}
 \end{document}
