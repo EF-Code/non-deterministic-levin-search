@@ -8,7 +8,7 @@ $$
 
 in the forward-only simulator defined below. A deterministic algorithm attains the upper bound without knowing $C$. The lower bound also holds for worst-case expected work of always-correct randomized search. The construction separates zero, one, and two saved configurations, giving exponents $2$, $3/2$, and $4/3$. Constants in the lower bound can depend on $k$.
 
-This is a candidate research contribution with proofs and finite controls. Priority and independent mathematical review remain open.
+Classical pointer simulation supplies another derivation of the upper exponent. The distinct-leaf lower bound for arbitrary inspection order is the candidate research contribution. Priority and independent mathematical review remain open. [Theorem-by-theorem prior-work audit](snapshot-prior-art.md)
 
 ## Model and relation to NLUS
 
@@ -82,7 +82,7 @@ Averaging over random choices leaves this bound unchanged for an always-correct 
 - Griewank and Walther prove optimal checkpointing schedules for reversing an execution. Their requests follow the reverse order along a trajectory. Our lower-bound searcher may choose any order on independent leaves. A reduction would have to account for that freedom. [Optimal program execution reversal](https://journal.austms.org.au/ojs/index.php/ANZIAMJ/article/view/616)
 - Jumping automata for graphs likewise reach positions by forward moves and jumps to pebbles. Directed reachability bounds in that literature charge a particular automaton space measure and admit graphs with cycles and multiple parents. A hard directed graph need not yield a hard outward tree of comparable slenderness. [Time–Space Lower Bounds for Directed st-Connectivity on Graph Automata Models](https://doi.org/10.1137/S0097539795294402)
 
-The focused search covered Levin tree search, simulator campaign scheduling, execution-tree replay, adjoint checkpointing, and graph traversal with pebbles. The specific prior-art question is whether a known tree traversal or replay theorem, possibly parameterized by tree size, path probabilities, or branching depth, implies **both** bounds under these operations. The most useful challenge would be such a theorem or a simulator-legal strategy violating the distinct-leaf lemma. The literature check and the finite experiments establish no claim of historical priority.
+A [follow-up audit](snapshot-prior-art.md) derives the upper exponent from earlier work with the exact slot count. It compares the lower-bound hypotheses and specifies how an older free-order covering theorem would imply the remaining candidate result.
 
 ## Reproducing the finite checks
 
