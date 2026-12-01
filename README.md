@@ -10,6 +10,8 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 
 - [Working paper (PDF)](manuscript.pdf) and [LaTeX source](manuscript.tex)
 - [Definitions and theoretical baseline](docs/research-note.md)
+- [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
+- [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)
 - [Publication-readiness review](audit/PUBLICATION-REVIEW.md) and [pinned study snapshots](audit/publication-manifest.json)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
 - [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
@@ -38,13 +40,13 @@ These commands need only Python 3.10+. The study script overwrites `vm_results/`
 
 A [constructive simulation theorem](docs/tm-simulation.md) and `tm_compiler.py` translate binary single-tape transition tables into the VM. An n-state source machine needs at most 9n+1 instructions; each source step uses at most five VM transitions. Halting and verification add 1+v transitions. This establishes computational universality using the standard binary-TM model equivalence, but does not establish the stronger description-length assumptions needed for Levin-complexity equivalence.
 
-The [validation record](tm_results/validation.json) covers 5,584 runs, comparing 44,584 source steps with 191,989 compiled steps at corresponding state boundaries, with zero mismatches. Reproduce it with `python tm_validation.py`. The compiler milestone added four tests; subsequent workspace and path-compiler tests bring the full suite to 38. These are baseline correctness results, not a new complexity advantage.
+The [validation record](tm_results/validation.json) covers 5,584 runs, comparing 44,584 source steps with 191,989 compiled steps at corresponding state boundaries, with zero mismatches. Reproduce it with `python tm_validation.py`. These are baseline correctness results, not a new complexity advantage.
 
 ## Workspace-restricted search
 
 The [workspace theorem and prior-work check](docs/workspace-bounds.md) address a concrete limitation: one live candidate can still grow a large output buffer. `--max-workspace S` caps visited tape span plus output bits before each transition. For a successful candidate that fits S, the usual transition bound is preserved; guard checks have their own bound. This is not an operating-system memory limit or a new optimality claim.
 
-[Reproducible controls](workspace_results/RESULTS.md) cover 4,760 differential cases and 44 bounded searches, with zero mismatches. Run `python workspace_experiments.py` or try `python bounded_search.py --input 1 --max-workspace 5`. The full suite now has 38 tests. Archived uncapped logical counts remain reproducible; new records add guard and workspace counters.
+[Reproducible controls](workspace_results/RESULTS.md) cover 4,760 differential cases and 44 bounded searches, with zero mismatches. Run `python workspace_experiments.py` or try `python bounded_search.py --input 1 --max-workspace 5`. Archived uncapped logical counts remain reproducible; new records add guard and workspace counters.
 
 ## Compiling explicit paths
 
@@ -52,7 +54,15 @@ The [path-compilation note](docs/path-compilation.md) separates exact correspond
 
 [Compiler controls](path_results/RESULTS.md) cover 1,310 bounded cases with zero mismatches and seven branch-dependent successful examples. Reproduce with `python path_validation.py`. Specialization is established prior art; this supplies a precise baseline, not a novelty claim.
 
+## Consumed paths and computation trees
+
+The [computation-tree comparison](docs/semantic-paths.md) sharpens the theoretical baseline: successfully consumed choice tapes are prefix-free for a fixed input and program. The gamma length field is needed by our chosen all-tapes syntax, not intrinsically by nondeterministic search. A program-bit trie followed by execution admits known Levin and slenderness bounds without that field. The latter accounts for when branches occur and is explicitly attributed to Orseau, Hutter, and Lelis (2025).
+
+`tree_search.py` supplies both known orderings on the same tree and prior. [Controls](tree_results/RESULTS.md) cover 6 program-enumeration runs, 64 exact-count family runs, and 672 bounded differential runs, with zero mismatches. In one example a bound tightens from 4,609 to 319 visits, with 256 measured visits; both orderings do the same work there. This is a tighter guarantee, not an observed speedup. State copies and frontier sizes are counted separately; no total-memory or wall-time bound is established. Reproduce with `python tree_validation.py`. The full suite now has 43 tests.
+
 ## Reproduce
+
+The [next research comparison](docs/storage-baseline.md) derives the conventional doubling-DFS bound (fewer than 4C admitted visits), states the configuration-size and reconstruction costs it excludes, and gives a counterexample to bounding DFS storage by the winning goal's depth. Its abstract checker covers 539 finite tree shapes and 8,952 goal/ordering cases: run `python storage_baseline_checks.py`. This is a research baseline, not a new storage-bounded VM implementation or a memory benchmark.
 
 Use Python 3.10 or newer. Run from this directory; install the optional plotting dependency before generating figures:
 
@@ -112,6 +122,7 @@ Run validation without Python's `-O` flag. `analyze.py` accepts `--data-dir` and
 - [Avoiding Simplicity Is Complex](https://eccc.weizmann.ac.il/report/2010/055/) (Allender and Spakowski, ECCC TR10-055 revision 2, 2010)
 - [Single-Agent Policy Tree Search With Guarantees](https://arxiv.org/abs/1811.10928) (Orseau et al., 2018)
 - [Levin Tree Search with Context Models](https://www.ijcai.org/proceedings/2023/624) (Orseau, Hutter, and Lelis, 2023)
+- [Exponential Speedups by Rerooting Levin Tree Search](https://arxiv.org/html/2412.05196v2) (Orseau, Hutter, and Lelis, 2025 version; source of the slenderness bound used here)
 - [Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity](https://eccc.weizmann.ac.il/report/2025/215/) (Goldberg et al., 2025/2026)
 
 ## Feedback and provenance
