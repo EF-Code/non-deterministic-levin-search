@@ -126,3 +126,5 @@ For N visits, binary branching gives at most 2N+1 generated nodes. Generated VM 
 - Ming Li, [*From Levin's Universal Search to Policy-Guided Tree Search*, Entropy 28(4), 434](https://www.mdpi.com/1099-4300/28/4/434), 13 April 2026. Metadata and §§1–4 were inspected as a literature guide; original theorem attribution above remains with the primary research papers.
 
 This focused search closes off another proposed novelty route. A future claim about NLUS must exceed these comparators under an explicit shared cost model; this continuation supplies no such separation.
+
+The subsequent [storage/reconstruction comparison](storage-baseline.md) makes the next comparator concrete: ordinary doubling-threshold DFS preserves an O(C) admitted-visit bound, but its explored path depth can be much larger than the winning goal's depth. That note prices configuration copies and a specified replay policy separately; it does not implement a total-memory cap.

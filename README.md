@@ -11,6 +11,7 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 - [Working paper (PDF)](manuscript.pdf) and [LaTeX source](manuscript.tex)
 - [Definitions and theoretical baseline](docs/research-note.md)
 - [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
+- [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)
 - [Publication-readiness review](audit/PUBLICATION-REVIEW.md) and [pinned study snapshots](audit/publication-manifest.json)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
 - [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
@@ -60,6 +61,8 @@ The [computation-tree comparison](docs/semantic-paths.md) sharpens the theoretic
 `tree_search.py` supplies both known orderings on the same tree and prior. [Controls](tree_results/RESULTS.md) cover 6 program-enumeration runs, 64 exact-count family runs, and 672 bounded differential runs, with zero mismatches. In one example a bound tightens from 4,609 to 319 visits, with 256 measured visits; both orderings do the same work there. This is a tighter guarantee, not an observed speedup. State copies and frontier sizes are counted separately; no total-memory or wall-time bound is established. Reproduce with `python tree_validation.py`. The full suite now has 43 tests.
 
 ## Reproduce
+
+The [next research comparison](docs/storage-baseline.md) derives the conventional doubling-DFS bound (fewer than 4C admitted visits), states the configuration-size and reconstruction costs it excludes, and gives a counterexample to bounding DFS storage by the winning goal's depth. Its abstract checker covers 539 finite tree shapes and 8,952 goal/ordering cases: run `python storage_baseline_checks.py`. This is a research baseline, not a new storage-bounded VM implementation or a memory benchmark.
 
 Use Python 3.10 or newer. Run from this directory; install the optional plotting dependency before generating figures:
 
