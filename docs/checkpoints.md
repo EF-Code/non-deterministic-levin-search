@@ -117,3 +117,5 @@ The record contains all inputs, plan changes as the budget grows, parameters, Py
 The Revolve publisher and author-index pages could not be opened (403/500); no Revolve theorem or exact-model equivalence is asserted on that basis. This ledger is a limited reading record, not an exhaustive survey of caching or pebbling.
 
 **Research decision:** use this oracle as a small offline control, not as the paper's originality claim. A further experiment should obtain realizable state/transition profiles from the VM, validate H, and compare a concrete policy against this restricted optimum while reporting planning and execution costs separately. A claim about dynamic checkpointing, a total execution-space limit, or first-witness search needs a new interface/proof and a closer prior-work comparison. None is established by this continuation.
+
+[Serialized VM profiles](../checkpoint_results/VM-PROFILES.md) now instantiate this comparison on four fixed workloads and document the encoded storage reserve and its limits.

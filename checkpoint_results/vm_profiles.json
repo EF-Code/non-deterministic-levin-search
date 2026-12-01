@@ -1,0 +1,992 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "source_sha256": {
+    "vm.py": "9f93e9d39dd339bf147e6048978927f619289b63b0e60ffb411a3851e4c24992",
+    "checkpoint_model.py": "dc4316d904803f51609da8e58ccb2c9da58120928bf69fa26b8577b8785355c4",
+    "vm_checkpoint_study.py": "52ca9b987d2656f219367c93570f2c4fb0e36b96b492bf2bc8bd1d5a875a6578"
+  },
+  "cases": [
+    {
+      "delay": 8,
+      "requests_per_leaf": 1,
+      "state_bytes": [
+        50,
+        51,
+        53,
+        56,
+        52,
+        55
+      ],
+      "fixed_bits": {
+        "descriptor": 1392,
+        "root": 400,
+        "packed_route_table": 18
+      },
+      "active_encoded_bits": 888,
+      "restore_checks": 17,
+      "plans": [
+        {
+          "checkpoints": [],
+          "work": 837,
+          "reserved_bits": 2698,
+          "read_bytes": 100,
+          "written_bytes": 0,
+          "transitions": 31,
+          "elapsed_ns": [
+            12268,
+            12018,
+            11998,
+            11848,
+            11878,
+            12118,
+            12238,
+            12058,
+            12198
+          ],
+          "median_ns": 12058
+        },
+        {
+          "checkpoints": [
+            1
+          ],
+          "work": 1655,
+          "reserved_bits": 3109,
+          "read_bytes": 152,
+          "written_bytes": 51,
+          "transitions": 22,
+          "elapsed_ns": [
+            15904,
+            14922,
+            38177,
+            14772,
+            14742,
+            14983,
+            14953,
+            15643,
+            15683
+          ],
+          "median_ns": 14983
+        },
+        {
+          "checkpoints": [
+            2
+          ],
+          "work": 1678,
+          "reserved_bits": 3125,
+          "read_bytes": 150,
+          "written_bytes": 53,
+          "transitions": 45,
+          "elapsed_ns": [
+            20049,
+            20310,
+            24006,
+            18818,
+            19009,
+            19038,
+            19058,
+            19850,
+            41111
+          ],
+          "median_ns": 19850
+        },
+        {
+          "checkpoints": [
+            3
+          ],
+          "work": 1703,
+          "reserved_bits": 3149,
+          "read_bytes": 150,
+          "written_bytes": 56,
+          "transitions": 46,
+          "elapsed_ns": [
+            19990,
+            19730,
+            19740,
+            19238,
+            19319,
+            21501,
+            19709,
+            19339,
+            21201
+          ],
+          "median_ns": 19730
+        },
+        {
+          "checkpoints": [
+            1,
+            2
+          ],
+          "work": 2496,
+          "reserved_bits": 3536,
+          "read_bytes": 202,
+          "written_bytes": 104,
+          "transitions": 36,
+          "elapsed_ns": [
+            23886,
+            22553,
+            22513,
+            23415,
+            70845,
+            45317,
+            22493,
+            22113,
+            22673
+          ],
+          "median_ns": 22673
+        },
+        {
+          "checkpoints": [
+            1,
+            3
+          ],
+          "work": 2521,
+          "reserved_bits": 3560,
+          "read_bytes": 202,
+          "written_bytes": 107,
+          "transitions": 37,
+          "elapsed_ns": [
+            23275,
+            22423,
+            22533,
+            22344,
+            22153,
+            22563,
+            22243,
+            22804,
+            22854
+          ],
+          "median_ns": 22533
+        },
+        {
+          "checkpoints": [
+            2,
+            3
+          ],
+          "work": 2544,
+          "reserved_bits": 3576,
+          "read_bytes": 200,
+          "written_bytes": 109,
+          "transitions": 60,
+          "elapsed_ns": [
+            65948,
+            26679,
+            120519,
+            26359,
+            26319,
+            27951,
+            26840,
+            27571,
+            26990
+          ],
+          "median_ns": 26990
+        },
+        {
+          "checkpoints": [
+            1,
+            2,
+            3
+          ],
+          "work": 3362,
+          "reserved_bits": 3987,
+          "read_bytes": 252,
+          "written_bytes": 160,
+          "transitions": 51,
+          "elapsed_ns": [
+            30735,
+            30105,
+            32699,
+            29504,
+            29153,
+            29624,
+            29563,
+            30645,
+            30154
+          ],
+          "median_ns": 30105
+        }
+      ],
+      "budget_optima": [
+        [
+          2698,
+          []
+        ],
+        [
+          3109,
+          []
+        ],
+        [
+          3125,
+          []
+        ],
+        [
+          3149,
+          []
+        ],
+        [
+          3536,
+          []
+        ],
+        [
+          3560,
+          []
+        ],
+        [
+          3576,
+          []
+        ],
+        [
+          3987,
+          []
+        ]
+      ],
+      "planning_all_thresholds_ns": 339073,
+      "winners_by_transition_price": {
+        "1": [],
+        "8": [],
+        "64": []
+      }
+    },
+    {
+      "delay": 8,
+      "requests_per_leaf": 8,
+      "state_bytes": [
+        50,
+        51,
+        53,
+        56,
+        52,
+        55
+      ],
+      "fixed_bits": {
+        "descriptor": 1392,
+        "root": 400,
+        "packed_route_table": 18
+      },
+      "active_encoded_bits": 888,
+      "restore_checks": 17,
+      "plans": [
+        {
+          "checkpoints": [],
+          "work": 6696,
+          "reserved_bits": 2698,
+          "read_bytes": 800,
+          "written_bytes": 0,
+          "transitions": 248,
+          "elapsed_ns": [
+            100749,
+            88992,
+            89352,
+            89132,
+            89843,
+            89192,
+            89312,
+            142351,
+            89413
+          ],
+          "median_ns": 89352
+        },
+        {
+          "checkpoints": [
+            1
+          ],
+          "work": 7500,
+          "reserved_bits": 3109,
+          "read_bytes": 866,
+          "written_bytes": 51,
+          "transitions": 113,
+          "elapsed_ns": [
+            71076,
+            70885,
+            70374,
+            70385,
+            70605,
+            96493,
+            70735,
+            115061,
+            70785
+          ],
+          "median_ns": 70785
+        },
+        {
+          "checkpoints": [
+            2
+          ],
+          "work": 7537,
+          "reserved_bits": 3125,
+          "read_bytes": 850,
+          "written_bytes": 53,
+          "transitions": 262,
+          "elapsed_ns": [
+            103463,
+            96974,
+            108441,
+            96473,
+            114290,
+            96464,
+            96263,
+            96804,
+            96033
+          ],
+          "median_ns": 96804
+        },
+        {
+          "checkpoints": [
+            3
+          ],
+          "work": 7562,
+          "reserved_bits": 3149,
+          "read_bytes": 850,
+          "written_bytes": 56,
+          "transitions": 263,
+          "elapsed_ns": [
+            174138,
+            97434,
+            96593,
+            127850,
+            174458,
+            97014,
+            96153,
+            96362,
+            139147
+          ],
+          "median_ns": 97434
+        },
+        {
+          "checkpoints": [
+            1,
+            2
+          ],
+          "work": 8341,
+          "reserved_bits": 3536,
+          "read_bytes": 916,
+          "written_bytes": 104,
+          "transitions": 127,
+          "elapsed_ns": [
+            78737,
+            78637,
+            77755,
+            77626,
+            79598,
+            77715,
+            141911,
+            77675,
+            78667
+          ],
+          "median_ns": 78637
+        },
+        {
+          "checkpoints": [
+            1,
+            3
+          ],
+          "work": 8366,
+          "reserved_bits": 3560,
+          "read_bytes": 916,
+          "written_bytes": 107,
+          "transitions": 128,
+          "elapsed_ns": [
+            78456,
+            78316,
+            77845,
+            78006,
+            170272,
+            77515,
+            111115,
+            77285,
+            78076
+          ],
+          "median_ns": 78076
+        },
+        {
+          "checkpoints": [
+            2,
+            3
+          ],
+          "work": 8403,
+          "reserved_bits": 3576,
+          "read_bytes": 900,
+          "written_bytes": 109,
+          "transitions": 277,
+          "elapsed_ns": [
+            154639,
+            130864,
+            104034,
+            103624,
+            136613,
+            104555,
+            104054,
+            103343,
+            104105
+          ],
+          "median_ns": 104105
+        },
+        {
+          "checkpoints": [
+            1,
+            2,
+            3
+          ],
+          "work": 9207,
+          "reserved_bits": 3987,
+          "read_bytes": 966,
+          "written_bytes": 160,
+          "transitions": 142,
+          "elapsed_ns": [
+            89813,
+            85737,
+            85066,
+            85226,
+            86358,
+            85557,
+            85026,
+            147889,
+            112758
+          ],
+          "median_ns": 85737
+        }
+      ],
+      "budget_optima": [
+        [
+          2698,
+          []
+        ],
+        [
+          3109,
+          []
+        ],
+        [
+          3125,
+          []
+        ],
+        [
+          3149,
+          []
+        ],
+        [
+          3536,
+          []
+        ],
+        [
+          3560,
+          []
+        ],
+        [
+          3576,
+          []
+        ],
+        [
+          3987,
+          []
+        ]
+      ],
+      "planning_all_thresholds_ns": 411931,
+      "winners_by_transition_price": {
+        "1": [],
+        "8": [
+          1
+        ],
+        "64": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "delay": 2048,
+      "requests_per_leaf": 1,
+      "state_bytes": [
+        50,
+        57,
+        57,
+        60,
+        56,
+        59
+      ],
+      "fixed_bits": {
+        "descriptor": 67064,
+        "root": 400,
+        "packed_route_table": 18
+      },
+      "active_encoded_bits": 952,
+      "restore_checks": 17,
+      "plans": [
+        {
+          "checkpoints": [],
+          "work": 4917,
+          "reserved_bits": 68434,
+          "read_bytes": 100,
+          "written_bytes": 0,
+          "transitions": 4111,
+          "elapsed_ns": [
+            729763,
+            764664,
+            728931,
+            764284,
+            861248,
+            731535,
+            787408,
+            767348,
+            835569
+          ],
+          "median_ns": 764664
+        },
+        {
+          "checkpoints": [
+            1
+          ],
+          "work": 3839,
+          "reserved_bits": 68893,
+          "read_bytes": 164,
+          "written_bytes": 57,
+          "transitions": 2062,
+          "elapsed_ns": [
+            370640,
+            395336,
+            368136,
+            394555,
+            369288,
+            404631,
+            634161,
+            392383,
+            469626
+          ],
+          "median_ns": 394555
+        },
+        {
+          "checkpoints": [
+            2
+          ],
+          "work": 5832,
+          "reserved_bits": 68893,
+          "read_bytes": 157,
+          "written_bytes": 57,
+          "transitions": 4111,
+          "elapsed_ns": [
+            810803,
+            733839,
+            732968,
+            747519,
+            905273,
+            726488,
+            812145,
+            748741,
+            779717
+          ],
+          "median_ns": 748741
+        },
+        {
+          "checkpoints": [
+            3
+          ],
+          "work": 5880,
+          "reserved_bits": 68917,
+          "read_bytes": 160,
+          "written_bytes": 60,
+          "transitions": 4111,
+          "elapsed_ns": [
+            736152,
+            734329,
+            750934,
+            723664,
+            749192,
+            800197,
+            870722,
+            818505,
+            788209
+          ],
+          "median_ns": 750934
+        },
+        {
+          "checkpoints": [
+            1,
+            2
+          ],
+          "work": 6747,
+          "reserved_bits": 69352,
+          "read_bytes": 214,
+          "written_bytes": 114,
+          "transitions": 4111,
+          "elapsed_ns": [
+            749221,
+            735801,
+            739397,
+            742322,
+            845044,
+            754159,
+            789632,
+            742201,
+            753468
+          ],
+          "median_ns": 749221
+        },
+        {
+          "checkpoints": [
+            1,
+            3
+          ],
+          "work": 6777,
+          "reserved_bits": 69376,
+          "read_bytes": 214,
+          "written_bytes": 117,
+          "transitions": 4117,
+          "elapsed_ns": [
+            817903,
+            757313,
+            776903,
+            754720,
+            741591,
+            741139,
+            748560,
+            754669,
+            776392
+          ],
+          "median_ns": 754720
+        },
+        {
+          "checkpoints": [
+            2,
+            3
+          ],
+          "work": 6795,
+          "reserved_bits": 69376,
+          "read_bytes": 217,
+          "written_bytes": 117,
+          "transitions": 4111,
+          "elapsed_ns": [
+            764394,
+            739196,
+            763643,
+            738506,
+            739948,
+            801910,
+            841739,
+            725436,
+            753928
+          ],
+          "median_ns": 753928
+        },
+        {
+          "checkpoints": [
+            1,
+            2,
+            3
+          ],
+          "work": 9685,
+          "reserved_bits": 69835,
+          "read_bytes": 264,
+          "written_bytes": 174,
+          "transitions": 6166,
+          "elapsed_ns": [
+            1103317,
+            1242934,
+            1174472,
+            1284285,
+            1113482,
+            1202084,
+            1099251,
+            1095836,
+            1158569
+          ],
+          "median_ns": 1158569
+        }
+      ],
+      "budget_optima": [
+        [
+          68434,
+          []
+        ],
+        [
+          68893,
+          [
+            1
+          ]
+        ],
+        [
+          68917,
+          [
+            1
+          ]
+        ],
+        [
+          69352,
+          [
+            1
+          ]
+        ],
+        [
+          69376,
+          [
+            1
+          ]
+        ],
+        [
+          69835,
+          [
+            1
+          ]
+        ]
+      ],
+      "planning_all_thresholds_ns": 269009,
+      "winners_by_transition_price": {
+        "1": [
+          1
+        ],
+        "8": [
+          1
+        ],
+        "64": [
+          1
+        ]
+      }
+    },
+    {
+      "delay": 2048,
+      "requests_per_leaf": 8,
+      "state_bytes": [
+        50,
+        57,
+        57,
+        60,
+        56,
+        59
+      ],
+      "fixed_bits": {
+        "descriptor": 67064,
+        "root": 400,
+        "packed_route_table": 18
+      },
+      "active_encoded_bits": 952,
+      "restore_checks": 17,
+      "plans": [
+        {
+          "checkpoints": [],
+          "work": 39336,
+          "reserved_bits": 68434,
+          "read_bytes": 800,
+          "written_bytes": 0,
+          "transitions": 32888,
+          "elapsed_ns": [
+            6894890,
+            6246207,
+            6124497,
+            5918962,
+            6195502,
+            6044448,
+            5925252,
+            7147394,
+            6171316
+          ],
+          "median_ns": 6171316
+        },
+        {
+          "checkpoints": [
+            1
+          ],
+          "work": 10356,
+          "reserved_bits": 68893,
+          "read_bytes": 962,
+          "written_bytes": 57,
+          "transitions": 2153,
+          "elapsed_ns": [
+            451550,
+            562204,
+            446523,
+            442727,
+            429948,
+            429627,
+            438351,
+            452171,
+            455205
+          ],
+          "median_ns": 446523
+        },
+        {
+          "checkpoints": [
+            2
+          ],
+          "work": 26265,
+          "reserved_bits": 68893,
+          "read_bytes": 906,
+          "written_bytes": 57,
+          "transitions": 18510,
+          "elapsed_ns": [
+            3569055,
+            3618558,
+            3498551,
+            3443919,
+            3524830,
+            3523768,
+            3320787,
+            3344212,
+            3777865
+          ],
+          "median_ns": 3523768
+        },
+        {
+          "checkpoints": [
+            3
+          ],
+          "work": 26474,
+          "reserved_bits": 68917,
+          "read_bytes": 930,
+          "written_bytes": 60,
+          "transitions": 18503,
+          "elapsed_ns": [
+            3654542,
+            3743794,
+            3435678,
+            3937632,
+            3407125,
+            3652379,
+            3548345,
+            3325154,
+            3396149
+          ],
+          "median_ns": 3548345
+        },
+        {
+          "checkpoints": [
+            1,
+            2
+          ],
+          "work": 13229,
+          "reserved_bits": 69352,
+          "read_bytes": 1012,
+          "written_bytes": 114,
+          "transitions": 4167,
+          "elapsed_ns": [
+            834748,
+            888138,
+            932183,
+            858203,
+            898583,
+            781129,
+            783012,
+            2964669,
+            794919
+          ],
+          "median_ns": 858203
+        },
+        {
+          "checkpoints": [
+            1,
+            3
+          ],
+          "work": 13294,
+          "reserved_bits": 69376,
+          "read_bytes": 1012,
+          "written_bytes": 117,
+          "transitions": 4208,
+          "elapsed_ns": [
+            831774,
+            827288,
+            870110,
+            877893,
+            849551,
+            800518,
+            841579,
+            823141,
+            819345
+          ],
+          "median_ns": 831774
+        },
+        {
+          "checkpoints": [
+            2,
+            3
+          ],
+          "work": 13403,
+          "reserved_bits": 69376,
+          "read_bytes": 1036,
+          "written_bytes": 117,
+          "transitions": 4125,
+          "elapsed_ns": [
+            803222,
+            837202,
+            886465,
+            809661,
+            771094,
+            794508,
+            799826,
+            832735,
+            775972
+          ],
+          "median_ns": 803222
+        },
+        {
+          "checkpoints": [
+            1,
+            2,
+            3
+          ],
+          "work": 16167,
+          "reserved_bits": 69835,
+          "read_bytes": 1062,
+          "written_bytes": 174,
+          "transitions": 6222,
+          "elapsed_ns": [
+            1274961,
+            1196636,
+            1484362,
+            1207231,
+            1165719,
+            1194673,
+            1201693,
+            1374169,
+            1230626
+          ],
+          "median_ns": 1207231
+        }
+      ],
+      "budget_optima": [
+        [
+          68434,
+          []
+        ],
+        [
+          68893,
+          [
+            1
+          ]
+        ],
+        [
+          68917,
+          [
+            1
+          ]
+        ],
+        [
+          69352,
+          [
+            1
+          ]
+        ],
+        [
+          69376,
+          [
+            1
+          ]
+        ],
+        [
+          69835,
+          [
+            1
+          ]
+        ]
+      ],
+      "planning_all_thresholds_ns": 274968,
+      "winners_by_transition_price": {
+        "1": [
+          1
+        ],
+        "8": [
+          1
+        ],
+        "64": [
+          1
+        ]
+      }
+    }
+  ]
+}
