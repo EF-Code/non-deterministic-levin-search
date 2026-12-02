@@ -10,6 +10,12 @@ The [working paper](../manuscript.pdf) proves a distinct-leaf lower bound for fr
 Non-deterministic Levin Universal Search: Finding Hidden Witnesses with a Fixed Snapshot Budget
 ```
 
+**Author**
+
+```text
+Emmanuel Francis
+```
+
 **Abstract**
 
 ```text
@@ -24,7 +30,7 @@ How much deterministic replay is unavoidable when a searcher can retain only $k$
 10 pages, 1 figure. Code and reproducibility materials at https://github.com/EF-Code/non-deterministic-levin-search
 ```
 
-**Authors and license.** The working manuscript uses the GitHub byline EF-Code. The submitting author should supply the intended scholarly byline in the manuscript and author field. arXiv requires complete, accurate author information and describes its name format. The manuscript discloses Codex assistance in its reproducibility section. The rights holder chooses the distribution license in the submission form. That choice is irrevocable for the posted version. The submission flow indicates whether the account needs endorsement for the category. [Metadata instructions](https://info.arxiv.org/help/prep.html) · [License options](https://info.arxiv.org/help/license/index.html) · [Endorsement](https://info.arxiv.org/help/endorsement.html)
+**License and endorsement.** The manuscript discloses Codex assistance in its reproducibility section. The rights holder chooses the distribution license in the submission form. That choice is irrevocable for the posted version. The submission flow indicates whether the account needs endorsement for the category. [Metadata instructions](https://info.arxiv.org/help/prep.html) · [License options](https://info.arxiv.org/help/license/index.html) · [Endorsement](https://info.arxiv.org/help/endorsement.html)
 
 ## Source upload and build
 
@@ -42,4 +48,4 @@ To regenerate the archive from the repository root with GNU tar and gzip, run th
 tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 -cf - manuscript.tex outputs/pilot.pdf | gzip -n > paper/nlus-source.tar.gz
 ```
 
-For the source archive at revision `e744c3b`, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/pilot.pdf` as its figure. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the ten-page repository PDF byte for byte. The archive SHA-256 is `7f42aec73d82b96bb8ea6ebac38c528d50fd523ca27654a1a47c6bec2df6d931`. Changing the byline requires rebuilding the PDF and archive. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
+For this source archive, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/pilot.pdf` as its figure. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the ten-page repository PDF byte for byte. The archive SHA-256 is `3630e81af0381069a378600114099680f0b04c05f510242e331a221d4002626a`. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
