@@ -1,0 +1,158 @@
+"""Exact finite checks of manuscript Lemma 2 and uniform hidden-leaf search.
+
+Run with Python 3.10+. The graph includes every unary stem position. A mask
+records which leaves have been inspected, and a position records the active
+configuration and retained copies. Only the latter affects the legal moves.
+"""
+import argparse
+from array import array
+from collections import defaultdict
+from fractions import Fraction
+from itertools import combinations, product
+from math import comb
+
+from snapshot_tradeoff import Simulator, hard_tree
+
+
+class ReplayGraph:
+    def __init__(self, children, slots):
+        if slots < 0:
+            raise ValueError("slots must be nonnegative")
+        leaves = [v for v, successors in enumerate(children) if not successors]
+        self.leaf_count = len(leaves)
+        leaf_bits = {v: 1 << index for index, v in enumerate(leaves)}
+        self.initial_mask = leaf_bits.get(0, 0)
+
+        # Keeping the root or a duplicate in a slot adds no restore target.
+        saved_sets = [frozenset(copy_set)
+                      for count in range(min(slots, len(children) - 1) + 1)
+                      for copy_set in combinations(range(1, len(children)), count)]
+        positions = [(active, saved) for saved in saved_sets for active in range(len(children))]
+        index = {position: i for i, position in enumerate(positions)}
+        self.initial = index[0, frozenset()]
+        self.free = []
+        self.forward = []
+        for active, saved in positions:
+            resets = [(v, saved) for v in saved | {0} if v != active]
+            evictions = [(active, saved - {v}) for v in saved]
+            saves = []
+            if active and active not in saved and len(saved) < slots:
+                saves.append((active, saved | {active}))
+            self.free.append(tuple(index[p] for p in resets + evictions + saves))
+            self.forward.append(tuple((index[v, saved], leaf_bits.get(v, 0))
+                                      for v in children[active]))
+        self.size = len(positions)
+
+
+def minimum_costs(graph, marks=0):
+    """Minimize total forward steps (marks=0) or the sum of first-hit times.
+
+    For s uniform marks, C(N-i,s) placements still need the next forward
+    step after i distinct leaves. Once all placements have hit, subsequent
+    steps have zero weight. A full cover therefore gives the sum of the hit
+    times over all placements. Integer-distance buckets implement Dijkstra.
+    """
+    n = graph.leaf_count
+    if not 0 <= marks <= n:
+        raise ValueError("marks must be between zero and the leaf count")
+    weights = [comb(n - seen, marks) for seen in range(n + 1)]
+    start = graph.initial_mask * graph.size + graph.initial
+    distance = array('i', [-1]) * (graph.size * (1 << n))
+    distance[start] = 0
+    buckets = defaultdict(list)
+    buckets[0].append(start)
+    profile = [None] * (n + 1)
+    profile[0] = 0
+    cost = 0
+    while buckets:
+        bucket = buckets.get(cost)
+        if bucket is None:
+            cost += 1
+            continue
+        while bucket:
+            state = bucket.pop()
+            if distance[state] != cost:
+                continue
+            seen, position = divmod(state, graph.size)
+            count = seen.bit_count()
+            if profile[count] is None:
+                profile[count] = cost
+            if count == n:
+                return profile
+            offset = state - position
+            for dest in graph.free[position]:
+                neighbor = offset + dest
+                if distance[neighbor] == -1 or cost < distance[neighbor]:
+                    distance[neighbor] = cost
+                    bucket.append(neighbor)
+            next_cost = cost + weights[count]
+            for dest, leaf_bit in graph.forward[position]:
+                neighbor = (seen | leaf_bit) * graph.size + dest
+                if distance[neighbor] == -1 or next_cost < distance[neighbor]:
+                    distance[neighbor] = next_cost
+                    buckets[next_cost].append(neighbor)
+        del buckets[cost]
+        cost += 1
+    raise AssertionError("tree must be coverable")
+
+
+def lexicographic_hit_times(m, depth):
+    """Run one cover on the known hard tree, using only d-1 restorable slots."""
+    sim = Simulator(hard_tree(m, depth), depth - 1)
+    hit_times = []
+    previous = None
+    for path in product(range(m), repeat=depth):
+        restart_at_root = previous is None or depth == 1
+        if restart_at_root:
+            start = 0
+            sim.restart(0)
+        else:
+            changed = next(i for i in range(depth) if previous[i] != path[i])
+            start = min(changed, depth - 2)
+            for slot in range(start + 1, depth - 1):
+                sim.drop(slot)
+            sim.restart(start + 1)  # restore the fork at this level
+        for level in range(start, depth):
+            if level > start or restart_at_root:
+                for _ in range(m ** (depth - level)):
+                    sim.step(0)
+                if level < depth - 1:
+                    sim.save(level)
+            for shift in reversed(range(m.bit_length() - 1)):
+                sim.step((path[level] >> shift) & 1)
+        assert sim.arity() == 0
+        hit_times.append(sim.steps)
+        previous = path
+    return hit_times
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--extended', action='store_true',
+                        help='also solve the 16-leaf, one-slot case (requires over 1 GiB of RAM)')
+    cases = [(2, 1), (4, 1), (8, 1), (2, 2), (2, 3)]
+    if parser.parse_args().extended:
+        cases.append((4, 2))
+    print("m d slots nodes min_steps_for_j_distinct_leaves uniform_mean_steps")
+    for m, depth in cases:
+        tree = hard_tree(m, depth)
+        graph = ReplayGraph(tree, depth - 1)
+        profile = minimum_costs(graph)
+        feasible = [0, *lexicographic_hit_times(m, depth)]
+        for j, steps in enumerate(profile):
+            if not m * j <= steps <= feasible[j]:
+                raise AssertionError((m, depth, j, steps))
+        latency = minimum_costs(graph, marks=1)[-1]
+        if not sum(profile) <= latency <= sum(feasible):
+            raise AssertionError("uniform latency outside separate minima and feasible schedule bounds")
+        print(m, depth, depth - 1, len(tree), profile[1:], Fraction(latency, graph.leaf_count))
+    print("m d marks optimal_mean_steps")
+    for depth in (2, 3):
+        graph = ReplayGraph(hard_tree(2, depth), depth - 1)
+        for marks in (2, graph.leaf_count - 1, graph.leaf_count):
+            total = minimum_costs(graph, marks=marks)[-1]
+            print(2, depth, marks, Fraction(total, comb(graph.leaf_count, marks)))
+
+
+if __name__ == '__main__':
+    main()
