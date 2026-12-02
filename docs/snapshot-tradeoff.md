@@ -62,7 +62,17 @@ $$
 \mathbb E W\ \ge\ \max\!\left\{m^d,\;m\frac{N+1}{s+1}\right\}.
 $$
 
-Averaging over random choices leaves this bound unchanged for an always-correct randomized algorithm (up to null sets on the finite set of placements). Some fixed placement attains at least this expected work. In particular, with one mark randomization preserves the worst-case exponent. The many-mark expression is a lower bound on this family. A matching upper bound across general trees with multiple goals remains open here.
+Averaging over random choices leaves this bound unchanged for an always-correct randomized algorithm (up to null sets on the finite set of placements). Some fixed placement attains at least this expected work. In particular, with one mark randomization preserves the worst-case exponent. For uniform marks on this family the bound is tight up to a constant depending only on $d$.
+
+**A single schedule for all ranks.** List the leaves in lexicographic order. Call a copy of $H_r(m)$ a level-$r$ subtree. Keep the post-stem fork of each current level $r \ge 2$ in one of the $d-1$ slots. When a prefix changes, restart at the deepest saved fork shared with the next leaf, dropping obsolete snapshots. At level one replay the $m$-edge stem for each leaf. With $d=1$ each leaf starts from the root. This uses the known family topology and requires no information about the marks.
+
+The first $j$ leaves intersect at most $\lceil j/m^r\rceil$ level-$r$ blocks in lexicographic order. For $r\ge2$ each block's stem costs $m^r$ once. Each leaf pays for at most $d\log_2 m$ binary edges. Consequently, for every $1\le j\le N$ the same schedule attains
+
+$$
+W(j)\le j(m+d\log_2m)+\sum_{r=2}^d m^r\lceil j/m^r\rceil=O_d(m^d+mj).
+$$
+
+Every schedule pays at least $m^d$ for the initial stem and at least $mj$ by the distinct-leaf lemma. Thus the optimal work through rank $j$ is $\Theta_d(m^d+mj)$. Taking expectations at the first marked rank gives optimal mean work $\Theta_d(m^d+m(N+1)/(s+1))$ on this family under uniform placement. Once $s\ge m$, the expected work has the same order as the initial stem. A theorem for adversarial placement of multiple marks on general trees would require a different argument.
 
 ## Which assumptions change the conclusion?
 
@@ -100,12 +110,28 @@ The first command constructs the trees, independently sums path costs, and count
 | 2 | 0 | 2 | 5 | 4 | 6 | 6 |
 | 4 | 0 | 4 | 11 | 16 | 24 | 24 |
 | 2 | 1 | 4 | 15 | 8 | 17 | 32 |
-| 4 | 1 | 16 | 63 | 64 | — | 200 |
+| 4 | 1 | 16 | 63 | 64 | 114 | 200 |
 | 8 | 1 | 64 | 255 | 512 | — | 1,344 |
-| 2 | 2 | 8 | 39 | 16 | — | 72 |
+| 2 | 2 | 8 | 39 | 16 | 41 | 72 |
 | 4 | 2 | 64 | 319 | 256 | — | 1,112 |
 
-For the four-leaf, one-slot nested tree, the exact minimum work to reach one, two, three, and four distinct leaves is 8, 9, 13, and 17. The scheduler's 32-step full traversal shows the gap between a worst-case exponent and an optimal schedule for a given small instance. The tests also try every ordered unary/binary tree through seven nodes, every integer threshold through its largest node cost, every goal placement and the no-goal case, with zero, one, and two slots. They check acceptance and the per-phase step inequality. All these controls concern abstract transitions. The mathematical lower bound relies on the induction above.
+The additional exact minima for the eight-leaf, two-slot and sixteen-leaf, one-slot trees come from the finite audit below. For the four-leaf, one-slot nested tree, the exact minimum work to reach one, two, three, and four distinct leaves is 8, 9, 13, and 17. The scheduler's 32-step full traversal shows the gap between a worst-case exponent and an optimal schedule for a given small instance. The tests also try every ordered unary/binary tree through seven nodes, every integer threshold through its largest node cost, every goal placement and the no-goal case, with zero, one, and two slots. They check acceptance and the per-phase step inequality. All these controls concern abstract transitions. The mathematical lower bound relies on the induction above.
+
+### Checking adaptive checkpoint placement and first-hit time
+
+Run `python snapshot_lemma_check.py` for the small trees. Add `--extended` to include $H_2(4)$, which uses over 1 GiB of memory and can take several minutes. The graph contains every interior point on the long stems, so a searcher may save a partly traversed stem, re-enter a group, or evict a local copy while active outside. Reset, save, restore and evict are separate zero-cost moves. The active configuration and the saved set remain distinct. A branch move consumes one forward step. Storing the root or duplicate copies gives no additional restore target. The graph construction is checked against the existing single-rank oracle on smaller trees.
+
+| Tree and slots | Exact minimum work to inspect $j=1,2,\ldots,N$ leaves | Optimal mean to one uniform mark |
+|---|---|---:|
+| $H_2(2)$, one | 8, 9, 13, 17 | 13 |
+| $H_3(2)$, two | 17, 18, 22, 23, 32, 33, 37, 41 | 241/8 |
+| $H_2(4)$, one | 24, 25, 27, 29, 36, 43, 50, 57, 65, 72, 79, 86, 93, 100, 107, 114 | 281/4 |
+
+The last tree has 62 edges. Visiting all 16 leaves requires at least 64 steps by the lemma and exactly 114 by exhaustive optimization. Each column entry for a given $j$ is minimized separately. To get the mean time to a uniform hidden mark, the searcher must use one policy until a flag succeeds.
+
+For $s$ marks, every forward step after $i$ distinct leaf inspections contributes to exactly $\binom{N-i}{s}$ placements on the all-reject order. Charge that amount per forward step and zero per administrative action. The total along a full cover is the sum of first-hit times over all placements. Steps after all possible first hits receive zero weight. Dijkstra's algorithm therefore gives the optimum expected work after division by $\binom Ns$. Randomizing a policy cannot improve this average because it mixes deterministic policies. For a single mark only, symmetry also identifies this uniform optimum with the randomized minimax value on each fixed tree: randomly applying a leaf-transitive tree automorphism to an optimal policy gives every marked leaf the same mean cost.
+
+For example, on $H_2(2)$ the minima at the four individual ranks sum to 47, while the smallest achievable sum of first-hit times is 52. Saving the fork above the two leaves in each group produces hit times 8, 9, 17 and 18. The exact optimal means for one, two, three and four uniformly placed marks are 13, 59/6, 33/4 and 8. On $H_3(2)$ the corresponding checks for one, two, seven and eight marks give 241/8, 169/7, 137/8 and 17. The finite checks test the spending inequality on small trees. The induction supplies the statement for unbounded $m$ and $d$.
 
 ### First verified acceptance on the repository VM
 
