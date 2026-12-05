@@ -1,7 +1,8 @@
 """Compare finite first-inspection profiles with the original single-rank oracle."""
 import unittest
+from fractions import Fraction
 
-from snapshot_lemma_check import ReplayGraph, minimum_costs
+from snapshot_lemma_check import ReplayGraph, four_leaf_deadlines, minimum_costs
 from snapshot_tradeoff import hard_tree, optimal_cover
 
 
@@ -33,6 +34,13 @@ class LemmaCheckTests(unittest.TestCase):
         graph = ReplayGraph(tree, 0)
         self.assertEqual(minimum_costs(graph, marks=2)[-1], 5)
         self.assertEqual(minimum_costs(graph, marks=3)[-1], 1)
+
+    def test_four_leaf_deadline_values(self):
+        half, five_sixths = Fraction(1, 2), Fraction(5, 6)
+        self.assertEqual(list(four_leaf_deadlines()), [
+            (0, 0, 0), (8, half, half), (9, five_sixths, half),
+            (12, five_sixths, five_sixths), (13, 1, 1), (17, 1, 1),
+        ])
 
     def test_one_schedule_meets_the_prefix_bound(self):
         from snapshot_lemma_check import lexicographic_hit_times
