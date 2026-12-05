@@ -1,4 +1,4 @@
-"""Exact finite checks of manuscript Lemma 2 and uniform hidden-leaf search.
+"""Exact finite checks of manuscript Lemma 2 and hidden-leaf search.
 
 Run with Python 3.10+. The graph includes every unary stem position. A mask
 records which leaves have been inspected, and a position records the active
@@ -44,8 +44,8 @@ class ReplayGraph:
         self.size = len(positions)
 
 
-def minimum_costs(graph, marks=0):
-    """Minimize total forward steps (marks=0) or the sum of first-hit times.
+def first_mask_costs(graph, marks=0):
+    """Yield each reachable inspection mask and its minimum cost, in cost order.
 
     For s uniform marks, C(N-i,s) placements still need the next forward
     step after i distinct leaves. Once all placements have hit, subsequent
@@ -61,8 +61,7 @@ def minimum_costs(graph, marks=0):
     distance[start] = 0
     buckets = defaultdict(list)
     buckets[0].append(start)
-    profile = [None] * (n + 1)
-    profile[0] = 0
+    reported = set()
     cost = 0
     while buckets:
         bucket = buckets.get(cost)
@@ -75,10 +74,9 @@ def minimum_costs(graph, marks=0):
                 continue
             seen, position = divmod(state, graph.size)
             count = seen.bit_count()
-            if profile[count] is None:
-                profile[count] = cost
-            if count == n:
-                return profile
+            if seen not in reported:
+                reported.add(seen)
+                yield seen, cost
             offset = state - position
             for dest in graph.free[position]:
                 neighbor = offset + dest
@@ -93,7 +91,43 @@ def minimum_costs(graph, marks=0):
                     buckets[next_cost].append(neighbor)
         del buckets[cost]
         cost += 1
+
+
+def minimum_costs(graph, marks=0):
+    """Minimum cost for each number of distinct leaves."""
+    profile = [None] * (graph.leaf_count + 1)
+    profile[0] = 0
+    for mask, cost in first_mask_costs(graph, marks):
+        count = mask.bit_count()
+        if profile[count] is None:
+            profile[count] = cost
+        if count == graph.leaf_count:
+            return profile
     raise AssertionError("tree must be coverable")
+
+
+def four_leaf_deadlines():
+    """Certify each deadline value by matching search and placement mixtures."""
+    costs = dict(first_mask_costs(ReplayGraph(hard_tree(2, 2), 1)))
+    placements = [mask for mask in range(16) if mask.bit_count() == 2]
+    # hard_tree numbers the two leaves of each half consecutively.
+    sibling_pairs = [0b0011, 0b1100]
+
+    def hit_rate(mask, choices):
+        return Fraction(sum(bool(mask & choice) for choice in choices), len(choices))
+
+    for budget in sorted(set(costs.values())):
+        feasible = [mask for mask, cost in costs.items() if cost <= budget]
+        uniform = max(hit_rate(mask, placements) for mask in feasible)
+        most_leaves = max(mask.bit_count() for mask in feasible)
+        policy = [mask for mask in feasible if mask.bit_count() == most_leaves]
+        guaranteed = min(hit_rate(marks, policy) for marks in placements)
+        # Each placement distribution bounds every randomized search from above.
+        upper = min(max(hit_rate(mask, prior) for mask in feasible)
+                    for prior in (placements, sibling_pairs))
+        if guaranteed != upper:
+            raise AssertionError((budget, guaranteed, upper))
+        yield budget, uniform, guaranteed
 
 
 def lexicographic_hit_times(m, depth):
@@ -146,6 +180,9 @@ def main():
         if not sum(profile) <= latency <= sum(feasible):
             raise AssertionError("uniform latency outside separate minima and feasible schedule bounds")
         print(m, depth, depth - 1, len(tree), profile[1:], Fraction(latency, graph.leaf_count))
+    print("four leaves, two marks: budget uniform_success worst_case_success")
+    for row in four_leaf_deadlines():
+        print(*row)
     print("m d marks optimal_mean_steps")
     for depth in (2, 3):
         graph = ReplayGraph(hard_tree(2, depth), depth - 1)
