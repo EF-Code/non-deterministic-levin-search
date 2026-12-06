@@ -1,6 +1,6 @@
 # Manuscript and arXiv submission
 
-The [working paper](../manuscript.pdf) proves a distinct-leaf lower bound for free-order witness search under a fixed snapshot budget. It derives a matching upper exponent, relates it to classical pointer simulation, and reports both VM transitions and serialized bytes across 64 targets. For the nested-stem family it also determines the optimal expected work when several leaves accept and their locations are sampled uniformly. The reproducibility section links to the experimental revision and commands. Appendix A gives the machine simulation and path compiler.
+The [working paper](../manuscript.pdf) proves a distinct-leaf lower bound for free-order witness search under a fixed snapshot budget. It derives a matching upper exponent, relates it to classical pointer simulation, and reports both VM transitions and serialized bytes across 64 targets. For the nested-stem family it also determines the optimal expected work when several leaves accept and their locations are sampled uniformly. Proposition 3 gives the optimal fixed-deadline success probabilities for two uniform or adversarially placed marks on the four-leaf tree. The reproducibility section links to the experimental revision and commands. Appendix A gives the machine simulation and path compiler.
 
 ## Submission fields
 
@@ -27,7 +27,7 @@ How much deterministic replay is unavoidable when a searcher can retain only $k$
 **Optional comments field**
 
 ```text
-10 pages, 1 figure. Code and reproducibility materials at https://github.com/EF-Code/non-deterministic-levin-search
+11 pages, 1 figure. Code and reproducibility materials at https://github.com/EF-Code/non-deterministic-levin-search
 ```
 
 **License and endorsement.** The manuscript discloses Codex assistance in its reproducibility section. The rights holder chooses the distribution license in the submission form. That choice is irrevocable for the posted version. The submission flow indicates whether the account needs endorsement for the category. [Metadata instructions](https://info.arxiv.org/help/prep.html) · [License options](https://info.arxiv.org/help/license/index.html) · [Endorsement](https://info.arxiv.org/help/endorsement.html)
@@ -48,4 +48,4 @@ To regenerate the archive from the repository root with GNU tar and gzip, run th
 tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 -cf - manuscript.tex outputs/pilot.pdf | gzip -n > paper/nlus-source.tar.gz
 ```
 
-For this source archive, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/pilot.pdf` as its figure. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the ten-page repository PDF byte for byte. The archive SHA-256 is `3630e81af0381069a378600114099680f0b04c05f510242e331a221d4002626a`. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
+For this source archive, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/pilot.pdf` as its figure. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the eleven-page repository PDF byte for byte. The archive SHA-256 is `30d74af366a13d6ee2519b233f6d45c5822e5668801e8d16bb09022dcb01cd6f`. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
