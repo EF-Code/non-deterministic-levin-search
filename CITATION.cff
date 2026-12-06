@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the working paper below when referring to NLUS research results."
+title: "Non-deterministic Levin Universal Search (NLUS)"
+type: software
+authors:
+  - given-names: Emmanuel
+    family-names: Francis
+repository-code: "https://github.com/EF-Code/non-deterministic-levin-search"
+url: "https://efcode.me/research/nlus/"
+keywords:
+  - Levin universal search
+  - nondeterministic computation
+  - witness search
+  - checkpointing
+preferred-citation:
+  type: unpublished
+  title: "Non-deterministic Levin Universal Search: Finding Hidden Witnesses with a Fixed Snapshot Budget"
+  authors:
+    - given-names: Emmanuel
+      family-names: Francis
+  year: 2026
+  notes: "Working paper dated 2 December 2026; not peer reviewed."
+  url: "https://github.com/EF-Code/non-deterministic-levin-search/blob/de4d0f2ffc4db193a257d408881cac313eea6894/manuscript.pdf"
