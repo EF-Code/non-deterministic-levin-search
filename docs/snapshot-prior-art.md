@@ -95,3 +95,38 @@ Two details matter for interpreting the result.
 Run `python snapshot_switch_search.py` for the single-deadline calculation. Its finite optimization uses the decreasing gain from each additional inspection. For a target $p$, write $f$ and $x$ for the optimal fraction and effort from Theorem 6. Averaging the efforts on visited boxes and using concavity gives a lower bound $f(k-1+x)$ on the finite box deadline. Rounding up to $\lceil mf\rceil$ boxes and $\lceil mx\rceil$ inspections each gives an upper bound $(f+1/m)(k-1+x+1/m)$. The script optimizes over integer counts and evaluates the probabilities in floating point. [The tests](../tests/test_snapshot_switch_search.py) enumerate all inspection sequences through 21 ticks, including returns, for two to four boxes and $k=2,3$.
 
 The symmetric allocation calculation has a clear precedent. Whether an earlier result implies the joint limit for the replay model or the free-order coverage lower bound remains open.
+
+### Ordering visits to bound expected work
+
+Theorem 10 applies [Cole, Correa, Gkatzelis, Mirrokni and Olver, Lemma 3.1](https://arxiv.org/abs/1010.1886v3). Their norm formula represents weighted completion time under Smith’s rule. They use weights on intervals of length processing time divided by weight. Using processing times on intervals of reciprocal length gives the same pair contribution, the smaller of the two possible delay costs. Here a job is a visit, its processing time is the setup plus inspection effort, and its weight is the probability mass detected during the visit. The scheduling identity and the ordering rule are established results.
+
+Three points require checking to apply the identity.
+
+* **A detection can occur partway through a visit.** For a lower bound count only delays from preceding visits. For an upper bound charge the whole detecting visit. Up to a fixed effort cutoff $A$, the gap from charging a visit's own duration is at most $(b+A)/m$ before rounding. The proof takes the limit in $m$ first.
+* **Visits to a box are ordered.** Sorting individual visits by decreasing rate could put a second visit before the first. For an adjacent increase in rate the merged visit saves a setup and has rate at least as large as either original rate. The summed pair cost against every other path can only fall. Repeating this finite operation gives paths that can be sorted while preserving their internal order. This uses the exponential miss law.
+* **A box may have very many short visits.** Rounding the survival probabilities without bias preserves the expected mass detected by each visit. Coupling the rounding along a path prevents negative increments. The expected setup cost cannot increase, and the expected extra inspection cost per visit is at most $\eta^2/8$. Since each visit already pays $b=k-1>0$, dividing by $b$ bounds the relative error independently of the number of visits.
+
+#### Reproducing the intervals
+
+Run `python -I -S audit/verify_rates.py`. The [certificate](../audit/rate-certificates.json) lists pairs of a nonnegative integer weight and a strictly increasing list of effort levels in units of $1/64$, starting implicitly at zero and ending at 1280. The [checker](../audit/verify_rates.py) divides by the actual sum of weights for each slot count. It bounds the squared norm from above, then computes the minimum linearized cost over **all** paths using 819,840 edges per slot count. Pair costs use the smaller of two integer products. Sorting hit-to-cost ratios permits evaluation by two cumulative sums. For integer costs at most $M$, distinct ratios differ by at least $1/M^2$ in the scaled units, so flooring after multiplication by $M^2$ keeps the order exact.
+
+| Slots | Earlier time-grid bounds | Visit-order bounds | Mixture paths |
+|---:|---:|---:|---:|
+| 2 | 2.85649 to 2.90043 | 2.899876 to 2.899939 | 272 |
+| 3 | 3.51132 to 3.55949 | 3.557499 to 3.557546 | 282 |
+| 4 | 4.11465 to 4.17553 | 4.168191 to 4.168233 | 278 |
+
+To regenerate proposals, run `OPENBLAS_NUM_THREADS=1 python snapshot_rates.py > proposed.json` with NumPy and SciPy. The [proposal code](../snapshot_rates.py) adds a path of low linearized cost and refits nonnegative weights by regularized least squares. For speed it tries increments from one to six, permitting a shorter last increment. Solver tolerances, restrictions on proposed paths and stopping criteria can affect the mixture. The verifier uses none of those restrictions. It reads the archived file by default. To check a new proposal without replacing the archive, run the following command from the repository root.
+
+```sh
+python - <<'PY'
+import json
+from audit.verify_rates import verify
+with open('proposed.json') as f:
+    proposals = json.load(f)
+for k in (2, 3, 4):
+    print(k, verify(k, proposals[str(k)]))
+PY
+```
+
+The intervals concern the limiting optimal worst-case expected time divided by the initial stem length, including that stem. The proof also shows strict improvement over limiting full sweeps with equal effort within each sweep. The comparison does not establish optimality of the proposed finite mixtures or historical priority for this reduction.
