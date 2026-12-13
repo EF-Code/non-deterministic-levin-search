@@ -130,6 +130,54 @@ def four_leaf_deadlines():
         yield budget, uniform, guaranteed
 
 
+def block_limit(m, budget, block_size):
+    """Upper bound on blocks touched in H_2(m) with one slot, for budget >= m²."""
+    return min(m * m // block_size, (budget - m * m) // m + m // block_size)
+
+
+def check_block_counts(m):
+    """Check the stem charge at the cheapest realization of every exact leaf set."""
+    graph = ReplayGraph(hard_tree(m, 2), 1)
+    checked = 0
+    for mask, cost in first_mask_costs(graph):
+        checked += 1
+        if not mask:
+            continue
+        # Consecutive blocks are nested inside the groups in hard_tree's leaf order.
+        for power in range(m.bit_length()):
+            size = 1 << power
+            block = (1 << size) - 1
+            touched = sum(bool(mask & (block << start)) for start in range(0, m * m, size))
+            if touched > block_limit(m, cost, size):
+                raise AssertionError((m, mask, cost, size, touched))
+    if checked != 1 << (m * m):
+        raise AssertionError("missing leaf sets")
+    return checked
+
+
+def deadline_bounds(m, extra):
+    """Exact rational bounds for one slot, m marks and extra steps beyond B_m."""
+    if m < 2 or m & (m - 1) or extra < 0:
+        raise ValueError("m must be a power of two >= 2 and extra must be nonnegative")
+    h = m.bit_length() - 1
+    leaves = m * m
+    budget = leaves + h + m + m * h + extra
+
+    def hit(total, marked, inspected):
+        return 1 - Fraction(comb(total - inspected, marked), comb(total, marked))
+
+    # Reserve a whole group for the last local snapshot.
+    uniform_count = min(leaves, m + extra // (m + 2 * h))
+    uniform_lower = hit(leaves, m, uniform_count)
+    uniform_upper = hit(leaves, m, block_limit(m, budget, 1))
+    # Sample distinct leaves from the common fork. The hider samples whole blocks.
+    probes = min(leaves, (budget - leaves) // (m + 2 * h))
+    worst_lower = hit(leaves, m, probes)
+    size = 1 << (h // 2)
+    worst_upper = hit(leaves // size, m // size, block_limit(m, budget, size))
+    return uniform_lower, uniform_upper, worst_lower, worst_upper
+
+
 def lexicographic_hit_times(m, depth):
     """Run one cover on the known hard tree, using only d-1 restorable slots."""
     sim = Simulator(hard_tree(m, depth), depth - 1)
@@ -165,7 +213,8 @@ def main():
     parser.add_argument('--extended', action='store_true',
                         help='also solve the 16-leaf, one-slot case (requires over 1 GiB of RAM)')
     cases = [(2, 1), (4, 1), (8, 1), (2, 2), (2, 3)]
-    if parser.parse_args().extended:
+    extended = parser.parse_args().extended
+    if extended:
         cases.append((4, 2))
     print("m d slots nodes min_steps_for_j_distinct_leaves uniform_mean_steps")
     for m, depth in cases:
@@ -183,6 +232,13 @@ def main():
     print("four leaves, two marks: budget uniform_success worst_case_success")
     for row in four_leaf_deadlines():
         print(*row)
+    for m in ([2, 4] if extended else [2]):
+        print("checked block counts for m =", m, "leaf sets =", check_block_counts(m))
+    print("m extra_steps uniform_lower uniform_upper worst_lower worst_upper")
+    for m in (16, 64, 256, 1024, 4096):
+        extra = m * m
+        bounds = deadline_bounds(m, extra)
+        print(m, extra, *(f"{float(value):.6f}" for value in bounds))
     print("m d marks optimal_mean_steps")
     for depth in (2, 3):
         graph = ReplayGraph(hard_tree(2, depth), depth - 1)
