@@ -8,11 +8,11 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Non-deterministic Levin Universal Search:\\Finding Hidden Witnesses with a Fixed Snapshot Budget}
 \author{Emmanuel Francis}
-\date{5 December 2026 \quad Working paper}
+\date{11 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals on this family, a matching prefix schedule quantifies how witness density reduces the work. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. At a fixed transition budget, uniform placement can yield constant success probability even as the best guarantee against arbitrary placement tends to zero. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -74,10 +74,12 @@ For the upper estimate, inspect leaves in lexicographic order. A level-$r$ subtr
 \]
 Taking the expectation at $J$ proves the claim. With $s\ge m$ the expected time on this family is already of order $m^d$, the unavoidable cost of its first stem.
 
-Maximizing the probability of a hit under an inspection constraint is a classical search-game objective. In Cao's tree game~\cite{cao}, the hider selects one vertex and the inspector selects a connected subtree of prescribed size. Here the hider selects a pair of leaves and the feasible inspection sets depend on which configurations the searcher can restore.
+Maximizing the probability of a hit under an inspection constraint is a classical search-game objective. In Cao's tree game~\cite{cao}, the hider selects one vertex and the inspector selects a connected subtree of prescribed size. Lidbetter and Lin~\cite{multipleobjects} study multiple hidden objects with a cost for opening each box and the objective of finding all objects. Here the deadline limits forward transitions and a hit requires one mark.
+
+The all-reject transcript reduces the deadline problem to a finite zero-sum game~\cite{bestresponse}. A searcher's pure strategy is a leaf set $S$ attainable within the budget, and a hider's pure strategy is an $s$-subset $M$ of the leaves. The payoff is $\mathbf{1}\{S\cap M\ne\varnothing\}$. With uniform placements only $|S|$ matters, since the miss probability is $\binom{N-|S|}{s}/\binom{N}{s}$. For arbitrary placements a distribution on $M$ gives an upper bound on the guarantee, and a feasible mixed search gives a lower bound. The cost of realizing $S$ enters as a constraint on the searcher's strategy set.
 
 \begin{proposition}\label{prop:deadline}
-On $H_2(2)$ with one snapshot and exactly two marked leaves, let $U(B)$ be the optimal probability of observing a mark within $B$ forward steps when the marked pair is uniform. Let $W(B)$ be the largest probability a randomized searcher can guarantee for every marked pair fixed before it draws its coins. For integer $B\ge0$,
+On $H_2(2)$ with one snapshot and exactly two marked leaves, let $U(B)$ be the optimal probability of observing a mark within $B$ forward steps when the marked pair is drawn uniformly and the topology is known. The flags are hidden. Let $W(B)$ be the largest probability a randomized searcher can guarantee for every marked pair fixed before it draws its coins. For integer $B\ge0$,
 \[
 \begin{array}{c|ccccc}
  B & 0\text{--}7 & 8 & 9\text{--}11 & 12 & \ge13\\ \hline
@@ -92,6 +94,29 @@ Fix the coins and let $S$ be the leaves inspected by the deadline when every fla
 The common stem has length four. From its fork, each leaf lies four edges away, and siblings share three of those four edges. Counting distinct edges on the required root paths gives lower bounds of 8 for one leaf, 9 for siblings, 12 for a pair in opposite halves, and 13 for a triple. One slot attains each bound. Save the local fork to visit siblings, or save the common fork to reach one leaf in each half. For a triple, visit one leaf, restore the common fork, and replace the snapshot at the other half's local fork to visit both siblings.
 
 At eight steps a uniform leaf hits each placement with probability $1/2$, and uniform placement gives the matching upper bound. At nine through eleven steps, inspecting siblings misses just one of the six equally likely pairs. For the worst case, place both marks in the left or the right half with equal probability. Each feasible $S$ visits leaves in at most one half, so this distribution bounds the guarantee by $1/2$. Choosing a half by fair coin and visiting its siblings attains it. At twelve steps choose uniformly among all six inspection pairs. Exactly one misses each fixed placement, and uniform placement bounds every search by $5/6$ because no triple is reachable. At thirteen steps every triple hits.
+\end{proof}
+
+\begin{proposition}\label{prop:deadline-asymptotic}
+Let $m\ge2$ be a power of two and $h=\log_2 m$. On $H_2(m)$ with known topology, one snapshot, and exactly $m$ hidden marks, use the deadline
+\[
+  B_m=m^2+h+m+mh.
+\]
+Write $U_m$ for optimal success probability under uniform placement and $W_m$ for the optimal guarantee over fixed placements. Then
+\[
+  U_m\ge1-e^{-1},
+  \qquad W_m=(1+o(1))\frac{\log_2 m}{m}.
+\]
+\end{proposition}
+\begin{proof}
+The common stem takes $m^2$ steps. Follow $h$ branch edges to a group and its $m$-edge local stem to the bottom fork. Save there and restore for each new leaf. The $m$ leaves each cost another $h$ steps, so the schedule takes $B_m$ steps. For $m$ uniform marks, missing the entire group has probability at most $(1-1/m)^m\le e^{-1}$, since each successive draw without replacement conditional on missing has at least the initial probability $1/m$ of hitting the group.
+
+For an upper bound on $W_m$, put all marks in one uniformly chosen group. Each group with an inspected leaf on the all-reject run consumes its own $m$ local stem edges in addition to the common stem. Thus for every choice of searcher's coins the success probability against this placement distribution is at most $(B_m-m^2)/m^2$. This bounds the guarantee by $(h+1+h/m)/m$. The clustered and uniform placements both mark each individual leaf with probability $1/m$.
+
+For a lower bound, save at the end of the common stem and draw
+\[
+  r_m=\left\lfloor\frac{B_m-m^2}{m+2h}\right\rfloor
+\]
+independent uniform leaves with replacement. Each costs $m+2h$ steps from the saved fork. For every placement the success probability is $1-(1-1/m)^{r_m}$. As $m\to\infty$, $r_m/h\to1$ and $r_m/m\to0$, so this lower bound is asymptotic to $h/m$, matching the upper bound.
 \end{proof}
 
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
@@ -229,6 +254,8 @@ Fixing a choice tape is an instance of program specialization~\cite{jones1993}. 
 \bibitem{reversal} A. Griewank and A. Walther. \emph{Optimal program execution reversal}. ANZIAM Journal 42, 2000. \url{https://doi.org/10.21914/anziamj.v42i0.616}.
 \bibitem{chex} N. N. Manne, S. Satpati, T. Malik, A. Bagchi, A. Gehani, and A. Chaudhary. \emph{CHEX: Multiversion Replay with Ordered Checkpoints}. Proceedings of the VLDB Endowment 15(6), 2022. \url{https://doi.org/10.14778/3514061.3514075}.
 \bibitem{cao} B. Cao. \emph{Search-hide games on trees}. European Journal of Operational Research 80(1), 175--183, 1995. \url{https://doi.org/10.1016/0377-2217(93)E0362-2}.
+\bibitem{multipleobjects} T. Lidbetter and K. Y. Lin. \emph{Searching for Multiple Objects in Multiple Locations}. arXiv:1710.05332, 2017. \url{https://arxiv.org/abs/1710.05332}.
+\bibitem{bestresponse} L. Hellerstein, T. Lidbetter, and D. Pirutinsky. \emph{Solving Zero-sum Games using Best Response Oracles with Applications to Search Games}. arXiv:1704.02657v4, 2018. \url{https://arxiv.org/abs/1704.02657v4}.
 \bibitem{levin} L. A. Levin. \emph{Universal Sequential Search Problems}. Problems of Information Transmission 9(3), 265--266, 1973. \url{https://www.mathnet.ru/eng/ppi914}.
 \bibitem{allender} E. Allender and H. Spakowski. \emph{Avoiding Simplicity Is Complex}. ECCC TR10-055, revision 2, October 2010. \url{https://eccc.weizmann.ac.il/report/2010/055/}.
 \bibitem{synergies} H. Goldberg, J. Hu, Z. Lu, J. Lyu, and I. C. Oliveira. \emph{Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity}. ECCC TR25-215, revision 1, February 2026. \url{https://eccc.weizmann.ac.il/report/2025/215/}.
