@@ -8,11 +8,11 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Non-deterministic Levin Universal Search:\\Finding Hidden Witnesses with a Fixed Snapshot Budget}
 \author{Emmanuel Francis}
-\date{11 December 2026 \quad Working paper}
+\date{13 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. At a fixed transition budget, uniform placement can yield constant success probability even as the best guarantee against arbitrary placement tends to zero. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. On a one-snapshot family with $m$ marks among $m^2$ leaves, the least deadline for success probability $1-e^{-1}$ is asymptotic to $m^2$ under uniform placement and $2m^2$ for a guarantee over all placements. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -119,6 +119,44 @@ For a lower bound, save at the end of the common stem and draw
 independent uniform leaves with replacement. Each costs $m+2h$ steps from the saved fork. For every placement the success probability is $1-(1-1/m)^{r_m}$. As $m\to\infty$, $r_m/h\to1$ and $r_m/m\to0$, so this lower bound is asymptotic to $h/m$, matching the upper bound.
 \end{proof}
 
+The previous deadline leaves only $O(m\log m)$ steps after the common stem. With another $cm^2$ steps, concentrating every mark in one group gives only the upper bound $\min(1,c+o(1))$ on the guarantee. To find the limiting value we distribute the marks across several smaller blocks.
+
+\begin{theorem}\label{thm:curves}
+In the setting of Proposition~\ref{prop:deadline-asymptotic}, fix $c\ge0$ and set $B=B_m+\lfloor cm^2\rfloor$. As $m$ tends to infinity through powers of two, the optimal uniform success probability and the optimal guarantee over fixed placements satisfy
+\[
+ U_m(B)\longrightarrow 1-e^{-(1+c)},\qquad
+ W_m(B)\longrightarrow 1-e^{-c}.
+\]
+Consequently, for fixed $0<p<1$ and $a=-\ln(1-p)$, the least deadlines giving success probability at least $p$ are respectively
+\[
+  (\max\{1,a\}+o(1))m^2
+  \quad\text{and}\quad (1+a+o(1))m^2.
+\]
+\end{theorem}
+\begin{proof}
+Write $F(n,s,j)=1-\binom{n-j}{s}/\binom ns$ for the probability of hitting a uniform $s$-set with $j$ distinct inspections. If $s/n,j/n\to0$ and $sj/n\to x<\infty$, then $F(n,s,j)\to1-e^{-x}$. Indeed the miss probability is $\prod_{i=0}^{s-1}(1-j/(n-i))$. The subtracted fractions have maximum tending to zero and sum tending to $x$, so the log of the product tends to $-x$.
+
+For uniform placement, Lemma~\ref{lem:distinct} permits at most $\lfloor B/m\rfloor=(1+c+o(1))m$ distinct leaves. To attain this count to leading order, save at the common fork and inspect $\lfloor(B-B_m)/(m+2h)\rfloor$ distinct leaves outside one reserved group. There are enough such leaves for all sufficiently large $m$. Restore the common fork, replace the snapshot at the reserved group's bottom fork and inspect all $m$ leaves there as in Proposition~\ref{prop:deadline-asymptotic}. The two stages together use at most $B$ steps including the initial stem. Applying $F$ with $n=m^2$, $s=m$ and the two counts proves the first limit.
+
+For a guarantee, sample $r=\lfloor(B-m^2)/(m+2h)\rfloor$ distinct uniform leaves using the common fork. For every fixed placement, symmetry gives hit probability $F(m^2,m,r)\to1-e^{-c}$.
+
+For the converse, partition each group into blocks of $t$ leaves, where $t$ divides $m$. On any all-reject run with at least one inspected leaf, let $g$ count the groups captured as in Lemma~\ref{lem:distinct}. The common stem costs at least $\max(1,g)m^2$. Captured groups contain at most $gm/t$ blocks. In every other group the search has no local snapshot, so each new block reached at a leaf requires another traversal of that group's $m$-edge stem. Thus the number of blocks touched is at most
+\[
+ \frac{gm}{t}+\left\lfloor\frac{B-\max(1,g)m^2}{m}\right\rfloor
+ \ \le\ J_t:=\frac{m}{t}+\left\lfloor\frac{B-m^2}{m}\right\rfloor.
+\]
+The last bound holds also for an empty inspection set. Capturing each additional distinct group costs at least $m$ potential block visits and adds at most $m/t$.
+
+Choose $t=2^{\lfloor h/2\rfloor}$ and mark all leaves in $m/t$ blocks sampled uniformly without replacement from $m^2/t$ blocks. This gives exactly $m$ marks and each leaf has marginal probability $1/m$. For every fixed choice of search coins the hit probability is at most $F(m^2/t,m/t,J_t)$ for all sufficiently large $m$. Here $J_t/m\to c$ and $J_t/(m^2/t)\to0$. Hence the bound tends to $1-e^{-c}$. Averaging over the coins bounds the worst-placement guarantee by the same quantity.
+
+Finally, sandwich each least deadline between budgets with $c$ just below and just above the corresponding crossing point. For $p\le1-e^{-1}$ under uniform placement, the mandatory common stem and Proposition~\ref{prop:deadline-asymptotic} give the endpoint directly.
+\end{proof}
+
+At $p=1-e^{-1}$ the leading deadline doubles from $m^2$ to $2m^2$. For a finite check, take $m=4096$ and $c=1$. The proof's inspection counts give $0.8639<U_m(B)<0.8652$ and $0.6312<W_m(B)<0.6420$. These intervals use exact binomial ratios with the displayed endpoints rounded outwards.
+
+\paragraph{Worst-case expected work.}
+The same block distribution gives a sharp bound on the expected work to first acceptance, with the placement fixed before the searcher draws its coins. Let $K$ be the rank of the first marked block in the order of first block visits. For an almost-surely correct searcher, fix the coins outside the null set of failures on any of the finitely many placements. Complete the all-reject order arbitrarily after a hit becomes inevitable. The uniform rank argument gives $\mathbb{E}K=(m^2/t+1)/(m/t+1)\sim m$. At first hit the elapsed work $T$ satisfies $K\le m/t+(T-m^2)/m$ by the block bound. Hence $\mathbb{E}T\ge m^2+m(\mathbb{E}K-m/t)=(2-o(1))m^2$, also after averaging over coins. Some fixed placement attains at least this mean. Conversely, independent uniform probes with replacement from the common fork take $m$ trials in expectation for every placement, at total expected cost $m^2+m(m+2h)$. The optimal worst-case mean is therefore $(2+o(1))m^2$.
+
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
 
 \section{Programs, choices, and witnesses}
@@ -222,7 +260,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/321e1f03a41b11f983223b713cbad1fffc56757f}{revision \texttt{321e1f0}} for the exact first-hit means and the deadline probabilities in Proposition~\ref{prop:deadline}. Its \texttt{--extended} flag includes the 16-leaf case. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
