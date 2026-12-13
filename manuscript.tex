@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. On a one-snapshot family with $m$ marks among $m^2$ leaves, the least deadline for success probability $1-e^{-1}$ is asymptotic to $m^2$ under uniform placement and $2m^2$ for a guarantee over all placements. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. For $m$ marks on this family we determine the leading deadline for any fixed success probability under uniform and worst-case placement for each fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -157,6 +157,62 @@ At $p=1-e^{-1}$ the leading deadline doubles from $m^2$ to $2m^2$. For a finite 
 \paragraph{Worst-case expected work.}
 The same block distribution gives a sharp bound on the expected work to first acceptance, with the placement fixed before the searcher draws its coins. Let $K$ be the rank of the first marked block in the order of first block visits. For an almost-surely correct searcher, fix the coins outside the null set of failures on any of the finitely many placements. Complete the all-reject order arbitrarily after a hit becomes inevitable. The uniform rank argument gives $\mathbb{E}K=(m^2/t+1)/(m/t+1)\sim m$. At first hit the elapsed work $T$ satisfies $K\le m/t+(T-m^2)/m$ by the block bound. Hence $\mathbb{E}T\ge m^2+m(\mathbb{E}K-m/t)=(2-o(1))m^2$, also after averaging over coins. Some fixed placement attains at least this mean. Conversely, independent uniform probes with replacement from the common fork take $m$ trials in expectation for every placement, at total expected cost $m^2+m(m+2h)$. The optimal worst-case mean is therefore $(2+o(1))m^2$.
 
+\subsection{Deadlines with any fixed positive number of snapshots}
+
+With two or more slots the searcher faces a further choice. Reaching each copy of $H_2(m)$ requires paying for stems above its local probes. The searcher can spend more on probes within each selected copy by visiting only a fraction of the top-level groups. We measure deadlines in units of the initial stem length $N$. Both the tree and $N$ vary with the slot count.
+
+\begin{theorem}\label{thm:fixed-deadline}
+Fix $k\ge1$ and $0<p<1$. On the known tree $H_{k+1}(m)$ with $k$ slots and exactly $m$ hidden marks, write $D_U(p)$ and $D_W(p)$ for the least forward budgets attaining success probability $p$ or greater under uniform placement and against every fixed placement, respectively. Let $N=m^{k+1}$, $a=-\ln(1-p)$ and $b=k-1$. Define $z\ge0$ by $e^z=1+b+z$ and put $x_*=\max(a,z)$. As $m$ grows through powers of two,
+\[
+ \frac{D_U(p)}{N}\longrightarrow\max(1,a),\qquad
+ \frac{D_W(p)}{N}\longrightarrow
+ 1+\frac{p(b+x_*)}{1-e^{-x_*}}.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:curves} gives the case $k=1$, where $z=0$. Assume $k\ge2$, set $d=k+1$, and let $h=\log_2 m$.
+
+\emph{Uniform placement.}
+At budget $\lfloor(1+c)N\rfloor$ for fixed $c>0$, Lemma~\ref{lem:distinct} permits at most $(1+c)N/m$ distinct leaves. To approach this number, fix $0<c'<c$ and save the common fork. Reserve one top group for the end. Visit $\lfloor c'm\rfloor$ distinct copies of $H_{d-2}(m)$ outside that group, restoring the common fork each time. Reaching each copy costs $m^{d-1}+2h$ steps. Cover it completely with the remaining $d-2$ slots. Indeed a copy of $H_r(m)$ with $r$ slots can save every stem endpoint on the current path. It pays $m^r$ total stem steps per level and at most $rh$ binary steps per leaf, hence $O_r(m^r h)$ steps in all.
+
+Finally restore and release the common fork and cover the reserved $H_{d-1}(m)$ with all $d-1$ slots. Total cost is $(1+c'+o(1))N$, and the distinct count is $(1+c'+o(1))N/m$. Applying the hypergeometric limit from Theorem~\ref{thm:curves} and sending $c'$ up to $c$ gives limiting uniform success $1-e^{-(1+c)}$. Monotonicity and the mandatory initial stem give the stated uniform deadline, including $a\le1$.
+
+\emph{A randomized allocation.}
+There are $L=N/m^2$ copies of $H_2(m)$. Choose $\lceil qm\rceil$ of the $m$ top groups uniformly without replacement, where $0<q\le1$. Visit every $H_2(m)$ copy in those groups, retaining the fork at each level from $d$ down to $2$. This uses $d-1$ slots. In each such copy make $\lceil xm\rceil$ independent uniform leaf probes with replacement from its saved fork, with $x>0$. The initial stem costs $N$. At each of the $b$ levels from $d-1$ down to $2$, the selected stems cost $(q+o(1))N$ in total. The connecting binary paths cost $O_d(Lh)=o(N)$. Each probe costs $m+2h$ steps, giving total cost
+\[
+ [1+q(b+x)+o(1)]N.
+\]
+Condition on the selected groups and write $Y$ for the fraction of all marks in them. In a visited copy with $s$ marks the miss probability is $(1-s/m^2)^{\lceil xm\rceil}\le e^{-xs/m}$. Independence gives conditional success at least $1-e^{-xY}$. By concavity this is at least $Y(1-e^{-x})$. Each mark lies in a selected group with probability $\lceil qm\rceil/m$, so every placement gives success at least $q(1-e^{-x})$.
+
+\emph{A distribution of hard placements.}
+Choose one of the $L$ copies uniformly. Inside it use the block distribution of Theorem~\ref{thm:curves}, with $t=2^{\lfloor h/2\rfloor}$ leaves per block. Fix the searcher's coins and consider its all-reject run of cost at most $B=O(N)$. Recursively project the run as in Lemma~\ref{lem:distinct}. In a projected $H_r(m)$, $r\ge3$, set aside each captured child and continue only in the other children. Each captured child contains $m^{r-3}$ copies of $H_2(m)$ and costs at least $m^r$ parent-stem steps in the lemma's accounting. These charges use disjoint steps, since each projection charges only its own stem. Thus at most $B/m^3=O(L/m)$ copies are set aside. Every remaining copy has at most one local slot in its projection.
+
+Let $qL$ remaining copies have an inspected leaf, and in each such copy $i$ write its internal forward work as $(1+x_i)m^2$, where $x_i\ge0$. At each level $3\le r\le d-1$, a stem serves at most $m^{r-2}$ copies and costs $m^r$ steps to cross. Each of these levels therefore costs at least $qLm^2=qN$. Counting also the initial stem and the internal work gives, for $q>0$ and mean $\bar x$ over the visited copies,
+\[
+ B/N\ \ge\ 1+q(b+\bar x).
+\]
+This sum counts $d-3$ intermediate levels, with none when $d=3$. The earlier capture charges were used only to bound the exceptional fraction.
+
+Conditional on hiding in copy $i$, the block bound permits at most $m/t+\lfloor mx_i\rfloor$ inspected blocks. Consequently the hit probability is at most $1-e^{-x_i}+o(1)$ uniformly in $x_i\ge0$. Indeed, a violation by a fixed positive amount on a bounded interval would give a subsequence $x_i\to u$ there. Along it $F(m^2/t,m/t,m/t+\lfloor mx_i\rfloor)\to1-e^{-u}$ by Theorem~\ref{thm:curves}, a contradiction. For $x_i$ above a cutoff $A$, the excess over $1-e^{-x_i}$ is at most $e^{-A}$. The set-aside copies contribute $O(1/m)$ to total success. By concavity, the overall probability is at most
+\[
+  q(1-e^{-\bar x})+o(1),
+\]
+with only $o(1)$ success if $q=0$.
+
+\emph{Optimizing the allocation.}
+A randomized policy guaranteeing $p$ averages at least $p$ against this distribution. Some fixed choice of coins therefore attains at least $p$ against it. The construction above gives a deadline of order $N$, so for an optimal policy $q$ stays bounded away from zero and $\bar x$ stays bounded on these runs. Passing to subsequential limits, the least possible extra cost in units of $N$ is exactly
+\[
+ \min_{\substack{0<q\le1,\ x>0\\q(1-e^{-x})\ge p}} q(b+x)
+ =\min_{x\ge a}\frac{p(b+x)}{1-e^{-x}}.
+\]
+The derivative on the right has the sign of $e^x-1-b-x$, whose unique nonnegative zero is $z$. This gives $x_*$ and proves the claim.
+\end{proof}
+
+At $p=1-e^{-1}$, the limiting guaranteed deadlines divided by $N$ are $2.0000$, $2.9888$ and $3.8479$ for $k=1,2,3$. For two slots the optimal limiting allocation visits about $92.67\%$ of the top groups and makes about $1.1462m$ probes per selected copy. For example, at $m=16$ the rounded schedule visits 15 groups, makes 19 probes per copy and uses exactly 14,836 forward steps. Its guarantee is at least $(15/16)(1-e^{-19/16})>0.6515$.
+
+Repeated random probes induce geometric detection within a copy. In the discrete-location game of Clarkson and Lin~\cite{clarkson}, a location has a specified inspection time and detection probability and the objective is expected time to detection. Here the probability depends on the unknown local mark count, and the cost of reaching a collection of locations depends on the shared stems and available snapshots.
+
+\paragraph{Scope of the replay bound.}
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
 
 \section{Programs, choices, and witnesses}
@@ -260,7 +316,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -294,6 +350,7 @@ Fixing a choice tape is an instance of program specialization~\cite{jones1993}. 
 \bibitem{cao} B. Cao. \emph{Search-hide games on trees}. European Journal of Operational Research 80(1), 175--183, 1995. \url{https://doi.org/10.1016/0377-2217(93)E0362-2}.
 \bibitem{multipleobjects} T. Lidbetter and K. Y. Lin. \emph{Searching for Multiple Objects in Multiple Locations}. arXiv:1710.05332, 2017. \url{https://arxiv.org/abs/1710.05332}.
 \bibitem{bestresponse} L. Hellerstein, T. Lidbetter, and D. Pirutinsky. \emph{Solving Zero-sum Games using Best Response Oracles with Applications to Search Games}. arXiv:1704.02657v4, 2018. \url{https://arxiv.org/abs/1704.02657v4}.
+\bibitem{clarkson} J. Clarkson and K. Y. Lin. \emph{Computing Optimal Strategies for a Search Game in Discrete Locations}. arXiv:2305.10342v1, 2023. \url{https://arxiv.org/abs/2305.10342v1}.
 \bibitem{levin} L. A. Levin. \emph{Universal Sequential Search Problems}. Problems of Information Transmission 9(3), 265--266, 1973. \url{https://www.mathnet.ru/eng/ppi914}.
 \bibitem{allender} E. Allender and H. Spakowski. \emph{Avoiding Simplicity Is Complex}. ECCC TR10-055, revision 2, October 2010. \url{https://eccc.weizmann.ac.il/report/2010/055/}.
 \bibitem{synergies} H. Goldberg, J. Hu, Z. Lu, J. Lyu, and I. C. Oliveira. \emph{Synergies Between Complexity Theory and Nondeterministic Kolmogorov Complexity}. ECCC TR25-215, revision 1, February 2026. \url{https://eccc.weizmann.ac.il/report/2025/215/}.
