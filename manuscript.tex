@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. For $m$ marks on this family we determine the leading deadline for any fixed success probability under uniform and worst-case placement for each fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. The upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. For $m$ marks on this family we determine the leading deadline for any fixed success probability under uniform and worst-case placement for each fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ we characterize which pairs of success targets can share an asymptotically optimal policy. Finite linear programs give converging bounds on the limiting worst-case mean. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -212,6 +212,89 @@ At $p=1-e^{-1}$, the limiting guaranteed deadlines divided by $N$ are $2.0000$, 
 
 Repeated random probes induce geometric detection within a copy. In the discrete-location game of Clarkson and Lin~\cite{clarkson}, a location has a specified inspection time and detection probability and the objective is expected time to detection. Here the probability depends on the unknown local mark count, and the cost of reaching a collection of locations depends on the shared stems and available snapshots.
 
+\subsection{Mean work with several snapshots}\label{sec:mean}
+
+Theorem~\ref{thm:fixed-deadline} allows a different policy for every target probability. A policy minimizing the mean must trade early hits against the work still needed after a miss. We give converging bounds for this objective using a finite linear program. Its size depends on the desired accuracy and is independent of the tree size.
+
+Fix $k\ge2$ in Theorem~\ref{thm:fixed-deadline}, with $b=k-1$, $d=k+1$ and $N=m^d$. Let $M_m$ be the infimum over almost-surely correct randomized policies of the maximum expected time to first hit over fixed placements of $m$ marks. We count time after the first stem in units of $N$. Divide a horizon $H=J\delta$ into $J$ epochs of length $\delta$. Use cumulative effort levels $0,\eta,\ldots,A$ with $A/\eta$ integral. A path has nondecreasing levels $u_0=0,u_1,\ldots,u_J$. The work charged for a change is
+\[
+ w(u,v)=\begin{cases}0&v=u,\\ b+v-u&v>u.\end{cases}
+\]
+A positive change represents a visit to a copy of $H_2(m)$, with the stem costs above and including that copy shared as in Theorem~\ref{thm:fixed-deadline}. Let $V$ be the minimum over distributions on paths of
+\[
+ \delta\sum_{j=1}^J S_j,\qquad
+ S_j=\mathbb E[e^{-u_j}],\qquad
+ \mathbb E[w(u_{j-1},u_j)]\le\delta\quad(1\le j\le J).
+\]
+The constraints hold separately in each epoch. An equivalent flow formulation splits mass at each level into idle mass and active mass. Active mass pays $b$ once and $\eta$ per upward step before stopping. Flow decomposition recovers a path distribution. Paying to start and stopping without moving can be replaced by idling.
+
+\begin{theorem}\label{thm:mean}
+The limit $\mu_k=\lim_{m\to\infty} M_m/N$ exists along powers of two. For every grid as above,
+\[
+ 1+V-H(\eta^2/8+e^{-A}) \ \le\ \mu_k\
+ \le\ 1+V+\delta+2kV/H .
+\]
+\end{theorem}
+\begin{proof}
+We first prove the lower estimate for the limit inferior. Use the hard distribution of Theorem~\ref{thm:fixed-deadline} and fix the coins. Follow the all-reject transcript for $J$ windows of $\lfloor\delta N\rfloor$ steps after the initial stem. Pad a terminated transcript by idle time. At the start of each window discard from the analysis every top group containing the active configuration or a snapshot, at most $k+1$ groups. This removes at most $(k+1)/m$ of the $L=N/m^2$ copies per window. In all other groups the projected run starts with no local copies.
+
+Apply the recursive capture argument within each window. The first capture of a top group can now be free of common-stem cost, since the window may begin at the common fork. Each further distinct top capture still costs $N$ steps. At lower levels the projected runs in the retained groups start empty, so the earlier charging argument applies directly. At most $L/m+\delta N/m^3$ additional copies per window are set aside. Exclude the union over all windows, of fraction $O_{J,k,H}(1/m)$, and assign those copies zero effort throughout.
+
+For every remaining copy $i$ inspected at a leaf in window $j$, write its internal work there as $(1+x_{ij})m^2$. Set $x_{ij}=0$ for unvisited copies. The intermediate stems and internal work in that window, counted as in Theorem~\ref{thm:fixed-deadline}, give
+\[
+ \frac1L\sum_{i:x_{ij}>0}(b+x_{ij})\le\delta .
+\]
+Write $X_{ij}=\sum_{\ell\le j}x_{i\ell}$. In each retained copy $i$, the number of distinct blocks touched through window $j$ is at most $Jm/t+mX_{ij}$ by summing the one-slot block bounds. For fixed $J$, $J/t\to0$. By the uniform hypergeometric estimate in Theorem~\ref{thm:fixed-deadline}, the probability of still searching at that endpoint is at least $L^{-1}\sum_i e^{-X_{ij}}-o(1)$, uniformly over transcripts. This estimate absorbs the discarded fraction.
+
+Choose $i$ uniformly over the $L$ copies. Use one independent $R$ uniform on $[0,1)$ for all epochs and set
+\[
+ u_j=\min(A,\eta\lfloor X_{ij}/\eta+R\rfloor).
+\] Before capping, rounding is unbiased and monotone. It never creates a change on a zero increment. Capping can only reduce work, giving a feasible path distribution. The rounding variance is at most $\eta^2/4$ and the second derivative of $e^{-x}$ on $x\ge0$ is at most one. Taylor's inequality and capping thus increase the mean survival bound by at most $\eta^2/8+e^{-A}$. Charging each window by survival at its end proves the lower estimate, including after averaging over coins.
+
+For the upper estimate, assign the finitely many path types in an optimal distribution to the $m$ top groups in their prescribed proportions, rounding counts with error $O(1)$ and permuting uniformly. For a positive path increment $x$, visit every $H_2(m)$ copy in the corresponding group and make $\lceil mx\rceil$ fresh independent probes in each. Retain the common fork throughout. By the construction of Theorem~\ref{thm:fixed-deadline}, epoch $j$ costs at most $(\delta+o(1))N$.
+
+For any fixed placement let $y_g$ be the fraction of marks in top group $g$. Conditional on the assignment, the probability of missing through epoch $j$ is at most $\exp(-\sum_g y_g u_j(g))$, where $u_j(g)$ is the level assigned to that group. Convexity bounds this by $\sum_g y_g e^{-u_j(g)}$. Averaging the permutation gives at most $S_j+o(1)$. Charging by survival at the start of each epoch costs at most $V+\delta+o(1)$ after the initial stem, in normalized units. If still searching, repeatedly sweep all groups with effort one and fresh probes. Each sweep costs $k+o(1)$ and fails with conditional probability at most $e^{-1}$. Since $S_J\le V/H$, this adds at most $2kV/H+o(1)$ in expectation and ensures almost-sure success.
+
+The upper estimate holds for the limit superior. Using just the repeated sweeps after the stem also bounds that limit superior by $1+2k$. Hence the lower estimate bounds $V$ uniformly on any sequence of grids with $H(\eta^2+e^{-A})\to0$. Taking such grids with $H\to\infty$ and $\delta\to0$ closes the gap.
+\end{proof}
+
+\paragraph{Numerical bounds.}
+For $H=12$, $\delta=1/16$, $A=9$ and $\eta=1/12$, the following intervals bound the limiting worst-case means in units of $N$:
+\[
+ 2.856<\mu_2<2.901,\qquad
+ 3.511<\mu_3<3.560,\qquad
+ 4.114<\mu_4<4.176.
+\]
+For the lower endpoints, any nonnegative epoch prices $\lambda_j$ give a lower bound on $V$ by minimizing
+$\sum_j[\delta e^{-u_j}+\lambda_j(w(u_{j-1},u_j)-\delta)]$
+over one path. Backward induction computes this minimum. For the upper endpoints, use the reconstructed flow's actual mean work $w_j$ per epoch. Split each path class into equally sized parts and process one part of each class per subepoch. With $P$ parts the survival bound interpolates linearly between $S_{j-1}$ and $S_j$ at the subepoch boundaries, by the same random permutation argument. Letting $m$ grow first and then $P$ grow gives the charge $w_j(S_{j-1}+S_j)/2$. Repeating effort-two sweeps in the same manner adds at most
+$(k+1)S_J(1+e^{-2})/[2(1-e^{-2})]<2(k+1)S_J/3$.
+This upper calculation permits any reconstructed path distribution. The checker rounds proposed prices and flows to integer multiples of $10^{-12}$, clips transfers to available mass, and bounds $e^{-\eta}$ using alternating Taylor sums of degrees 13 and 14. It propagates the bounds on successive powers with outward rounding.
+
+\begin{proposition}\label{prop:incompatible}
+Fix $k\ge2$ and $0<p_1<p_2<1$. A single sequence of randomized policies attains both optimal leading worst-placement deadlines if and only if $p_2\le 1-e^{-z}$, with $z$ from Theorem~\ref{thm:fixed-deadline}.
+\end{proposition}
+\begin{proof}
+For $p_2\le 1-e^{-z}$, visit top groups in uniform random order using effort $z$ in each. For either target $p_i$ stop counting after $\lceil mp_i/(1-e^{-z})\rceil$ groups. Each prefix has the allocation of Theorem~\ref{thm:fixed-deadline}, so the same search meets both targets. Fresh sweeps after the first pass ensure eventual success.
+
+Now let $p_2>1-e^{-z}$ and suppose one policy per tree attained both deadlines to leading order. Under the same hard placement distribution, each deterministic all-reject transcript has hit probability at most $p_i+o(1)$ at deadline $i$ by the converse of Theorem~\ref{thm:fixed-deadline}. Since the averages over coins are at least $p_i-o(1)$, choose coins maximizing the sum of these two probabilities. Both probabilities then tend to their respective upper bounds.
+
+Split the work after the initial stem into two windows at the first deadline. Apply the window accounting from Theorem~\ref{thm:mean} with the two actual window lengths. Discarding a vanishing fraction of copies affects either probability by $o(1)$. Write $x$ and $y$ for the two local efforts of a uniformly chosen copy, set to zero for windows without an inspection. Let $I$ and $J$ indicate whether the copy had a leaf inspected in the first and second windows, respectively. With $a=-\ln(1-p_2)>z$ and $f(v)=1-e^{-v}$, the block bounds and the second deadline give
+\[
+ p_2-o(1)\le\mathbb E f(x+y),\qquad
+ b\,\mathbb E(I+J)+\mathbb E(x+y)\le b+a+o(1).
+\]
+Here the setup charge $b$ applies per visited window, including visits of zero excess effort. Let $q=\Pr(I+J>0)$. Concavity gives $\mathbb E f(x+y)\le qf(\mathbb E(x+y)/q)$. By the unique optimum in Theorem~\ref{thm:fixed-deadline} for $a>z$, we must have $q\to1$ and $\mathbb E(x+y)\to a$. Since $b>0$, the work inequality forces $\Pr(I=J=1)\to0$.
+
+Also $x+y$ converges in probability to $a$. Indeed the difference between the tangent at $a$ and $f$ is bounded away from zero outside every fixed neighborhood of $a$, and its expectation tends to zero. Thus $\mathbb E x=a\Pr(I=1)+o(1)$, since the total efforts converge in mean absolute deviation as well (their means converge to $a$ and their negative deviations are bounded). The first-window hit probability is at most $\mathbb E f(x)+o(1)=p_2\Pr(I=1)+o(1)$. Therefore its cost after the stem in units of $N$ is at least
+\[
+ (b+a)\Pr(I=1)-o(1)\ \ge\ p_1(b+a)/p_2-o(1).
+\]
+But the separate optimum at $p_1$ uses effort $\max(z,-\ln(1-p_1))<a$. The ratio $(b+v)/f(v)$ increases strictly above $z$, so this optimum costs strictly less than the last bound, a contradiction.
+\end{proof}
+
+With two slots the threshold is about $68.22\%$. For example, the targets $1-e^{-2}$ and $1-e^{-5/2}$ have separate optimal deadlines asymptotic to $4N$ and $4.5N$, respectively. No one policy sequence attains both.
+
 \paragraph{Scope of the replay bound.}
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
 
@@ -316,7 +399,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
