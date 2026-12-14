@@ -130,3 +130,16 @@ PY
 ```
 
 The intervals concern the limiting optimal worst-case expected time divided by the initial stem length, including that stem. The proof also shows strict improvement over limiting full sweeps with equal effort within each sweep. The comparison does not establish optimality of the proposed finite mixtures or historical priority for this reduction.
+
+### Expected work under deadline constraints
+
+Theorem 11 asks which success probabilities one policy can guarantee while minimizing its worst-case mean. [Mikula and Kulich, equations (2)–(5)](https://arxiv.org/abs/2512.20711v1) also combine expected detection time with a detection requirement. They impose a probability threshold by the end of a geometric route, with visibility and travel time determined by the environment. Our deadlines are fixed externally and the mean includes the full cost of continuing after a miss. The targeted search for scheduling and imperfect-detection results does not settle priority.
+
+The calculation uses two familiar facts. A fractional budget buys the largest hit mass by taking the highest rates first. The minimum-norm point of a closed convex set in a Hilbert space is unique. To apply them to this search problem, the proof checks both directions.
+
+* To bound an arbitrary policy, take endpoint survivals under one hard prior. The finite-window law of Theorem 9 can depend on the grid. Appending unit sweeps controls its tail, and weak compactness gives a single limiting function satisfying the finitely many required inequalities.
+* In the other direction a fractional schedule need not respect path order. The merger in Theorem 10 preserves every fractional budget guarantee. Assign each position to a physical group by a single uniform permutation and process visits in position order within equal-rate batches. This makes every prefix independent of the placement before the permutation. The same sequence realizes the sharp guarantees at all fixed times. Uniqueness applies to the minimizing function. Different policies can realize it.
+
+Proposition 12 uses the high-target regime $u\ge z$ of Theorem 6. Equality in the tangent bound forces every positive visit before the deadline to have effort $u$ and every path to have exactly one such visit. This is a statement about the limiting effort law. Because every path then has survival $e^{-u}$, all suffix hit masses scale by that common factor with no change in the suffix work budgets. At smaller targets some paths can be idle and the same factorization does not follow.
+
+Run `python -I -S audit/verify_profile.py` to check the new intervals. The [checker](../audit/verify_profile.py) computes fractional prefixes separately with lower and upper hit masses, including their potentially different rate orderings. It adds the missing tail on the upper side and uses the distance to the minimum-norm point to enclose the optimal curve. Its constrained-mean calculation uses the bounds on the original mean and exponential directly. The two-slot example requires at least $3.194163-2.899939=0.294224$ extra stem lengths of expected work to attain the best deadline guarantee at five stem lengths. [The figure](../outputs/profile.pdf) shows the effect over multiple deadlines. The black envelope optimizes each point separately.
