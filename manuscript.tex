@@ -638,15 +638,81 @@ by the zero essential infimum. A single sufficiently small $\delta$ therefore gi
 Finally convexity gives strict increase on the early interval. For $T=b+u$ with $u>z$, perturb the first sweep as in Section~\ref{sec:rates}, using efforts $u-\epsilon$ and $u+\epsilon$ on its two halves and a fresh optimal continuation. The continuation probability changes by $O(\epsilon^2)$ and the mean derivative at zero is $[e^{-u}(1+b+u)-1]/4<0$. Thus the unconstrained optimum is strictly below the value in Proposition~\ref{prop:late}.
 \end{proof}
 
-\paragraph{Loss of initial detection rate.}
-In fact $B_{F_*}(t)\le\beta_k t$ for some $\beta_k<\rho$ and all $t\ge0$. Suppose paths with prices $\langle F_*,F_P\rangle\to2a$ could contain visits with rates tending to $\rho$. Their starting efforts must tend to zero and their increments to $z$, by the unique maximum of $(1-e^{-x})/(b+x)$. Apply the same transfer immediately after those visits, choosing $R$ strictly above $\rho^2$ with $F_*(R-)>0$. For large indices the affected suffix rates are below $R$. The gain in hit mass tends to $\Delta$, and the increase in price of the extended visit is at most $\delta+o(1)$ since its original price tends to $d$. The fixed positive improvement would violate the lower bound $2a$. Thus for some $\beta_k<\rho$, paths containing a rate above $\beta_k$ have a uniform positive price gap. In finite mixtures tending to $F_*$ their weight must vanish. Each path has duration at most $1/\beta_k$ above that rate, by unit hit mass. Therefore $F_*$ vanishes almost everywhere above $\beta_k$, proving the claim.
-
 \paragraph{Checking the linear bound.}
 Set $\delta=1/16$ and let $R$ be a rational upper enclosure of $\rho^2$ with $2R<\rho$ and $R<\rho e^{-\delta}$. Replace $F_*(R-)$ by the smaller average on $[R,2R]$. The proof gives $\lambda_k\ge\langle W,F_*\rangle-\delta$, where $W$ has height $\delta$ on $[0,R)$, height $\Delta/R-\delta$ on $[R,2R]$ and zero elsewhere. Integrate against the archived finite mixture of Section~\ref{sec:rates}. Appending its unit tails only increases the integral. If $g$ is the width of the certified mean interval, the projection bound of Section~\ref{sec:profile} allows an error of $\|W\|_2\sqrt{2g}$. Outward arithmetic gives
 \[
  \lambda_2>0.002713,\qquad \lambda_3>0.001854,\qquad \lambda_4>0.001237 .
 \]
 These bounds are per unit of $q$, and need not approximate the derivative closely.
+
+\subsection{How fast can a mean-optimal policy start?}\label{sec:initial}
+
+Write $\sigma_k=\lim_{t\downarrow0}B_{F_*}(t)/t$. We take the tree limit first and then let the normalized time after the stem decrease to zero. By dominated convergence $\sigma_k$ is the length of the set on which $F_*>0$. In particular $B_{F_*}(t)\le\sigma_k t$ for all $t\ge0$.
+
+\begin{proposition}\label{prop:initial}
+For every fixed $k\ge2$ there are $0<\beta<\rho$ and $\gamma>0$ such that every sequence with limiting worst-case mean at most $\mu_k+\epsilon$ and limiting guarantee $p$ at post-stem time $t$ satisfies
+\[
+ p\le \beta t+(1-\beta/\rho)\epsilon/\gamma .
+\]
+In particular $\sigma_k\le\beta$. For $k=2,3,4$ the following choices work with $\gamma=5\cdot10^{-7}$. The first column of bounds gives $\alpha<\sigma_k$.
+\[
+\begin{array}{cccc}
+ k&\alpha&\beta&\rho\ \text{(rounded)}\\ \midrule
+ 2&0.314830&0.317350&0.317844\\
+ 3&0.220890&0.221830&0.221964\\
+ 4&0.173390&0.173890&0.173942
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+Call a path fast if some visit has rate at least $\beta$. We first show that for suitable constants every fast path has price $\langle F_*,F_P\rangle\ge2a+\gamma$. Otherwise there would be paths with prices tending to $2a$ and visits with rates tending to $\rho$. Their starting efforts would tend to zero and their increments to $z$, by the unique maximum of $(1-e^{-x})/(b+x)$. Apply the transfer of Theorem~\ref{thm:price} immediately after the specified visits, choosing $R$ strictly above $\rho^2$ with $F_*(R-)>0$. For large indices all subsequent rates lie below $R$. The transferred hit mass tends to $\Delta$, and the extended visit's price increases by at most $\delta+o(1)$ since its original price tends to $d$. The same fixed positive improvement contradicts the price lower bound $2a$.
+
+In a finite mixture $F$ let $w$ be the weight of fast paths. The tangent bound gives $E(F)-a\ge w\gamma$. A visit of rate $r>\beta$ contributes fraction $1-\beta/r$ of its hit mass above $\beta$. Hence
+\[
+ B_F(t)\le\beta t+\int_\beta^\rho F(s)\,ds
+ \le \beta t+(1-\beta/\rho)(E(F)-a)/\gamma .
+\]
+This passes to the closure. Apply Theorem~\ref{thm:profile} to the single required guarantee and then use $\epsilon=0$ for the claim about $\sigma_k$.
+
+\emph{Certifying the upper endpoints.}
+We give a test for the price gap allowing the fast visit to occur anywhere. Choose $\ell<z<h$ with $(1-e^{-x})/(b+x)<\beta$ at both endpoints. A fast visit from effort $u$ to $u+x$ must have $\ell<x<h$. Its final survival $v=e^{-u-x}$ satisfies
+\[
+ L=e^{-h}<v\le e^{-\ell},
+ \qquad v\ge\beta(b+x)/(e^x-1),
+\]
+since the last ratio decreases with $x$ and exceeds $L$ at $h$. Take $R\ge\rho e^{-\ell}$, so every subsequent rate is at most $R$. Choose $\delta>0$ with $R<Le^{-\delta}$ and assume $L<\beta$. The transferred mass is at least $D=L(1-e^{-\delta})$.
+
+Compare with an external visit of cost $c$ and rate $s$. For $s\le R$ the suffix saves at least $cs\delta$, covering the possible increase at the fast visit. For $R<s\le r$, where $r$ is the fast visit's rate, the suffix saves at least $cD$ and the fast visit costs at most $cs\delta$ extra. For $s>r$ the suffix saves at least $c$ times the actual transferred mass, which also bounds the increase at the fast visit because its original hit mass determined the pair minimum. Here $D-s\delta<0$.
+
+Thus for any $R<Y<\rho$ a lower bound on the saving against $F_*$ is
+\[
+ \langle W,F_*\rangle-\delta,\qquad
+ W=\delta\mathbf1_{[0,R]}+\frac{D-\delta R}{Y-R}\mathbf1_{(R,Y]} .
+\]
+Indeed the comparison gives at least $c(\int_0^s W-\delta s)$ in all three ranges. Sum over mixtures and pass to the closure. The modified path costs at least $2a$, proving the claimed price gap whenever this lower bound exceeds $\gamma$.
+
+The checker takes $\delta=1/1024$ and uses $(\ell,h,Y)$ equal to $(1.067,1.231,0.24)$, $(1.441,1.572,0.18)$ and $(1.696,1.804,0.14)$ respectively. It rounds $R$ up from $\rho e^{-\ell}$ and $D$ down. As in Section~\ref{sec:price}, integrate the nonnegative $W$ against the finite mixture. For the error bound subtract the constant $D/\rho$ from $W$ only when comparing the two full profiles, whose integrals agree. This reduces the error allowance to $\sqrt{2g(\|W\|_2^2-D^2/\rho)}$, where $g$ is the certified mean interval width.
+
+\emph{Certifying the lower endpoints.}
+For each finite archived profile $F_0$ the checker verifies $\int_\alpha^\rho F_0^2>2g$ by sorting the rates. Appending unit tails only increases that integral. If $\sigma_k\le\alpha$, monotonicity would give $F_*=0$ above $\alpha$, contradicting the squared-distance bound $2g$ for the completed profile.
+\end{proof}
+
+\paragraph{Consequence for graph search.}
+Van Ee and Sitters~\cite[Sections 1.1, 2.1 and 2.3]{graphs} study expected time in pathwise imperfect graph search and detection by a deadline as separate approximation problems. Our box comparison gives a family of instances of both. Use a zero-prior starting vertex, $m$ equally likely target vertices, distance $bm$ between distinct vertices, unit inspection time and detection probability $1-e^{-1/m}$. Dividing time by $m^2$ gives exactly the box costs, including the first setup. Revisiting the starting vertex or inspecting it can be omitted. Random relabeling makes the uniform-prior probabilities and mean hold at every target vertex.
+
+For any fixed $0<t\le d$, consider policies whose expected detection time exceeds the minimum by $o(m^2)$. Along powers of two their hit probabilities by time $\lfloor tm^2\rfloor$ fall short of the best by at least $(\rho-\beta)t-o(1)$. Indeed Theorem~\ref{thm:boxes} gives the limiting minimum mean after normalization, and the same proof of Proposition~\ref{prop:initial} applies to boxes. The optimal early probability tends to $\rho t$ by the window bound and a partial sweep. Thus for all sufficiently large powers of two, even on this uniform metric no single policy optimizes both objectives.
+
+\paragraph{Two target vertices suffice for a finite example.}
+Take $m=k=2$ in this graph, in unscaled time. Travel costs two and an inspection misses at the correct vertex with probability $w=e^{-1/2}$. By time eight, inspecting only one vertex gives success at most $1/2$. Travel to both vertices consumes at least four time units, leaving at most four inspections. Strictly decreasing marginal returns force two at each vertex for the optimum $1-w^2\simeq0.6321$. Thus almost every all-miss prefix of a deadline-optimal policy has two runs of length two, in either order.
+
+Any continuation of this prefix gives expected cost above $8.66$. To check this, let $J_n(i,j)$ minimize the charge for the next $n$ inspections or until detection, whichever comes first. Here $i,j$ are the counts so far at the current and other vertex, and costs include the probability of reaching this state on the given all-miss prefix. With $s=(w^i+w^j)/2$ use
+\[
+ J_0(i,j)=0,\qquad
+ J_n(i,j)=\min\{s+J_{n-1}(i+1,j),\,3s+J_{n-1}(j+1,i)\}.
+\]
+These alternatives inspect here or switch first. Put $A(l,j)=1+w^j+\sum_{i=0}^{l-1}(w^i+w^j)/2$, the cost of traveling to an uninspected vertex and making $l$ inspections when the other has count $j$. The lower bound is $A(2,0)+A(2,2)+J_{16}(2,2)>8.66$, dropping all later costs.
+
+Instead, inspect the first vertex three times and alternate runs of six thereafter. By time eight this gives counts three and one, for success $1-(w^3+w)/2\simeq0.5852$. The mean is $A(3,0)+A(6,3)/(1-w^3)<8.48$ because at successive switches the weights exchange roles and scale by $w^3$. Both inequalities use rational bounds on $w$ from Taylor sums of degrees 11 and 12. Randomizing the first vertex equally gives the same mean at either target. This example concerns the graph itself. The transfer to trees in Theorem~\ref{thm:boxes} is asymptotic.
 
 \paragraph{Scope of the replay bound.}
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
@@ -752,7 +818,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -792,6 +858,7 @@ Fixing a choice tape is an instance of program specialization~\cite{jones1993}. 
 \bibitem{sensor} N. Chakraborty, P. N. Kasthurirangan, J. S. B. Mitchell, L. Nguyen, and M. Perk. \emph{Provable Methods for Searching with an Imperfect Sensor}. arXiv:2410.06069v1, 2024. \url{https://arxiv.org/abs/2410.06069v1}.
 \bibitem{cole} R. Cole, J. R. Correa, V. Gkatzelis, V. Mirrokni, and N. Olver. \emph{Inner Product Spaces for MinSum Coordination Mechanisms}. arXiv:1010.1886v3, 2010. \url{https://arxiv.org/abs/1010.1886v3}.
 \bibitem{mobile} J. Mikula and M. Kulich. \emph{Anytime Metaheuristic Framework for Global Route Optimization in Expected-Time Mobile Search}. arXiv:2512.20711v1, 2025. \url{https://arxiv.org/abs/2512.20711v1}.
+\bibitem{graphs} M. van Ee and R. Sitters. \emph{Approximation Algorithms for Graph Search Problems with Imperfect Detection}. WAOA 2025, LNCS 16077, 213--227, 2026. \url{https://doi.org/10.1007/978-3-032-06706-7_15}.
 \bibitem{incremental} A. Bernstein, Y. Disser, and M. Gro{\ss}. \emph{General Bounds for Incremental Maximization}. arXiv:1705.10253v3, 2018. \url{https://arxiv.org/abs/1705.10253v3}.
 \bibitem{incrementalsubmodular} M. Bienkowski, J. Blikstad, J. Byrka, M. Costa, Y. Disser, and A. Lutz. \emph{Incremental Submodular Maximization: Better Than Greedy}. arXiv:2606.28558v1, 2026. \url{https://arxiv.org/abs/2606.28558v1}.
 \bibitem{levin} L. A. Levin. \emph{Universal Sequential Search Problems}. Problems of Information Transmission 9(3), 265--266, 1973. \url{https://www.mathnet.ru/eng/ppi914}.

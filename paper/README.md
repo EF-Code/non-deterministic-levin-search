@@ -10,6 +10,8 @@ Theorem 13 covers partial sweeps and proves that the least mean required for opt
 
 Theorem 14 rules out a common optimum for mean work and success at any fixed positive time after the stem for two or more slots. Run `python -I -S audit/verify_price.py` to verify the [linear lower bounds](../docs/snapshot-prior-art.md#strict-cost-of-deadline-optimality).
 
+Proposition 15 bounds the initial success rate under mean optimization. Run `python -I -S audit/verify_initial.py` to check the intervals and `python -I -S audit/verify_two_locations.py` for the finite graph example. The [proof notes](../docs/snapshot-prior-art.md#initial-success-and-imperfect-graph-search) explain the order of limits and the graph model.
+
 Run `python -I -S audit/verify_mean.py` from the repository root to verify the earlier Theorem 7 bounds with standard Python. [Proof and literature audit](../docs/snapshot-prior-art.md#audit-of-the-fixed-slot-results-13-december-2026) Run `python snapshot_mean.py` with NumPy and SciPy to reproduce the numerical bounds (tested with NumPy 2.3.5 and SciPy 1.17.0). The checker uses integer arithmetic to validate the solver’s proposed time prices and search schedules. The reproducibility section links to the experimental revision and commands. Appendix A gives the machine simulation and path compiler.
 
 ## Submission fields
@@ -37,7 +39,7 @@ How much deterministic replay is unavoidable when a searcher can retain only $k$
 **Optional comments field**
 
 ```text
-30 pages, 3 figures. Code and reproducibility materials at https://github.com/EF-Code/non-deterministic-levin-search
+32 pages, 3 figures. Code and reproducibility materials at https://github.com/EF-Code/non-deterministic-levin-search
 ```
 
 **License and endorsement.** The manuscript discloses Codex assistance in its reproducibility section. The rights holder chooses the distribution license in the submission form. That choice is irrevocable for the posted version. The submission flow indicates whether the account needs endorsement for the category. [Metadata instructions](https://info.arxiv.org/help/prep.html) · [License options](https://info.arxiv.org/help/license/index.html) · [Endorsement](https://info.arxiv.org/help/endorsement.html)
@@ -58,4 +60,4 @@ To regenerate the archive from the repository root with GNU tar and gzip, run th
 tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 -cf - manuscript.tex outputs/pilot.pdf outputs/profile.pdf outputs/early.pdf | gzip -n > paper/nlus-source.tar.gz
 ```
 
-For this source archive, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/profile.pdf`, `outputs/early.pdf` and `outputs/pilot.pdf`. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the 30-page repository PDF byte for byte. The archive SHA-256 is `224461d2e31cf47f323be4be6235feea1f83959e7dc5693acba2bc42d83f5139`. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
+For this source archive, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/profile.pdf`, `outputs/early.pdf` and `outputs/pilot.pdf`. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the 32-page repository PDF byte for byte. The archive SHA-256 is `60325c2b8429aed86fecf3583228b2ac8bb0c8e757585d16e08f10d3a0520d54`. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
