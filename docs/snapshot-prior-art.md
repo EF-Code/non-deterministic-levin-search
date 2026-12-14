@@ -203,3 +203,26 @@ The [initial-rate verifier](../audit/verify_initial.py) uses both sides of the m
 For a direct finite check run `python -I -S audit/verify_two_locations.py`. With two possible target vertices, every policy optimal at time eight must complete two inspections at each on its all-miss path. The [checker](../audit/verify_two_locations.py) charges the forced prefix and the cheapest next 16 inspections, dropping positive costs thereafter. A competing sequence starts with three inspections, then switches after every six. The mean of this explicit sequence beats the lower bound for every deadline-optimal policy. Its own mean need not be optimal. [Tests](../tests/test_two_locations.py) compare the recurrence with enumeration through eight further inspections and check the geometric rescaling against direct costs.
 
 The literature retry used Crossref and the previously collected citation lists for Lössner and Wegener. The full van Ee and Sitters paper was checked through its university repository. OpenAlex rate-limited the new queries. The graph model and the two separate objectives have precedents. Whether earlier work already gives this quantitative incompatibility remains open.
+
+### One four-leaf policy across deadlines
+
+Theorem 16 returns to the exact replay rules of Proposition 3. No limiting argument or detection noise is involved. The policy can see the topology but must use the same random search order across budgets. The two marks are fixed before the policy draws its coins.
+
+[Disser, Klimm, Schewior and Weckbecker, §1](https://arxiv.org/abs/2305.01310v1) compare the optimum for each cardinality with the expected value of that prefix of one random order. Their competitive ratio is the optimum divided by the achieved value. We report its reciprocal. Here the budgets count forward steps, and a second leaf at the same depth can require different work depending on the saved configuration. The payoff is minimized over placements after averaging the searcher's coins. The exact four-leaf result uses these operations and does not establish priority over all tree search games.
+
+On the original tree the following schedules have one slot. Each row is randomized by exchanging halves and independently exchanging siblings. Times count the first three distinct inspections on a run with no accepting flags.
+
+| Schedule | Inspection times | Mean for sibling marks | Mean for split marks |
+|---|---|---:|---:|
+| A, save the local fork and inspect siblings first | 8, 9, 17 | 25/2 | 17/2 |
+| B, save the common fork and inspect siblings first | 8, 12, 16 | 12 | 10 |
+| C, cross halves then save the second local fork | 8, 12, 13 | 10 | 41/4 |
+
+* **Minimum worst-case mean.** Mix A with probability 1/17 and C otherwise. The two columns agree at 345/34 steps. The guarantee at step 12 is 13/17.
+* **Best guarantee at step 12 with least mean.** Mix B with probability 1/3 and C otherwise. The mean is 32/3 steps and the guarantee at step 13 is still 5/6.
+* **Best guarantee at step 13.** Use C alone. Its mean is 41/4 and its step-12 guarantee is 3/4.
+* **Best fraction of all separate optima.** Mix B with probability 1/8 and C otherwise. This gives 25/32 at step 12 and 15/16 at step 13. Dividing by 5/6 and 1 respectively gives 15/16 at both deadlines. No earlier or later deadline has a smaller fraction.
+
+Run `python snapshot_four_leaf.py`. The [checker](../snapshot_four_leaf.py) keeps the ordered distinct inspections, the times they occurred, the current clock, the active position and the saved set. When the order and replay position agree, a history that reaches every inspection and the current state no later can perform the same continuation. This justifies deleting dominated histories without a preset work cutoff. There are finitely many replay positions and orders. Between new leaves a repeated position only adds nonnegative work. Three leaves suffice because a pair of marks cannot avoid a triple.
+
+The checker enumerates legal moves before grouping by symmetry. It checks all six placements and solves the finite mixture problems by rational elimination at the vertices of the feasible region. For a required deadline it adds a separate lower bound for each placement payoff. Between consecutive inspection times the available payoffs are constant. [Tests](../tests/test_snapshot_four_leaf.py) check all 24 ordered triples on 27 length combinations, including returns to the first half after crossing. They also compare with an independent mask-based shortest-path calculation. The exact 1, 15/16, 1 pattern compares each slot count with its own deadline optima. At any given deadline a policy with more slots can always ignore them.
