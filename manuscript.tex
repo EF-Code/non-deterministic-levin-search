@@ -8,11 +8,11 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Non-deterministic Levin Universal Search:\\Finding Hidden Witnesses with a Fixed Snapshot Budget}
 \author{Emmanuel Francis}
-\date{13 December 2026 \quad Working paper}
+\date{14 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. For $m$ marks on this family we determine the leading deadline for any fixed success probability under uniform and worst-case placement for each fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ we determine the best earlier success probabilities compatible with an asymptotically optimal terminal guarantee. We characterize the least limiting worst-case mean subject to several deadlines. For two slots, requiring optimal success by five stem lengths increases this mean from about $2.900$ to $3.194$ stem lengths. After the initial stem, the limiting mean and the guarantees achievable jointly at any fixed list of deadlines coincide with those of a symmetric box search with switching costs. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For multiple uniformly placed goals, a prefix schedule gives optimal expected work up to constants. For $m$ marks on this family we determine the leading deadline for any fixed success probability under uniform and worst-case placement for each fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ we determine the best earlier success probabilities compatible with an asymptotically optimal terminal guarantee. We characterize the least limiting worst-case mean subject to several deadlines. When each deadline requires its own optimal success probability, the least mean has a strict local maximum and then a strict local minimum. After the initial stem, the limiting mean and the guarantees achievable jointly at any fixed list of deadlines coincide with those of a symmetric box search with switching costs. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On a supplied program, our virtual machine verifies all 64 six-bit equality targets using 290,637 transitions in total with zero snapshot slots, 186,173 with one, and 141,005 with two. The one- and two-slot schedules restore 598,192 and 683,376 bytes, respectively.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -517,6 +517,72 @@ At $u=3$ the target is about $95.02\%$. Figure~\ref{fig:profile} illustrates the
 \caption{Two snapshots. The black curve allows a separate policy at each deadline. The blue curve estimates the best simultaneous guarantees at optimal mean, with shading for the error bound. The orange line gives the sharp earlier guarantees when optimizing for $5N$. The right panel subtracts the blue curve from the black one.}\label{fig:profile}
 \end{figure}
 
+\subsection{The cost of optimizing for each deadline}\label{sec:early}
+
+Fix $k\ge2$ in Theorem~\ref{thm:profile}. Let $C(T)$ be the least limiting worst-case mean \emph{including} the stem among policies attaining the best limiting guarantee at time $T$ \emph{after} the stem. Here $T$ varies and so does the required success probability. If the probability were held fixed, a later deadline could only relax the constraint.
+
+Write $d=b+z$, $\rho=e^{-z}=1/(1+d)$ and $a=\mu_k-1$. By Theorem~\ref{thm:fixed-deadline} the required probability is $\rho T$ for $0\le T\le d$ and $1-e^{-(T-b)}$ for $T\ge d$. For $G\in\mathcal K$ define $D_\rho G(s)=G(s/\rho)$, extending $G$ by zero beyond $\rho$. This scales the hit mass of each visit by $\rho$ while preserving its duration.
+
+\begin{theorem}\label{thm:early}
+For $k\ge2$ and $0\le q\le1$,
+\[
+ C(qd)=1+qd(1-\rho qd/2)
+       +\min_{F,G\in\mathcal K} E\big((1-q)F+qD_\rho G\big).
+\]
+Here $E$ denotes half the squared norm also for functions of integral less than one. The function $C$ is convex and nondecreasing on $[0,d]$, with a strict local maximum at $d$. It decreases strictly from $d$ to $b+y$ and increases strictly thereafter, where $y>z$ solves
+\[
+ e^y=b+y+2a-1 .
+\]
+\end{theorem}
+\begin{proof}
+For early deadlines, $B_H(T)=\rho T$ is equivalent to $H\ge T$ almost everywhere on $[0,\rho]$. Thus Theorem~\ref{thm:profile} minimizes $1+E(H)$ over nested constraints. Mixing two feasible functions preserves feasibility at the corresponding convex combination of times, proving monotonicity and convexity.
+
+\emph{The two classes after a miss.}
+For $T=qd$ define
+\[
+ H=qd+(1-q)F+qD_\rho G \quad\text{on }[0,\rho].
+\]
+This belongs to $\mathcal K$. Leave a fraction $1-q$ of paths unchanged with mixture $F$. For the remaining fraction prepend a visit of effort $z$ to the paths of $G$. This first visit contributes the constant $d$ and multiplies later rates by $\rho$. The construction passes to the closure since $D_\rho$ is bounded. Hence $H\ge T$ is feasible. Its energy is the two terms after the initial one in the formula, since the suffix integrates to $1-q+q\rho=1-\rho T$. The minimum exists by weak compactness on bounded sets. Nonnegativity bounds the norms of both components of a minimizing sequence when $0<q<1$, and at either endpoint only one is needed.
+
+For the converse take $0<q<1$ and use the grids of Theorem~\ref{thm:profile} containing $T$. In the limiting window law, an increment $x>0$ following effort $v$ earns at most
+\[
+ e^{-v}(1-e^{-x})\le\rho(b+x),
+\]
+with equality only for $v=0$ and $x=z$. Meeting the target exhausts this bound in expectation through $T$. Thus a fraction $q$ of paths has exactly one such visit and the rest have none. Approximate only the subsequent increments by finite grids as in Theorem~\ref{thm:profile}, retaining the exact prefix and the two class probabilities. After appending unit tails the resulting mixture has precisely the form $H$ above, with $F,G$ from the two conditional suffix laws. The window-order energy estimate in that theorem is unchanged. Taking larger horizons and finer grids proves the matching lower bound. The endpoints follow directly from unconstrained minimization and Proposition~\ref{prop:late}.
+
+\emph{The reversal.}
+Cauchy--Schwarz gives $a\ge1/(2\rho)>1$ since every function in $\mathcal K$ integrates to one. For $u\ge z$, differentiating Proposition~\ref{prop:late} gives
+\[
+ \frac{d}{du}C(b+u)=\tfrac12 e^{-u}(e^u-b-u+1-2a).
+\]
+The right derivative at $z$ is $\rho(1-a)<0$. The parenthesis increases strictly to infinity, giving the stated minimum on the late interval. In particular $C(0)\le C(b+y)<C(d)$, since an unconstrained search can use any of the late policies. Convexity on $[0,d]$ now places every earlier value strictly below $C(d)$.
+\end{proof}
+
+Equal miss factors across boxes restore a uniform prior, as in the cyclic search example of Clarkson, Lin and Glazebrook~\cite[Eq.\ (21)]{cyclic}. An early optimum leaves two different factors, $1$ and $\rho$. In the theorem they weight future hits without changing the work budget. The minimization allows the two classes to use different efforts and interleaves them by rate.
+
+\paragraph{Numerical checks.}
+At $q=1/2$ the certified intervals for $C(d/2)$ are
+\[
+ \begin{array}{cc}
+ k & C(d/2)\\ \midrule
+ 2 & (2.919598,2.919634)\\
+ 3 & (3.579683,3.579708)\\
+ 4 & (4.191338,4.191362)
+ \end{array}
+\]
+For the suffix minimum use the grid of Section~\ref{sec:rates} separately in each class. The rounding factor in Theorem~\ref{thm:rates} still applies. Truncating a path at $A$ can only decrease each pair cost, and independently rounding two paths preserves their expected hit masses with the fixed class factors. The same inequality passes to the closure. For the upper bound the omitted mass is at most $e^{-A}$ and the earlier duration and sweep bounds still hold. For the linearized lower bound price both classes against their combined mixture and average the two shortest-path costs before subtracting the mixture energy.
+
+For two slots, requiring the best guarantee at $3.14619$ stem lengths costs about $3.01805$ stem lengths in mean work. At $3.70576$ the best guarantee has risen from about $68.22\%$ to $81.84\%$ and the mean has fallen to about $2.94370$. Figure~\ref{fig:early} bounds intermediate early values by convexity using $q=0,1/2,1$. A further lower bound near $q=1$ is
+\[
+ C(qd)\ge C(d)-(1-q)\rho(d+2a).
+\]
+Indeed the optimal full-sweep function is $H_1=d+D_\rho F_*$. For the two-class $H$ in the proof, $\langle H_1,H\rangle\ge d+q\rho(d+2a)$ since $\langle F_*,G\rangle\ge2a$ by projection. Apply $E(H)\ge\langle H_1,H\rangle-E(H_1)$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{outputs/early.pdf}
+\caption{Minimum mean work when maximizing success at each deadline, with two slots. The shaded region bounds the early curve. The labeled points show optimal success probabilities and their deadlines, including the stem.}\label{fig:early}
+\end{figure}
+
 \paragraph{Scope of the replay bound.}
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
 
@@ -621,7 +687,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and \path{plot_early.py} for Figure~\ref{fig:early}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -655,6 +721,7 @@ Fixing a choice tape is an instance of program specialization~\cite{jones1993}. 
 \bibitem{cao} B. Cao. \emph{Search-hide games on trees}. European Journal of Operational Research 80(1), 175--183, 1995. \url{https://doi.org/10.1016/0377-2217(93)E0362-2}.
 \bibitem{multipleobjects} T. Lidbetter and K. Y. Lin. \emph{Searching for Multiple Objects in Multiple Locations}. arXiv:1710.05332, 2017. \url{https://arxiv.org/abs/1710.05332}.
 \bibitem{bestresponse} L. Hellerstein, T. Lidbetter, and D. Pirutinsky. \emph{Solving Zero-sum Games using Best Response Oracles with Applications to Search Games}. arXiv:1704.02657v4, 2018. \url{https://arxiv.org/abs/1704.02657v4}.
+\bibitem{cyclic} J. Clarkson, K. Y. Lin and K. D. Glazebrook. \emph{A Classical Search Game in Discrete Locations}. arXiv:2103.09310v1, 2021. \url{https://arxiv.org/abs/2103.09310v1}.
 \bibitem{clarkson} J. Clarkson and K. Y. Lin. \emph{Computing Optimal Strategies for a Search Game in Discrete Locations}. arXiv:2305.10342v1, 2023. \url{https://arxiv.org/abs/2305.10342v1}.
 \bibitem{switch} U. L\"ossner and I. Wegener. \emph{Discrete Sequential Search with Positive Switch Cost}. Mathematics of Operations Research 7(3), 426--440, 1982. \url{https://doi.org/10.1287/moor.7.3.426}.
 \bibitem{sensor} N. Chakraborty, P. N. Kasthurirangan, J. S. B. Mitchell, L. Nguyen, and M. Perk. \emph{Provable Methods for Searching with an Imperfect Sensor}. arXiv:2410.06069v1, 2024. \url{https://arxiv.org/abs/2410.06069v1}.
