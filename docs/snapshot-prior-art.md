@@ -165,3 +165,25 @@ Run `python -I -S audit/verify_early.py` for the intervals. The [checker](../aud
 Times include the initial stem. The second point minimizes the mean over the late interval only. The unconstrained mean is lower in all three examples. In [Figure 2](../outputs/early.pdf), convexity gives an upper bound by interpolation between neighboring certified values and a lower bound by extending each chord outside its own interval. The lower bound also uses the unconstrained mean and the tangent at the full sweep. Numerical plot coordinates use interval midpoints for the turning times. The table gives outward enclosures.
 
 Run `OPENBLAS_NUM_THREADS=1 python snapshot_rates.py --half > proposed-half.json` to generate new proposals with NumPy and SciPy. As with the single-class checker, the proof uses all grid edges even though the proposal code restricts its search.
+
+### Strict cost of deadline optimality
+
+Theorem 14 concerns a fixed number of slots $k\ge2$, the nested-stem family with $m$ marks and a fixed positive deadline after the mandatory stem. The guarantee required is the **optimal** limiting success probability at that deadline. An arbitrary smaller requirement can be compatible with minimum mean work.
+
+The supporting linear bound uses the usual linear approximation of a convex objective, as in [Lan, equation (1.12)](https://arxiv.org/abs/1309.5550). Here the objective is half the squared norm and the remainder is exactly half the squared distance. The additional question is whether the linearized cost separates all paths forced to start with effort $z$ from the unconstrained minimizer. The ordering rule alone does not resolve this. The literature search for further deadline-specific comparisons was incomplete because the OpenAlex queries returned service errors. Priority remains open.
+
+The proof checks three ways an apparently positive cost might disappear.
+
+* **Very short visits.** Moving a fixed amount from only the second visit could fail if that visit is too short. Instead move the first $\delta$ units of subsequent effort, deleting any visits consumed in full. The cumulative effort at every later untouched endpoint remains unchanged.
+* **Tied rates.** In a pairwise comparison the visit with smaller rate determines the hit-mass term of the minimum. At equality the same lower bound on savings holds in either orientation. Averaging the two orientations counts each required saving at least once and introduces a factor of one half.
+* **A vanishing derivative.** A cubic lower bound rules out any flat initial interval, but would allow a zero initial derivative. Its role is to show that the minimizing function has essential infimum zero. Moving effort against this particular function then gives a uniform positive saving in the linearized cost. The resulting inequality applies to the full early range from zero through one sweep.
+
+Run `python -I -S audit/verify_price.py` to check the numerical bounds. The [checker](../audit/verify_price.py) bounds the integral of a two-step function against the finite rate mixture using lower hit masses. The omitted tail is nonnegative. It subtracts the error allowed by the squared-distance bound and rounds the final lower bound down. The [tests](../tests/test_snapshot_price.py) also compare the individual pair costs before and after a transfer, including exact boundaries and transfers spanning several short visits.
+
+| Slots | Certified lower bound on the initial derivative in the fraction visited |
+|---:|---:|
+| 2 | 0.002713 |
+| 3 | 0.001854 |
+| 4 | 0.001237 |
+
+These are conservative lower bounds in stem lengths per unit fraction visited. For example, at half a sweep with two slots the linear inequality adds at least 0.0013565 stem lengths. The separate half-sweep certificate gives a stronger lower bound of $2.919598-2.899939=0.019659$ there. The benefit of the linear inequality is that it also applies arbitrarily close to zero.
