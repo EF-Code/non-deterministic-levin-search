@@ -40,6 +40,24 @@ def sample_order(code, rng):
 
 def inspect(sim, order):
     """Use eight slots. A fork is saved until entering its second child."""
+    yield from _traverse(sim, lambda _: iter(order))
+
+
+def adaptive(sim, rng):
+    """Learn the lengths on the first random descent, without a sender."""
+    def order(lengths):
+        first = rng.randrange(16)
+        yield first
+        # Iteration resumes only after the traversal measured all four paths.
+        plan = sample_order(message(lengths, 2), rng)
+        shift = first ^ plan[0]
+        for leaf in plan[1:]:
+            yield leaf ^ shift
+
+    yield from _traverse(sim, order)
+
+
+def _traverse(sim, make_order):
     free = list(range(8))
     pending = {}
 
@@ -48,7 +66,8 @@ def inspect(sim, order):
             sim.step(0)
 
     descend()
-    for i, leaf in enumerate(order):
+    lengths = []
+    for i, leaf in enumerate(make_order(lengths)):
         path = format(leaf, '04b')
         start = 0
         if i:
@@ -64,8 +83,11 @@ def inspect(sim, order):
             slot = free.pop()
             sim.save(slot)
             pending[path[:level]] = slot
+            before = sim.steps
             sim.step(int(path[level]))
             descend()
+            if not i:
+                lengths.append(sim.steps - before)
         yield leaf, sim.steps
         if sim.accepted():
             return
@@ -78,3 +100,5 @@ if __name__ == '__main__':
         sim = Simulator(hard_tree(2, 4), 8)
         print(f'bits={bits}  message={code!r}  (leaf, steps)')
         print(list(inspect(sim, sample_order(code, Random(0)))))
+    print('adaptive, no message')
+    print(list(adaptive(Simulator(hard_tree(2, 4), 8), Random(0))))

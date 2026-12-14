@@ -127,3 +127,20 @@ class SixteenTests(unittest.TestCase):
             code = message(cert.HARD, bits)
             self.assertEqual(len(code), bits)
             self.assertEqual(sorted(sample_order(code, Random(3))), list(range(16)))
+
+    def test_adaptive_matches_translated_order(self):
+        from snapshot_advice import adaptive
+
+        for seed in range(32):
+            rng = Random(seed)
+            first = rng.randrange(16)
+            plan = sample_order(message((9, 5, 3, 1), 2), rng)
+            expected = [v ^ plan[0] ^ first for v in plan]
+            tree = hard_tree(2, 4)
+            run = list(adaptive(Simulator(tree, 8), Random(seed)))
+            self.assertEqual(run, list(inspect(Simulator(tree, 8), expected)))
+            # Verify actual accepted positions, not just reported indices.
+            leaves = [i for i, children in enumerate(tree) if not children]
+            for i, leaf in enumerate(expected):
+                sim = Simulator(tree, 8, goal=leaves[leaf])
+                self.assertEqual(list(adaptive(sim, Random(seed))), run[:i+1])
