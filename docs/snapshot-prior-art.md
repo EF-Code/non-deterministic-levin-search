@@ -266,3 +266,35 @@ On sixteen leaves with successive lengths 1, 2, 5, 1, a policy with seven slots 
 This example falls below both eight-leaf values. Neither monotonicity in depth nor sharpness of the general 3/4 lower bound follows. The theorem concerns the specified tree model. Historical priority and independent proof review remain open.
 
 **Reproduction.** Run `python snapshot_blocks.py` for the [block policy](../snapshot_blocks.py) on the replay simulator. The demonstration prints first and last probe times on all-reject runs. Run `python -I -S audit/verify_depth.py` for the [rational certificate](../audit/verify_depth.py). It evaluates all 65,536 inspected sets against four placement distributions, checks the pending forks and prefix costs of five orders, and compares their mixture to the resulting upper bounds on the separate optima. A tight comparison with a bound need not identify the exact optimum at that deadline. [Tests](../tests/test_depth.py) additionally verify the two decisive games and the inequality for all nested sets at those budgets, and check probe schedules for every mark count through depth five.
+
+### What two bits buy on sixteen leaves
+
+Theorem 19 minimizes over **all positive integer level lengths** on a complete binary tree of depth four with two hidden marks and at least eight slots. We compare success under worst placement with the best guarantee available separately at each deadline. A deterministic sender sees only the lengths. It selects a distribution on orders before the searcher draws private coins. No one supplies the deadline. The benchmark always knows the lengths and the deadline.
+
+| Information available to select the order | Best fraction across lengths and deadlines |
+|---|---:|
+| One distribution shared by all trees | 495/571, about 86.6900% |
+| One bit | At least 87.40% and strictly below 87.82% |
+| Two bits | About 87.8260%, sharp |
+| All four lengths | About 87.8260%, sharp |
+| No advance message, order can adapt after the first leaf | About 87.8260%, sharp |
+
+The two-bit result matches the **worst case over lengths**. Some individual trees admit higher guarantees. For instance Theorem 18 gives 15/17 on (1, 2, 5, 1). The new extremal example (300, 5, 3, 12) gives exactly 10755099489913800/12245920326195881. It lowers the upper endpoint for the infimum over all depths with sufficient memory. The general 3/4 lower bound still applies.
+
+**Why the order restriction matters.** Proposition 20 works at any binary depth with at least half as many snapshots as leaves. Choose the first leaf uniformly and keep the forks on its path. The arities reveal every level length. On a miss, sample a fresh order from a fully informed, symmetrized policy. XOR every leaf label by the difference between the sampled first leaf and the one already visited. On the all-reject run the shift is uniform conditional on the sampled order, so the translated order has the same law. This argument preserves the distribution of first-hit times against each fixed placement. The simulator charges for every edge of the first path.
+
+**What the computer verifies.** Run from the repository root.
+
+```sh
+python -I -S audit/verify_sixteen.py
+python snapshot_advice.py
+python -m unittest discover -s tests -p test_sixteen.py
+```
+
+* The [data](../audit/sixteen.json) contain integer weights, with leaf indices written as hexadecimal digits. Each entry of `menu` gives weighted orders and priors on the four pair classes. Class order runs from siblings through pairs in opposite halves. The verifier normalizes weights internally. The `upper` entries map deadlines on (300, 5, 3, 12) to mixtures of inspected sets and weights on the four class scores. Each row of `pairs` additionally specifies a length vector and a deadline.
+* For the lower bounds the [checker](../audit/verify_sixteen.py) reduces costs to counts of touched subtrees of sizes 8, 4, 2 and 1. On each region of lengths, order those shapes by cost on the generating rays. Every budget gives a downward-closed family. Checking all such families can include extra cases, which only strengthens the test. The zero-bit calculation covers 1,922 families. With two bits, eight comparison outcomes map to four policies. The one-bit lower bound uses the test of whether the final length is at least the sum of the first two.
+* For upper bounds the checker computes the best weighted score of any order by deleting the last leaf of each of 65,536 subsets. In a joint test, the **same order** is used for several length vectors. Every pair among (1, 1, 1, 10), (1, 2, 1, 1) and (300, 5, 3, 12) has a joint upper bound below the full-information value. One bit must group two of them together. The one-bit value itself remains open.
+* The [tests](../tests/test_sixteen.py) independently construct 231 classes of subsets under tree symmetries. A second recurrence credits a whole hit score when an edge crosses a deadline, using explicit enumeration of all 120 marked pairs. It reproduces the upper certificates. The tests also replay every listed order, check the selector on 625 length vectors including ties, and test the [adaptive implementation](../snapshot_advice.py) with each possible accepting leaf.
+* During discovery we optimized flows between symmetry classes of inspected sets, treating a unit flow as a mixture of paths that add one leaf at a time. We split regions when different length comparisons conflicted and recovered integer weights for feasible strategies. The published checks use exact arithmetic and do not require the exploratory optimizer.
+
+**Literature comparison.** [Mikkelsen, Definition 1 and the discussion following it](https://arxiv.org/abs/1511.05886v2) describes how advice strings partition inputs and select algorithms. Here a deterministic message about lengths selects a randomized order before any private randomness. [Disser, Klimm, Megow and Stiller](https://arxiv.org/abs/1307.2806v1) fix item orders for a knapsack of unknown capacity. Their process can discard an item that fails to fit. Here inspections share path costs and a deadline truncates the execution. [Angelopoulos and Lidbetter](https://arxiv.org/abs/1908.02132v1) allow expanding search to resume from visited points and compare search time for one point to its distance from the root. The present benchmark compares probabilities of hitting either of two marks across all deadlines. These distinctions identify the claim to check for priority. They do not establish novelty or replace independent review.
