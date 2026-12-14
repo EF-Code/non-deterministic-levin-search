@@ -143,3 +143,25 @@ The calculation uses two familiar facts. A fractional budget buys the largest hi
 Proposition 12 uses the high-target regime $u\ge z$ of Theorem 6. Equality in the tangent bound forces every positive visit before the deadline to have effort $u$ and every path to have exactly one such visit. This is a statement about the limiting effort law. Because every path then has survival $e^{-u}$, all suffix hit masses scale by that common factor with no change in the suffix work budgets. At smaller targets some paths can be idle and the same factorization does not follow.
 
 Run `python -I -S audit/verify_profile.py` to check the new intervals. The [checker](../audit/verify_profile.py) computes fractional prefixes separately with lower and upper hit masses, including their potentially different rate orderings. It adds the missing tail on the upper side and uses the distance to the minimum-norm point to enclose the optimal curve. Its constrained-mean calculation uses the bounds on the original mean and exponential directly. The two-slot example requires at least $3.194163-2.899939=0.294224$ extra stem lengths of expected work to attain the best deadline guarantee at five stem lengths. [The figure](../outputs/profile.pdf) shows the effect over multiple deadlines. The black envelope optimizes each point separately.
+
+### Early deadlines and the two turning points
+
+Theorem 13 asks how much mean work is required to attain the **best** success probability at each deadline. The target changes along the curve. If the target instead stays fixed, moving its deadline later cannot increase the minimum mean.
+
+[Clarkson, Lin and Glazebrook, equation (21) and the paragraph below it](https://arxiv.org/abs/2103.09310v1) explain how equal residual miss factors restore the prior distribution in a cyclic search. [Chakraborty et al., Section II](https://arxiv.org/abs/2410.06069v1) distinguish maximizing detection by a deadline from minimizing expected detection time. These precedents help explain the objectives and the posterior update. The priority question for the joint constraint under replay costs remains open.
+
+For an early deadline a fraction $q$ receives one visit of effort $z$ and the remaining fraction receives none. After a miss, a previously visited location has $\rho=e^{-z}$ times the residual weight of an untouched one. The full sweep resets all relative weights when $q=1$. At $0<q<1$, optimizing the continuation requires keeping both classes in the same work budget. Scaling the hit masses for the visited class leaves its visit costs unchanged. The resulting energy already includes the probability of reaching the continuation.
+
+The [half-sweep archive](../audit/half-certificates.json) gives triples of integer weight, untouched path and previously visited path. Each path starts implicitly at zero and lists cumulative **additional** effort in units of $1/64$. Pairing two paths in a row is just a way of storing two marginals with common weights. Any two finite mixtures can be represented by taking their product.
+
+Run `python -I -S audit/verify_early.py` for the intervals. The [checker](../audit/verify_early.py) uses the degree-48 exponential series and bounds its positive tail by a geometric sum on $[1,4]$. Bisection brackets each root. It uses the old mean intervals to enclose the second turning point. For the half-sweep continuation the [rate verifier](../audit/verify_rates.py) computes two shortest paths against the same mixture and averages their costs. Two regression tests check the normalization. Giving both classes identical paths and residual factor one reproduces the original bounds. A second class with zero residual weight leaves only the untouched-untouched quarter of the ordered pairs contributing to the energy.
+
+| Slots | First turning point, deadline / N | Mean / N | Second turning point, deadline / N | Mean / N |
+|---:|---:|---:|---:|---:|
+| 2 | 3.146193–3.146194 | 3.018039–3.018060 | 3.705747–3.705776 | 2.943676–2.943720 |
+| 3 | 4.505241–4.505242 | 3.709310–3.709322 | 5.106787–5.106801 | 3.614200–3.614221 |
+| 4 | 5.749031–5.749032 | 4.338627–4.338635 | 6.370926–6.370936 | 4.232155–4.232169 |
+
+Times include the initial stem. The second point minimizes the mean over the late interval only. The unconstrained mean is lower in all three examples. In [Figure 2](../outputs/early.pdf), convexity gives an upper bound by interpolation between neighboring certified values and a lower bound by extending each chord outside its own interval. The lower bound also uses the unconstrained mean and the tangent at the full sweep. Numerical plot coordinates use interval midpoints for the turning times. The table gives outward enclosures.
+
+Run `OPENBLAS_NUM_THREADS=1 python snapshot_rates.py --half > proposed-half.json` to generate new proposals with NumPy and SciPy. As with the single-class checker, the proof uses all grid edges even though the proposal code restricts its search.
