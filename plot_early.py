@@ -7,6 +7,7 @@ import numpy as np
 
 from audit.verify_early import half_sweep, turning_points
 from audit.verify_rates import verify
+from audit.verify_price import price_bound
 
 
 def midpoint(bounds):
@@ -27,7 +28,8 @@ def main():
     q = np.linspace(0, 1, 501)
     left = 1 + q * (turn - 1)
     upper = np.interp(q, [0, .5, 1], [float(i[1]) for i in (mean, sweep, peak[2])])
-    lower = np.maximum(float(mean[0]), np.where(
+    margin = float(price_bound(2, full["2"], mean))
+    lower = np.maximum(float(mean[0]) + q * margin, np.where(
         q <= .5,
         2 * (1-q) * float(sweep[0]) + (2*q-1) * float(peak[2][1]),
         2 * q * float(sweep[0]) + (1-2*q) * float(mean[1])))
