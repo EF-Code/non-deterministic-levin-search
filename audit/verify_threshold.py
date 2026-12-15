@@ -44,7 +44,7 @@ def verify_shift():
     # Cap window and full enumeration comparison.
     assert F(3, 2)*(F(1, 2)-a) > F(751, 1000)*(F(24, 25)+F(1, 4*511))
     assert F(4, 5)-F(1, 512) > F(79, 100)
-    assert F(4, 65536)*F(101, 100) < F(1, 2048)
+    assert F(4, 65536)*F(33, 32) < F(1, 2048)
     return minimum, gain, periodic
 
 
