@@ -316,7 +316,7 @@ For example, there are two possible block sizes at depth 16 and ten at depth 64.
 
 **Why the threshold is 75%.** Count how often a prefix hits a uniform pair in a uniform small subtree. Scale that probability by the number of leaves and divide by prefix length. Call the result $z$. If the actual block is large, the early deadlines require an average $z$ close to at least $2u$ for a target ratio $u$. If the actual blocks are small, the deadlines after successive block entrances require a large number of hits per entrance. The paper converts this condition into a lower bound of approximately $u$ on the average of $z(2-z)$ with respect to logarithmic prefix length. Concavity then requires $u\le 4u(1-u)$ for widely separated sizes sharing a distribution. For positive $u$ this gives $u\le 3/4$.
 
-For randomized messages the same statistic distinguishes two ranges of sizes separated by a fixed factor. Applied at successive binary cuts, this recovers each bit of the size index with an advantage over guessing given the preceding bits. The entropy argument uses this advantage to lower-bound the message length. In the other direction one common order samples half of each aligned group. Individual messages handle the smallest blocks. The group size can thus grow as slowly as the advice budget permits. The limit with a fixed number of messages remains open.
+For randomized messages the same statistic distinguishes two ranges of sizes separated by a fixed factor. Applied at successive binary cuts, this recovers each bit of the size index with an advantage over guessing given the preceding bits. The entropy argument uses this advantage to lower-bound the message length. In the other direction one common order samples half of each aligned group. Individual messages handle the smallest blocks. The group size can thus grow as slowly as the advice budget permits. The [finite-depth result below](#the-finite-advantage-and-shared-randomness) strengthens this construction to zero advice.
 
 #### Checking the construction
 
@@ -331,3 +331,37 @@ python -m unittest discover -s tests -p test_scale.py
 * The [tests](../tests/test_scale.py) independently enumerate representative leaf sets under child swaps, count pair hits, verify replay costs and stop on actual flags. The asymptotic bounds rely on the proofs in the paper.
 
 **Prior work.** [Mikkelsen, §8.2 and Theorem 9](https://arxiv.org/abs/1511.05886v2) gives the randomized lower bound for string guessing with known history. The problem-specific step here is obtaining a predictor from deadline guarantees using a statistic of an inspection order. In [Miller and Pelc, §1](https://arxiv.org/abs/1506.07952v1) the oracle knows the treasure node. In [Pelc and Yadav](https://arxiv.org/abs/1811.06823v2) the oracle knows the treasure position and the terrain. The block-size message here is independent of the placement, and the objective compares success probabilities at all deadlines. This comparison leaves historical priority open.
+
+### The finite advantage and shared randomness
+
+Theorems 23 and 24 in the [manuscript](../manuscript.pdf) resolve the fixed-message question for the two-mark family above. Throughout this comparison the searcher commits to a distribution on orders before seeing the tree. The executor can still use the observed arities to decide which configurations to save. An advice message depends only on the block size and allowed coins. The adversary fixes the marks before the coins are drawn.
+
+**Zero advice suffices to reach the threshold.** The guarantee exceeds 75% at every finite depth. Its excess tends to zero. With $m$ distributions selected deterministically, $1\le m\le d$, the optimum excess is $2^{-\Theta(d/m)}$. The constants in the exponent need not agree. For a target of $3/4+\epsilon$ up to 80%, this gives the bit count to within an additive constant.
+
+The earlier half-group rule loses a probe near a deadline. Randomly shifting the **first** quota by six leaves when the group size is 512 leaves gives a surplus at those boundaries. For an interval with smallest and largest permitted sizes $s,R$, the order uses a complete pass with probability $s/(65536R)$. Otherwise it takes the shifted first quota and half of every subsequent group. In the shifted pass, the larger first quota has probability 33/64. The complete pass supplies a strict improvement at deadlines when complete blocks fit. The opposite bound averages two sets of deadlines with a power-law weight. A pointwise inequality limits the combined score on a small and a large tree, even with unlimited slots.
+
+**Randomizing the message.** The following bounds concern the excess over 75%. The alphabet size $m$ is fixed independently of depth.
+
+| Coins | Bound on the optimal excess |
+| --- | --- |
+| Private, $m\ge2$ messages | At most $O_m((\log d/d)^{1/(m-1)})$ |
+| Shared, two messages | At least $\Omega(1/((\log d)^2\log\log d))$ |
+| Shared, any fixed alphabet | At most $O_m(1/\log d)$ |
+
+Thus one bit with shared coins eventually outperforms **any fixed number** of bits with private coins. All of these excesses vanish. This result gives no practical crossover depth. It counts the bit sent and permits free prior shared randomness.
+
+With independent coins the sender selects a point in a fixed-dimensional probability simplex. Two widely separated sizes must have nearby points, and the two-tree inequality still applies with a small loss. With shared coins a random prefix parity lets a single message answer many noisy comparisons of the true size with group ranks. A slight change to each quota converts this bias into a gain in worst-placement success. The comparison answers may be correlated. The proof handles this by replacing random group counts at a deadline by the counts of a fixed half-group pass, with an explicit error bound.
+
+**Relation to communication complexity.** [Srinivasan and Yehudayoff](https://arxiv.org/abs/2309.08703v1) prove a sharp discrepancy bound for the greater-than matrix. The upper bound here applies their theorem to a matrix whose rows are tree sizes and whose columns are tests of the precommitted order. [Lalonde, Mande and de Wolf](https://arxiv.org/abs/2107.11806v2) study public and private coins for Equality and the cost of reducing shared randomness. The task here involves a family of comparisons and success at every deadline. These links identify ingredients and related models. Independent proof review and a broader priority check are pending.
+
+#### Reproducing the finite checks
+
+```sh
+python -I -S audit/verify_threshold.py
+python snapshot_threshold.py
+python -m unittest discover -s tests -p test_threshold.py
+```
+
+At depth 16, each sign of the initial shift gives the same first-pass order on the 512- and 32,768-leaf block trees. The [simulator](../snapshot_threshold.py) uses three snapshots and inspects 32,762 or 32,774 leaves before ending the shifted pass. It also demonstrates the comparison receiver on a depth-128 example by generating the initial quotas only.
+
+The [exact checks](../audit/verify_threshold.py) cover the finite constants, the boundary residues at size 512 and the numerical comparisons used in the proof. The [tests](../tests/test_threshold.py) include explicit replay and stopping tests, all four-bit comparison inputs and coin outcomes, and a weighted check on 720 small permutations. These examples check components of the construction. The asymptotic statements depend on the mathematical proofs.
