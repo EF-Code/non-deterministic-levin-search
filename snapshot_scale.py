@@ -144,14 +144,19 @@ def probe(sim, depth, rng, advice=None):
                 return
 
 
-def common_order(depth, group_log, rng):
+def common_order(depth, group_log, rng, quotas=None):
     """One pass independent of the true block size. Yield paths by group."""
     if group_log not in levels(depth):
         raise ValueError('invalid group size')
     size = 1 << group_log
     count = 1 << (depth-group_log)
     offset = rng.randrange(count)
+    if quotas is not None:
+        quotas = iter(quotas)
     for rank in range(count):
+        quota = size//2 if quotas is None else next(quotas)
+        if not 7 <= quota <= size:
+            raise ValueError('invalid quota')
         base = (offset ^ rank)*size
         seen = set()
         if not rank:
@@ -160,27 +165,25 @@ def common_order(depth, group_log, rng):
                 leaf = local + int(path, 2)
                 seen.add(leaf)
                 yield base+leaf
-        while len(seen) < size//2:
+        while len(seen) < quota:
             leaf = rng.randrange(size)
             if leaf not in seen:
                 seen.add(leaf)
                 yield base+leaf
 
 
-def common_probe(sim, depth, group_log, rng):
-    """Replay the same order for every block size at least the group size.
+def common_probe(sim, depth, group_log, rng, quotas=None):
+    """Replay one order at every block size, even on a miss by the selector.
 
     The first long edge tells the executor where to save a configuration.
     The order generator never sees a length or the state of the executor.
     """
     from itertools import islice
-    order = common_order(depth, group_log, rng)
+    order = common_order(depth, group_log, rng, quotas)
     seven = [format(x, f'0{depth}b') for x in islice(order, 7)]
     block = None
     for i, bit in enumerate(seven[0][:-6], 1):
         if sim.step(bit) > 1 and block is None:
-            if depth-i < group_log:
-                raise ValueError('group exceeds block')
             block = seven[0][:i]
             sim.save(0)
     for path in probe_seven(sim, [x[-6:] for x in seven]):
