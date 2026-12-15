@@ -8,11 +8,11 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Non-deterministic Levin Universal Search:\\Finding Hidden Witnesses with a Fixed Snapshot Budget}
 \author{Emmanuel Francis}
-\date{14 December 2026 \quad Working paper}
+\date{15 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. Classical pointer simulation yields the upper exponent. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For $m$ marks on this family we determine the leading deadlines under uniform and worst-case placement for fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ a symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines. Attaining optimal success at any fixed positive time after the stem strictly increases the mean. On level-symmetric binary trees of depth $d\ge3$ with two marks and at least $d-1$ slots, one policy guarantees at least $3/4$ of the optimal worst-placement success probability at every deadline. No policy can exceed a simultaneous fraction of $187/203$, even with unlimited slots. On sixteen leaves with eight slots the sharp worst case over lengths is about $0.87826$. Selecting a randomized order in advance requires exactly two bits about the lengths to attain this guarantee. An adaptive policy learns them on the first descent. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On 64 six-bit targets, increasing the slot budget from zero to two reduces total virtual machine transitions from 290,637 to 141,005.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For $m$ marks on this family we determine the leading deadlines under uniform and worst-case placement for fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ a symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines. Attaining optimal success at any fixed positive time after the stem strictly increases the mean. For two hidden marks we compare one policy with the best worst-placement success probability at each deadline. On sixteen leaves with eight slots the sharp worst case over level lengths is about $0.87826$. Selecting a randomized order in advance requires exactly two bits about the lengths to attain this guarantee. On a depth-$d$ family, precommitted orders can approach $75\%$ with arbitrarily slowly growing advice. Beating this by a fixed margin requires $\Omega(\log d)$ bits even with shared coins and unlimited storage. An adaptive search attains $81\%$ with three snapshots and no advice. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On 64 six-bit targets, increasing the slot budget from zero to two reduces total virtual machine transitions from 290,637 to 141,005.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -982,6 +982,184 @@ The pending-fork argument extends to $N/2$ slots. For each length vector take an
 Descend to a uniform leaf $U$, saving all $d\le N/2$ forks. This reveals the common stem and every level length from the observed arities. On a miss, draw an independent order $P$ from the symmetrized distribution for the measured lengths. Apply bitwise XOR by $U\mathbin{\mathrm{xor}}P_1$ to every leaf label in $P$ and continue from the second leaf. On the all-reject path the shift is uniform conditional on $P$, hence independent of $P$. Every shift is a tree symmetry, so the transformed order has the desired law. Its first leaf is $U$, and the saved forks are exactly those needed after that inspection. The resulting first-hit law therefore agrees for every fixed placement. For the sixteen-leaf guarantee, the searcher can use the two-bit selector internally after the first descent.
 \end{proof}
 
+\subsection{Logarithmic advice versus three adaptive snapshots}\label{sec:scale}
+
+Does a constant number of bits still suffice as depth increases? We give a family where the answer is negative for orders fixed before traversal. The information is about path lengths only. In the treasure-hunt model of Miller and Pelc~\cite[Sec.~1]{treasure}, the oracle also knows where the target is hidden. Here the searcher and sender know only the promise of two marked leaves. The adversary fixes them before any private coins are drawn.
+
+Fix binary depth $d\ge10$, $N=2^d$, and set
+\[
+ {\cal R}_d=\{2^{9+6i}:i\ge0,\ 9+6i<d\},\qquad
+ E=N(d+1200),\quad Z=4E,\quad L=2NZ .
+\]
+For $r\in{\cal R}_d$ take a complete binary tree. A path entering a subtree with $r$ leaves costs $L$, a path entering a subtree with 64 leaves costs 1024, a path entering a sibling pair costs 100, and the last path into a leaf costs $Z$. Every other path between consecutive binary levels costs one. Lengths count unit forward transitions. Call the $M=N/r$ subtrees of size $r$ blocks.
+
+The benchmark is again the best worst-placement hit probability at each deadline, given the lengths and the deadline. The sender selects one of at most $2^b$ distributions by a deterministic message about $r$. A precommitted search draws its entire order of first inspections from that distribution. Execution may replay edges as needed, but may not alter the order. An adaptive search can use observed arities to choose its next inspection.
+
+\begin{theorem}\label{thm:scale}
+On this family, for any slot budget $k\ge3$, the minimum number of advice bits for a precommitted search to attain $4/5$ of every deadline optimum on every tree is
+\[
+ \left\lceil\log_2 |{\cal R}_d|\right\rceil
+ =\left\lceil\log_2(1+\lfloor(d-10)/6\rfloor)\right\rceil .
+\]
+An adaptive policy without advice attains $81/100$ with three slots even against the unlimited-slot benchmark.
+\end{theorem}
+
+\begin{proof}
+\emph{Two scales cannot share one order distribution.}
+Take $r<R$ from the family, so $R\ge64r$. For a fixed permutation let $X$ count the initial consecutive leaves in the same $r$-block as its first leaf. This is defined by the binary labels alone, even on the $R$ tree. Write $x=X/r$ and $f(p)=2p-p^2$. Suppose the same distribution guarantees fraction $u$ on both trees. We allow the precommitted search unlimited storage for this bound.
+
+On the $r$ tree use budget $L+rZ+E$. One uniform block can be searched completely with one saved block root, guaranteeing at least $r/N$. The budget cannot reach two blocks. Placing a uniform pair in a uniform block therefore gives
+\[
+ u\le\mathbb E\left[1-\frac{(r-X)(r-X-1)}{r(r-1)}\right]
+ \le\mathbb E f(x)+\frac{1}{4(r-1)}.                                      \tag{A}
+\]
+Here and below, the small costs besides block entries and leaf paths total at most $E$ for a schedule making at most $N$ descents, each with at most $d+1200$ such steps.
+
+On the $R$ tree take budget $L+nZ+E$ for $n=\lceil2r/3\rceil$. The benchmark can inspect $n$ uniform distinct leaves in one uniform $R$-block with one slot. A pair in different blocks has hit probability $2n/N$ and a pair in one block gives
+\[
+ \frac{2n}{N}\left(1-\frac{n-1}{2(R-1)}\right)\ge\frac{2n}{N}(1-1/128).
+\]
+No order can reach more than $n$ leaves. Place both marks uniformly in a uniform aligned subtree of size $r$. Pad the inspected prefix to $n$ leaves. If the counts across these subtrees are $n_i$, the average hit probability is
+\[
+ \frac{2n}{N}-\frac{\sum_i n_i(n_i-1)}{N(r-1)}.
+\]
+One count is at least $m=\min(X,n)$. Thus $\mathbb E[m(m-1)]\le 2n(r-1)(1-u(1-1/128))$. Since $m\le r$,
+\[
+ \mathbb E\min(x,2/3)^2\le 2(2/3+1/r)(1-u(1-1/128))+1/r.
+\]
+But $f(x)\le 4/9+(5/4)\min(x,2/3)^2$, by completing the square below $2/3$ and using $f\le1$ above. If $u\ge4/5$, substitution into (A) with $r\ge512$ gives $u<0.793$. Thus each size needs its own message.
+
+\emph{The search policy.}
+Write $q=\lfloor3r/5\rfloor$, $p=q/r$. Visit the blocks in an order obtained by XOR of their indices with a uniform index. In each block inspect $q$ distinct leaves, keeping the block root in one slot. After this pass one can finish by ordinary enumeration. In every block except the first take a uniform sample without replacement. In the first block, choose one of its 64-leaf subtrees uniformly, use the seven-leaf procedure below, then sample uniformly without replacement from the remaining $r-7$ leaves. Choices inside different blocks are independent.
+
+With advice, the index of $r$ permits all these choices in advance. Without advice, take uniform binary choices until the first path longer than one ends. It is the block entrance and its level identifies $r$. The block reached is uniform, so the policy can take it as the XOR offset and continue with exactly the same law. This observation is available from arities alone and its full cost is charged.
+
+\emph{The first seven probes.}
+Choose a row uniformly counting the indicated multiplicities, then apply uniform independent child swaps within the selected 64-leaf subtree. Entries are leaf numbers starting at zero.
+\[
+\begin{array}{cr@{\qquad}cr}
+ \text{order}&\text{weight}&\text{order}&\text{weight}\\ \midrule
+ (0,1,32,48,56,60,40)&2&(0,2,32,40,48,42,50)&1\\
+ (0,2,32,48,56,40,41)&1&(0,2,32,48,52,40,44)&1\\
+ (0,2,16,20,24,28,21)&1&(0,8,12,32,48,56,36)&1\\
+ (0,32,33,16,20,24,28)&1&(0,4,6,32,48,36,38)&2
+\end{array}
+\]
+Save a fork only if its other child is still needed in this row. The pending count never exceeds two, so these inspections pay only the distinct edges and use at most three slots including the block root. Reach each later probe by restoring the current block root. Reset to the tree root between blocks.
+
+Here is the finite calculation for budgets allowing at most seven final paths in the first block. Scale success by $N/2$. For a local set of $j$ leaves let $c_i$ count its internal pairs of least common ancestor height $i$, $1\le i\le6$. Its six class scores are $j-c_i/2^{i-1}$ by counting intersections. More distant pairs have score $j$ under the uniform choice of subtree. The same six scores against uniform pair classes bound arbitrary inspection sets contained in one such subtree.
+
+At a budget allowing $j$ final paths, all $j-1$ preceding probes fit since $Z>E$. Subtract $jZ$ and the cost of reaching one 64-leaf subtree. If no set of size $j$ fits, the previous full prefix suffices by the table below. The remaining local price counts paths into pairs at 100 and other internal paths at one. All local prices for $j\le7$ are at most $700+30$, while entering a second subtree adds at least 1024. Until all local sets of size $j$ fit, every feasible set of that size is therefore local. For each price, use the best upper bound from priors with weights $(1,1,2,0,0,0)$ or $(1,2,\ldots,2^{i-1},0,\ldots,0)$ for $1\le i\le6$. For each prior maximize its normalized score over the affordable $j$-sets and $j-1$, the latter bounding every smaller set by the union bound. Compare with the minimum coordinate of the average of the longest affordable row prefixes. When all local sets fit, compare directly with $j$.
+
+To enumerate local profiles recursively split $j$ into child counts $a,b$. Add their prices and the lengths into nonempty children, omitting final paths. Add child pair counts componentwise and append $ab$. The empty and singleton leaf profiles have price zero and no pair counts. The table includes the comparison with $j$.
+\[
+\begin{array}{c|rrrrrrr}
+ j &1&2&3&4&5&6&7\\ \midrule
+ \text{profiles}&1&6&15&55&120&321&680\\
+ \text{minimum ratio}&1&21/25&33/40&9/11&2583/3050&15/17&9/10\\
+ \text{full prefix score}&1&9/5&27/10&37/10&91/20&113/20&13/2
+\end{array}
+\]
+Between successive prices the feasible sets do not change. The file \path{audit/verify_scale.py} checks these fractions and the remaining numerical inequalities.
+
+\emph{Completing the first block.}
+For any pair in the first block, conditional on that block, the full seven-probe score gives hit probability at least $13/r$. After $t\ge7$ probes there, the miss probability is at most
+\[
+ (1-13/r)\frac{(r-t)(r-t-1)}{(r-7)(r-8)}
+ \le (1-13/r)\left(\frac{r-t}{r-7}\right)^2.
+\]
+Thus the hit probability is at least $f(t/r)-1/r$. While only one block can be entered, let $t+1$ be the number of final paths allowed by the budget after paying $L$. For $7\le t\le q$ at least $t$ probes fit. The benchmark, scaled now by $M$, is at most
+$1-(r-t-1)(r-t-2)/(r(r-1))$
+by a uniform pair in a uniform block. The searcher's scaled guarantee is at least one minus the first miss bound above. For marks in different blocks the scaled probability $2t/r$ also suffices. Subtracting $81/100$ times the benchmark bound from the within-block lower bound gives a concave quadratic in $t$, since $(1-13/r)r(r-1)>(81/100)(r-7)(r-8)$. It is nonnegative at seven since $13\ge(81/100)16$, and at $q$ since $f(p)-1/r>81/100$. With more time before the next block entrance the scaled benchmark remains at most one.
+
+\emph{Later blocks.}
+Write the budget as $jL+yrZ$ with $2\le j\le M$ and $0\le yrZ<L$. At budgets beyond these intervals the entire pass fits. Put $u=\min(p,\max(0,y-(j-1)p))$. At least $j-1$ quotas fit, and the next block contributes at least $\max(0,\lceil ur\rceil-1)$ probes. An ordinary sample of fraction $v$ finds any pair in its block with probability at least $f(v)$. For marks in different blocks with sampled fractions $v,w$, the conditional success is $1-(1-v)(1-w)\ge(f(v)+f(w))/2$. Each leaf has the stated marginal by symmetry, and each block has uniform rank. Using just these guaranteed prefixes, the first-block error and $f'\le2$, the scaled success is at least
+\[
+ A-3/r,\qquad A=(j-1)f(p)+f(u).
+\]
+A uniform pair in one uniform block gives the scaled benchmark upper bound
+\[
+ H+j/(4(r-1)),\qquad H=\max\{j-1,\ j f(\min(1,y/j))\}.
+\]
+Indeed, fewer than $j$ blocks give at most $j-1$. With $j$ entries the total sampled fractions sum to at most $y$, so concavity applies, and the finite-population correction per block is at most $1/(4(r-1))$.
+
+We have $A\ge(14/17)H$. First $f(p)\ge14/17$. For $y\le jp$, compare $A$ with $j f(((j-1)p+u)/j)$. Their difference in the latter's favor is $(j-1)(p-u)^2/j$, decreasing with $u$ while the denominator increases. The smallest ratio is thus at $u=0$, where it is
+$(2-p)/(2-(1-1/j)p)\ge14/17$.
+For $y\ge jp$ use $A=jf(p)$. Since $H\ge j-1$, the corrected ratio is at least $14/17-5/r>81/100$. After the pass $M f(p)-1/r$ suffices against the scaled bound $M$. This proves the guarantee and the matching advice upper bound.
+\end{proof}
+
+\subsection{A sharp asymptotic threshold for advice}\label{sec:threshold}
+
+The conflict between two sizes becomes stronger when we use many deadlines. A small block forces the order to cover many leaves per block entrance. A large block rewards spreading the same prefixes across smaller subtrees. The following test of an order separates entire ranges of block sizes.
+
+\begin{theorem}\label{thm:threshold}
+On the family of Theorem~\ref{thm:scale}, the following hold.
+\begin{enumerate}
+\item With $o(d)$ preselected distributions and deterministic selection, the limit superior of the simultaneous guarantee is at most $3/4$.
+\item Even with private and shared coins, any fixed guarantee $u>3/4$ requires $\Omega_u(\log d)$ advice bits. Both lower bounds allow unlimited slots.
+\item For any integer sequence $b(d)\to\infty$, deterministic selection with at most $b(d)$ bits and three slots attains a guarantee of at least $3/4-o(1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{A statistic of the order.}
+Take a power of two $s\ge512$ and $s\le A<B\le N$. Put two uniform distinct marks in one uniformly chosen aligned subtree of size $s$. For a fixed permutation let $H(n)$ be $N$ times the hit probability for the first $n$ inspections, interpolated linearly between integers. If $m_i$ are the counts in the subtrees, then
+\[
+ H(n)=2n-\sum_i m_i(m_i-1)/(s-1).
+\]
+Write $z(t)=H(t)/t$, $c=2+1/(s-1)$ and $g(z)=z(c-z)$. We have $0\le H'\le2$ almost everywhere, $0\le z\le2$, and $0\le g(z)\le2$. Define
+\[
+ S=\frac1{\ln(B/A)}\int_A^B g(z(t))\,\frac{dt}{t}.
+\]
+This statistic uses no knowledge of the actual block size. We prove, for a law on orders attaining a fraction $u\in(3/4,\,81/100]$ on the indicated tree,
+\begin{align}
+ \mathbb E S &\ge u-5/\ln(B/A) &&(s\le r\le A), \label{eq:smalltest}\\
+ \mathbb E S &\le g(2u-2/A-B/R) &&(R>B,\ 2u-2/A-B/R\ge c/2). \label{eq:largetest}
+\end{align}
+
+For~\eqref{eq:smalltest} let $J(t)$ count distinct $r$-blocks in the first $\lceil t\rceil$ leaves. Let $T_j$ be the longest prefix meeting at most $j$ blocks. At budget $jL+jrZ+E$, $j$ uniform distinct blocks can be fully inspected with one slot, and no searcher can enter $j+1$ blocks. Thus $\mathbb E H(T_j)\ge ujr$ for $1\le j\le N/r$. Integrating against $dy/y^2$ gives
+\[
+ u(\ln(B/A)-1)
+ \le\mathbb E\int_A^B H(T_{\lfloor y/r\rfloor})\frac{dy}{y^2}
+ \le\mathbb E\left[2+\int_A^B \frac{H'(t)}{rJ(t)}\,dt\right].
+\]
+Indeed $r\lfloor y/r\rfloor\ge y-r$. For the upper bound write $H$ as the integral of its derivative. A point $t$ contributes only for $y\ge rJ(t)\ge t$, and the part below $A$ contributes at most $H(A)/A\le2$.
+
+There are at most $rJ(t)/s$ occupied subtrees. Cauchy's inequality gives $H(t)\le ct-t^2/(rJ(t))$, also between integers by concavity of the right side with $J(t)$ fixed on each interval. Hence $1/(rJ(t))\le(c-z(t))/t$. Using $H'=z+tz'$ gives
+\[
+ \int_A^B\frac{H'(t)}{rJ(t)}\,dt
+ \le S\ln(B/A)+[cz-z^2/2]_{z(A)}^{z(B)}
+ \le S\ln(B/A)+2+2/(s-1).
+\]
+This proves~\eqref{eq:smalltest} since $u+4+2/(s-1)<5$.
+
+For~\eqref{eq:largetest}, at $L+nZ+E$ a uniform sample of $n=\lfloor t\rfloor$ leaves in one uniform $R$-block gives scaled success at least $2n-n(n-1)/(R-1)$. No order can inspect more than $n$ leaves, so $\mathbb E z(t)\ge 2u-2/A-B/R$. Jensen's inequality and monotonicity of $g$ above $c/2$ prove the bound.
+
+\emph{Consequences for messages.}
+If $o(d)$ distributions suffice, among the exponents in the upper half of the depth range some message occurs a diverging number of times. The extreme sizes in that class satisfy $r\to\infty$ and $R/r\to\infty$. Take $s=A=r$ and $B=\sqrt{rR}$. A fixed guarantee $u>3/4$ along any subsequence (reduced to $81/100$ if necessary) would imply $u\le2u(2-2u)$ by the two tests, a contradiction.
+
+With randomized messages we can use the same test for binary string guessing with known history~\cite[Sec.~8.2]{advice}. Fix $u$ in the stated test range. Since $4u(1-u)<u$, choose a sufficiently large fixed starting size $s$, a sufficiently large fixed ratio $B/A$, and then a sufficiently large fixed spacing factor between consecutive retained sizes, so the two expectations differ by a fixed positive gap across every cut. Indeed at a cut take $A$ to be the last size on the left, and use the first size on the right as a lower bound on $R$ in~\eqref{eq:largetest}. The spacing can be a fixed power of 64, leaving $\Theta_u(d)$ sizes. For example at $u=4/5$, $s=512$, $B/A=2^{128}$ and spacing $2^{138}$ suffice. The two bounds are above $0.74$ and below $0.66$, respectively.
+
+Keep $2^\ell$ of these sizes, where $\ell=\log_2 d-O_u(1)$, and index them in order by a uniform binary string. Given the message and shared coins, the receiver can sample the precommitted order without seeing the tree. Given also a prefix of the index, use the cut between its two possible next-bit classes. If $a$ is the midpoint of the separated bounds, guess the left class with probability $1/2+(S-a)/4$. This guesses each next bit with error at most $1/2-\eta_u$ for some $\eta_u>0$. Conditional on the shared coins the index still has entropy $\ell$. Given the message as well, its entropy is at most $\ell h_2(1/2-\eta_u)$ by the chain rule, where $h_2$ is binary entropy. Indeed the optimal bit predictor has at most the stated error, and its error indicator determines the bit given the prediction. The message therefore carries at least $\ell(1-h_2(1/2-\eta_u))$ bits. This proves the second claim.
+
+\emph{Approaching the threshold.}
+Fix a permitted size $s$. We give a single distribution for all $r\ge s$ with ratio at least $3/4-3/s$. Visit the $s$-leaf groups in index order XOR a uniform index, taking exactly half of each group. Within groups use the sampling rule of Theorem~\ref{thm:scale} with size $s$, including the special first seven probes only in the first group. The order is independent of $r$. Each $r$-block is visited contiguously, since XOR preserves aligned groups. On the first descent the executor learns where to save the block root. Restore that root for each further descent in the block after the seven probes. This costs at most $E$ in small steps throughout the pass. Append any enumeration of the remaining leaves.
+
+For $t\ge7$ completed inspections in the pass, success scaled by $N$ is at least $3t/2-1$. Indeed a group sampled to fraction $v\le1/2$ contributes $sf(v)\ge3sv/2$ for a pair within it, with loss at most one in the first group by the seven-probe continuation bound. Each group has uniform rank. For marks in different groups the same bound follows by averaging $f$ of their two fractions, using independent samples conditional on the ranks and uniform individual marginals.
+
+Before two block entries are affordable, the first seven probes obey the same table as before. If the budget after $L$ permits $t+1$ final paths for $7\le t<r/2$, then $t$ inspections fit, and the scaled optimum is at most $2(t+1)$. For $t\ge s/2$ the preceding bound suffices. For $7\le t\le s/2$ use the stronger lower bound
+\[
+ s-(s-13)\frac{(s-t)(s-t-1)}{(s-7)(s-8)}.
+\]
+This also bounds the case of different groups from below since then the score is $2t$. By concavity it suffices to compare with $2(t+1)(3/4-3/s)$ at seven and $s/2$, where the bounds $13$ and $3s/4-1$ suffice. After the first quota fits and before the next entry the scaled optimum is at most $r$.
+
+At budget $jL+yrZ$ as before with $2\le j\le M$, the scaled optimum is at most $r\max(j-1,\min(j,2y))$. A uniform pair in one uniform block gives the block bound, and with $j$ entries the union bound gives $2yr$. At least $r\max((j-1)/2,\min(j/2,y))-1$ inspections fit. Thus the scaled loss from three quarters of the upper bound is at most $5/2$, sufficient since the upper bound is at least $r$. After the pass the score is at least $3N/4-1$.
+
+Finally choose $s$ with index $\min(2^{b(d)}-1,|{\cal R}_d|-1)$ starting at zero. Then $s\to\infty$. Use a separate message and Theorem~\ref{thm:scale} for each smaller size and one common message for all the others.
+\end{proof}
+
+The approach to $3/4$ allows arbitrarily slowly growing advice. Whether a fixed number of messages achieves the same limit on this entire family remains open. These bounds concern advance selection of orders. The observations used to execute such an order can instead guide its selection in the adaptive model.
+
 \paragraph{Scope of the replay bound.}
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
 
@@ -1086,7 +1264,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}\label{sec:repro}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. Run \texttt{python snapshot\_four\_leaf.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a8657ec0527bda6dc735acdad302ff9b89d4758f}{revision \texttt{a8657ec}} for Theorem~\ref{thm:four}. Run \texttt{python -I -S audit/verify\_eight.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/21e9070923c94d3c3413ed4bb0484801097c921b}{revision \texttt{21e9070}} for Theorem~\ref{thm:eight}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a5ea5fb0f135f1a8a74022466c159ca5d0fae96c}{revision \texttt{a5ea5fb}} run \path{snapshot_blocks.py} for the block policy and \texttt{python -I -S audit/verify\_depth.py} for Theorem~\ref{thm:depth}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674}{revision \texttt{39e21be}} run \texttt{python -I -S audit/verify\_sixteen.py} with \path{audit/sixteen.json} for Theorem~\ref{thm:sixteen} and \path{snapshot_advice.py} for the policies. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. Run \texttt{python snapshot\_four\_leaf.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a8657ec0527bda6dc735acdad302ff9b89d4758f}{revision \texttt{a8657ec}} for Theorem~\ref{thm:four}. Run \texttt{python -I -S audit/verify\_eight.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/21e9070923c94d3c3413ed4bb0484801097c921b}{revision \texttt{21e9070}} for Theorem~\ref{thm:eight}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a5ea5fb0f135f1a8a74022466c159ca5d0fae96c}{revision \texttt{a5ea5fb}} run \path{snapshot_blocks.py} for the block policy and \texttt{python -I -S audit/verify\_depth.py} for Theorem~\ref{thm:depth}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674}{revision \texttt{39e21be}} run \texttt{python -I -S audit/verify\_sixteen.py} with \path{audit/sixteen.json} for Theorem~\ref{thm:sixteen} and \path{snapshot_advice.py} for the policies. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/db2629f6a30b8939d209ef9db77b3b6f98ed7fba}{revision \texttt{db2629f}} run \texttt{python -I -S audit/verify\_scale.py} for the finite checks of Theorems~\ref{thm:scale} and~\ref{thm:threshold} and \path{snapshot_scale.py} for the three-slot demonstration. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -1133,6 +1311,7 @@ Fixing a choice tape is an instance of program specialization~\cite{jones1993}. 
 \bibitem{yan} Q. Yan. \emph{Mechanism Design via Correlation Gap}. arXiv:1008.1843v2, 2010. \url{https://arxiv.org/abs/1008.1843v2}.
 \bibitem{advice} J. W. Mikkelsen. \emph{Randomization can be as helpful as a glimpse of the future in online computation}. arXiv:1511.05886v2, 2016. \url{https://arxiv.org/abs/1511.05886v2}.
 \bibitem{unknowncapacity} Y. Disser, M. Klimm, N. Megow, and S. Stiller. \emph{Packing a Knapsack of Unknown Capacity}. arXiv:1307.2806v1, 2013. \url{https://arxiv.org/abs/1307.2806v1}.
+\bibitem{treasure} A. Miller and A. Pelc. \emph{Tradeoffs Between Cost and Information for Rendezvous and Treasure Hunt}. arXiv:1506.07952v1, 2015. \url{https://arxiv.org/abs/1506.07952v1}.
 \bibitem{continuization} Y. Disser, M. Klimm, K. Schewior, and D. Weckbecker. \emph{Incremental Maximization via Continuization}. arXiv:2305.01310v1, 2023. \url{https://arxiv.org/abs/2305.01310v1}.
 \bibitem{incremental} A. Bernstein, Y. Disser, and M. Gro{\ss}. \emph{General Bounds for Incremental Maximization}. arXiv:1705.10253v3, 2018. \url{https://arxiv.org/abs/1705.10253v3}.
 \bibitem{incrementalsubmodular} M. Bienkowski, J. Blikstad, J. Byrka, M. Costa, Y. Disser, and A. Lutz. \emph{Incremental Submodular Maximization: Better Than Greedy}. arXiv:2606.28558v1, 2026. \url{https://arxiv.org/abs/2606.28558v1}.

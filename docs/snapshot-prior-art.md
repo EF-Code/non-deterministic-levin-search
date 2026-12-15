@@ -298,3 +298,36 @@ python -m unittest discover -s tests -p test_sixteen.py
 * During discovery we optimized flows between symmetry classes of inspected sets, treating a unit flow as a mixture of paths that add one leaf at a time. We split regions when different length comparisons conflicted and recovered integer weights for feasible strategies. The published checks use exact arithmetic and do not require the exploratory optimizer.
 
 **Literature comparison.** [Mikkelsen, Definition 1 and the discussion following it](https://arxiv.org/abs/1511.05886v2) describes how advice strings partition inputs and select algorithms. Here a deterministic message about lengths selects a randomized order before any private randomness. [Disser, Klimm, Megow and Stiller](https://arxiv.org/abs/1307.2806v1) fix item orders for a knapsack of unknown capacity. Their process can discard an item that fails to fit. Here inspections share path costs and a deadline truncates the execution. [Angelopoulos and Lidbetter](https://arxiv.org/abs/1908.02132v1) allow expanding search to resume from visited points and compare search time for one point to its distance from the root. The present benchmark compares probabilities of hitting either of two marks across all deadlines. These distinctions identify the claim to check for priority. They do not establish novelty or replace independent review.
+
+### How advice grows with depth
+
+Theorems 21 and 22 of the [working paper](../manuscript.pdf) use complete binary trees with two fixed hidden marks. The binary depth is $d$. Unary paths give each level a prescribed traversal cost. Entering a block is so expensive that the searcher can inspect all the leaves of that block before it can afford a second entrance. A message may describe the path lengths. Neither party knows where the marks are.
+
+The benchmark knows both the tree and the deadline and maximizes the minimum hit probability over placements. A single policy must achieve the stated fraction of that optimum at **every** deadline. For example, if the optimum is 20%, the 80% requirement means at least 16% success. The order of first inspections must be drawn before the traversal. Execution can use measured costs to decide where to save a configuration.
+
+| Information available for choosing the order | Result on this family |
+| --- | --- |
+| A deterministic message selecting a distribution | Exactly $\lceil\log_2(1+\lfloor(d-10)/6\rfloor)\rceil$ bits to attain 80% with at least three slots |
+| A randomized message, even with shared coins | Any fixed improvement over 75% requires $\Omega(\log d)$ bits |
+| An arbitrarily slowly diverging bit budget | Three slots suffice to approach 75% |
+| The observed arities during traversal | Three slots and zero advice attain 81%, even against the unlimited-slot optimum |
+
+For example, there are two possible block sizes at depth 16 and ten at depth 64. The corresponding exact deterministic costs are one bit and four bits. The lower bounds allow unlimited snapshot storage. The three-slot strategies keep the block root and use two other slots during the first seven inspections. Ordinary bookkeeping and random bits are free in this model.
+
+**Why the threshold is 75%.** Count how often a prefix hits a uniform pair in a uniform small subtree. Scale that probability by the number of leaves and divide by prefix length. Call the result $z$. If the actual block is large, the early deadlines require an average $z$ close to at least $2u$ for a target ratio $u$. If the actual blocks are small, the deadlines after successive block entrances require a large number of hits per entrance. The paper converts this condition into a lower bound of approximately $u$ on the average of $z(2-z)$ with respect to logarithmic prefix length. Concavity then requires $u\le 4u(1-u)$ for widely separated sizes sharing a distribution. For positive $u$ this gives $u\le 3/4$.
+
+For randomized messages the same statistic distinguishes two ranges of sizes separated by a fixed factor. Applied at successive binary cuts, this recovers each bit of the size index with an advantage over guessing given the preceding bits. The entropy argument uses this advantage to lower-bound the message length. In the other direction one common order samples half of each aligned group. Individual messages handle the smallest blocks. The group size can thus grow as slowly as the advice budget permits. The limit with a fixed number of messages remains open.
+
+#### Checking the construction
+
+```sh
+python -I -S audit/verify_scale.py
+python snapshot_scale.py
+python -m unittest discover -s tests -p test_scale.py
+```
+
+* The [exact calculation](../audit/verify_scale.py) enumerates 1,198 distinct cost and pair-count profiles for one through seven leaves. The minimum certified early ratio is 9/11. It also checks the two-deadline contradiction and the numerical example in the entropy proof.
+* The [simulator](../snapshot_scale.py) charges each unary chain in full and reveals its length after traversal. At depth 16 the advised and adaptive runs with the same seed inspect 39,296 leaves for size 512 and 39,320 for size 32,768. The common order inspects the same 32,768 leaves in the same sequence on both trees. These runs stop at the end of the first pass on an all-reject trace.
+* The [tests](../tests/test_scale.py) independently enumerate representative leaf sets under child swaps, count pair hits, verify replay costs and stop on actual flags. The asymptotic bounds rely on the proofs in the paper.
+
+**Prior work.** [Mikkelsen, §8.2 and Theorem 9](https://arxiv.org/abs/1511.05886v2) gives the randomized lower bound for string guessing with known history. The problem-specific step here is obtaining a predictor from deadline guarantees using a statistic of an inspection order. In [Miller and Pelc, §1](https://arxiv.org/abs/1506.07952v1) the oracle knows the treasure node. In [Pelc and Yadav](https://arxiv.org/abs/1811.06823v2) the oracle knows the treasure position and the terrain. The block-size message here is independent of the placement, and the objective compares success probabilities at all deadlines. This comparison leaves historical priority open.
