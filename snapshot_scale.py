@@ -144,6 +144,66 @@ def probe(sim, depth, rng, advice=None):
                 return
 
 
+def common_order(depth, group_log, rng):
+    """One pass independent of the true block size. Yield paths by group."""
+    if group_log not in levels(depth):
+        raise ValueError('invalid group size')
+    size = 1 << group_log
+    count = 1 << (depth-group_log)
+    offset = rng.randrange(count)
+    for rank in range(count):
+        base = (offset ^ rank)*size
+        seen = set()
+        if not rank:
+            local = rng.randrange(size//64)*64
+            for path in initial_paths(rng):
+                leaf = local + int(path, 2)
+                seen.add(leaf)
+                yield base+leaf
+        while len(seen) < size//2:
+            leaf = rng.randrange(size)
+            if leaf not in seen:
+                seen.add(leaf)
+                yield base+leaf
+
+
+def common_probe(sim, depth, group_log, rng):
+    """Replay the same order for every block size at least the group size.
+
+    The first long edge tells the executor where to save a configuration.
+    The order generator never sees a length or the state of the executor.
+    """
+    from itertools import islice
+    order = common_order(depth, group_log, rng)
+    seven = [format(x, f'0{depth}b') for x in islice(order, 7)]
+    block = None
+    for i, bit in enumerate(seven[0][:-6], 1):
+        if sim.step(bit) > 1 and block is None:
+            if depth-i < group_log:
+                raise ValueError('group exceeds block')
+            block = seven[0][:i]
+            sim.save(0)
+    for path in probe_seven(sim, [x[-6:] for x in seven]):
+        yield int(seven[0][:-6]+path, 2), sim.steps
+        if sim.accepted():
+            return
+    for leaf in order:
+        path = format(leaf, f'0{depth}b')
+        changed = not path.startswith(block)
+        sim.restore(0, drop=changed)
+        if changed:
+            sim.reset()
+            block = path[:len(block)]
+            for bit in block:
+                sim.step(bit)
+            sim.save(0)
+        for bit in path[len(block):]:
+            sim.step(bit)
+        yield leaf, sim.steps
+        if sim.accepted():
+            return
+
+
 if __name__ == '__main__':
     depth = 16
     for index, exponent in enumerate(levels(depth)):
@@ -153,3 +213,8 @@ if __name__ == '__main__':
             trace = list(probe(sim, depth, Random(0), code))
             print(f'block={1 << exponent}  advice={code}  probes={len(trace)}'
                   f'  slots={sim.peak}  work={sim.steps}')
+
+        sim = WeightedReplay(costs)
+        trace = list(common_probe(sim, depth, 9, Random(0)))
+        print(f'block={1 << exponent}  common order  probes={len(trace)}'
+              f'  slots={sim.peak}  work={sim.steps}')

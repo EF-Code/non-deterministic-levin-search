@@ -4,8 +4,9 @@ from itertools import combinations
 from random import Random
 import unittest
 
-from audit.verify_scale import ORDERS, TARGET, plan, verify_constants, verify_limit, verify_prefix
-from snapshot_scale import WeightedReplay, lengths, levels, probe, probe_seven
+from audit.verify_scale import ORDERS, TARGET, plan, verify_constants, verify_threshold, verify_prefix
+from snapshot_scale import (WeightedReplay, common_order, common_probe, lengths,
+                            levels, probe, probe_seven)
 
 
 class ScaleTests(unittest.TestCase):
@@ -15,9 +16,9 @@ class ScaleTests(unittest.TestCase):
         self.assertEqual(min(row[3] for row in rows), F(9, 11))
         self.assertEqual(rows[-1][-1], F(13, 2))
         later, joint = verify_constants()
-        lo, hi = verify_limit()
-        self.assertLess(lo, hi)
-        self.assertLess(hi, F(79, 100))
+        lo, hi = verify_threshold()
+        self.assertGreater(lo, F(74, 100))
+        self.assertLess(hi, F(66, 100))
         self.assertGreater(later, TARGET)
         self.assertLess(joint, F(4, 5))
 
@@ -61,6 +62,34 @@ class ScaleTests(unittest.TestCase):
                 for j in [0, 6, 7, quota, len(run)-1]:
                     sim = WeightedReplay(costs, (run[j][0],))
                     self.assertEqual(list(probe(sim, d, Random(42))), run[:j+1])
+
+    def test_common_order(self):
+        depth = 16
+        expected = list(common_order(depth, 9, Random(314)))
+        self.assertEqual(len(set(expected)), 1 << (depth-1))
+        for exponent in levels(depth):
+            costs = lengths(depth, exponent)
+            sim = WeightedReplay(costs)
+            trace = list(common_probe(sim, depth, 9, Random(314)))
+            self.assertEqual([x for x, _ in trace], expected)
+            blocks = set()
+            for n, (leaf, work) in enumerate(trace, 1):
+                blocks.add(leaf >> exponent)
+                self.assertEqual(len(blocks), 1+((n-1) >> (exponent-1)))
+                extra = work - len(blocks)*max(costs) - n*costs[-1]
+                self.assertTrue(0 <= extra <= costs[-1]//4)
+            self.assertEqual(sim.peak, 3)
+            sim = WeightedReplay(costs, [expected[256]])
+            self.assertEqual(list(common_probe(sim, depth, 9, Random(314))), trace[:257])
+
+    def test_half_quota_pair_bound(self):
+        for size in (512, 32768):
+            for n in range(7, size//2+1):
+                miss = F((size-13)*(size-n)*(size-n-1),
+                         size*(size-7)*(size-8))
+                self.assertGreaterEqual(size*(1-miss), F(3, 2)*n-1)
+                self.assertGreaterEqual(size*(1-miss),
+                                        2*(n+1)*(F(3, 4)-F(3, size)))
 
     def test_separating_deadlines(self):
         # No continuous estimates here. Count collisions with a random

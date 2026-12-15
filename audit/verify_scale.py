@@ -105,25 +105,6 @@ def verify_prefix():
         yield j, len(profiles(6, j)), len(by_price), min(ratios), score
 
 
-def log_bounds(x, terms=20):
-    """Bound log(x) by the atanh series and a geometric tail for x >= 1."""
-    if x < 1:
-        raise ValueError(x)
-    t = (x-1)/(x+1)
-    lower = 2*sum(t**(2*i+1)/(2*i+1) for i in range(terms))
-    return lower, lower + 2*t**(2*terms+1)/((2*terms+1)*(1-t*t))
-
-
-def verify_limit():
-    bracket = F(7879268156, 10**10), F(7879268157, 10**10)
-    for i, u in enumerate(bracket):
-        a = 2*(1-u)
-        lower, upper = log_bounds(1/a)
-        if not (a*(1+lower) > u if i == 0 else a*(1+upper) < u):
-            raise ArithmeticError(u)
-    return bracket
-
-
 def verify_constants():
     r = 512
     p = F(3, 5)
@@ -131,16 +112,24 @@ def verify_constants():
     smallest = p - F(1, r)
     if smallest*(2-smallest) < ideal or ideal-F(5, r) < TARGET:
         raise ArithmeticError('insufficient quota margin')
-    # If both guarantees were at least 4/5, integrate the second-moment
-    # bound above h. The resulting upper estimate must lie below 4/5.
-    h = F(2, 5)
-    a = 2*(1-F(4, 5)) + F(1, 64)
-    if log_bounds(1/h)[1] >= F(93, 100):
-        raise ArithmeticError('log bound')
-    limit = h + a*F(93, 100) + (1+a)*(1/h-1)/r + F(1, 4*(r-1))
+    # Bound E[min(X/r, 2/3)^2] at the larger tree's single deadline.
+    moment = 2*(F(2, 3)+F(1, r))*(1-F(4, 5)*(1-F(1, 128))) + F(1, r)
+    limit = F(4, 9) + F(5, 4)*moment + F(1, 4*(r-1))
     if limit >= F(4, 5):
         raise ArithmeticError(limit)
     return ideal-F(5, r), limit
+
+
+def verify_threshold():
+    # A concrete pair of distinguishable ranges for the entropy bound.
+    # log(2) >= 2/3 by the midpoint bound for the integral of 1/x.
+    u = F(4, 5)
+    lower = u - 5/(128*F(2, 3))
+    z = 2*u - F(2, 512) - F(1, 1024)
+    upper = z*(2+F(1, 511)-z)
+    if not upper < F(66, 100) < F(74, 100) < lower:
+        raise ArithmeticError((lower, upper))
+    return lower, upper
 
 
 if __name__ == '__main__':
@@ -148,4 +137,4 @@ if __name__ == '__main__':
     for row in verify_prefix():
         print(*row)
     print('Later lower bound and contradiction estimate', *verify_constants())
-    print('Limiting root bracket', *map(float, verify_limit()))
+    print('Lower and upper test scores at 80%', *verify_threshold())
