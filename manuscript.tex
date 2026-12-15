@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. For the lower bound we construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For $m$ marks on this family we determine the leading deadlines under uniform and worst-case placement for fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ a symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines. Attaining optimal success at any fixed positive time after the stem strictly increases the mean. For two hidden marks we compare one policy with the best worst-placement success probability at each deadline. On sixteen leaves with eight slots the sharp worst case over level lengths is about $0.87826$. Selecting a randomized order in advance requires exactly two bits about the lengths to attain this guarantee. On a depth-$d$ family, precommitted orders can approach $75\%$ with arbitrarily slowly growing advice. Beating this by a fixed margin requires $\Omega(\log d)$ bits even with shared coins and unlimited storage. An adaptive search attains $81\%$ with three snapshots and no advice. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On 64 six-bit targets, increasing the slot budget from zero to two reduces total virtual machine transitions from 290,637 to 141,005.
+How much deterministic replay is unavoidable when a searcher can retain only $k$ configurations of a nondeterministic computation? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$ for fixed $k$. We construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. A uniformly hidden goal gives the same exponent in expectation. For $m$ marks on this family we determine the leading deadlines under uniform and worst-case placement for fixed $k\ge1$. With two slots, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ a symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines. Attaining optimal success at any fixed positive time after the stem strictly increases the mean. For two marks we compare one policy with the best worst-placement success probability at each deadline. On sixteen leaves with eight slots the sharp worst case over level lengths is about $0.87826$. Selecting a randomized order in advance requires exactly two bits about the lengths to attain this guarantee. On a depth-$d$ family the optimal advantage over $75\%$ with $m$ preselected order distributions is $2^{-\Theta(d/m)}$ for $m\le d$. One advice bit with shared coins eventually beats every fixed number with private coins. Adaptive search attains $81\%$ with three snapshots and no advice. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On 64 six-bit targets, increasing the slot budget from zero to two reduces total virtual machine transitions from 290,637 to 141,005.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -1158,7 +1158,158 @@ At budget $jL+yrZ$ as before with $2\le j\le M$, the scaled optimum is at most $
 Finally choose $s$ with index $\min(2^{b(d)}-1,|{\cal R}_d|-1)$ starting at zero. Then $s\to\infty$. Use a separate message and Theorem~\ref{thm:scale} for each smaller size and one common message for all the others.
 \end{proof}
 
-The approach to $3/4$ allows arbitrarily slowly growing advice. Whether a fixed number of messages achieves the same limit on this entire family remains open. These bounds concern advance selection of orders. The observations used to execute such an order can instead guide its selection in the adaptive model.
+\subsection{Zero advice and the finite-depth advantage}\label{sec:finite}
+
+We can remove even the slowly growing advice in Theorem~\ref{thm:threshold}. The obstacle for a fixed group size is a deadline just before the next inspection. A random change in just the first quota keeps the group boundaries from coinciding in every run.
+
+Let $V_m(d)$ be the best simultaneous ratio on the whole family when a deterministic message selects from $m$ laws on permutations. The slot budget is any $k\ge3$. The lower constructions below compare against unlimited storage, and the impossibility arguments still hold with unlimited storage for the searcher.
+
+\begin{theorem}\label{thm:finite}
+For absolute positive constants $c,C$ and all $m\ge1$,
+\[
+ 2^{-21-d/m} \ \le\ V_m(d)-3/4\ \le\ C2^{-c d/m}.
+\]
+In particular one precommitted law with zero advice attains strictly more than $3/4$ at every finite depth and the optimal advantage decays exponentially in $d$. For $0<\epsilon\le 1/20$, the number of deterministic advice bits needed to attain $3/4+\epsilon$ is
+\[
+ \max\{0,\log_2 d-\log_2\log_2(1/\epsilon)\}+O(1).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Common estimates.}
+Measure success in units of $1/N$. For any interval of permitted sizes $s\le r\le R$, visit $s$-leaf groups in XOR order as before, using the special first seven probes and then uniform sampling within groups. Quotas depend on rank and coins independent of the XOR offset and of the sampling. Save the true block root as in Theorem~\ref{thm:threshold}. For a prescribed prefix with counts $q_i$ at successive group ranks, put
+\[
+ F(q)=2q-q^2/s,\qquad
+ G(q)=s-(s-13)(s-q)(s-q-1)/((s-7)(s-8)).
+\]
+The scaled score after at least seven probes is at least $\sum_i F(q_i)$ with the first term replaced by $\min(F(q_1),G(q_1))$. This follows from the within-group and split-pair estimates in Theorem~\ref{thm:scale}. In particular $G\ge F-1$. These bounds apply conditional on quotas, using only prefixes guaranteed to fit independently of the random leaf labels.
+
+For a deadline $B\ge L$ put $j=\min(M,\lfloor B/L\rfloor)$, $n=\lfloor(B-jL)/Z\rfloor$ and $x=\min(1,n/(jr))$. The first $j-1$ block quotas fit. So do the first $n-1$ probes if contained in the first $j$ blocks, since $E<Z$. The optimum is at most
+\[
+ \max\{(j-1)r,U\},\qquad
+ U=\min\{2n,jr,jr[f(x)+x(1-x)/(r-1)]\}.                         \tag{C}
+\]
+Use a uniform pair in one uniform block and distinguish fewer than $j$ entries from $j$ entries. For the latter case apply concavity to the exact hit probability $f(v)+v(1-v)/(r-1)$ at sampling fraction $v$. At $j=1$, $n\le7$ use the early table directly, including the possibility of zero success. At $j>1$ and $n\le7$ the first term dominates.
+
+\emph{A shifted first quota.}
+Write $h=s/2$, $a=3s/256$. Use $h+D$ probes in the first group, where $D=a$ with probability $33/64$ and $D=-a$ otherwise. Every subsequent group gets $h$. Upon completing any $b\ge1$ block quotas the expected score is at least $3br/4$. Indeed the excess in the first $F$ term over $3s/4$ has mean
+\[
+ \mathbb E D-a^2/s=15s/65536.
+\]
+This covers the loss of one for $s\ge32768$. For $s=512$ direct substitution gives $G\ge F$ at both 250 and 262.
+
+For $s/4\le t\le jr/2-a$ the expected scaled score at exactly $t$ probes is at least
+\[
+                 3(t+1)/2+s/2048.                           \tag{D}
+\]
+To see this, subtract $3t/2$. From $s/4$ to $h-a$ the remaining score is at least $t(h-t)/s-1$, which suffices at both endpoints by concavity. Once both initial quotas are complete the mean contribution of the first $F$ term after subtraction is $-a/64-a^2/s$. Allow one additional unit of loss for $s>512$. A final partial group with $v$ probes contributes $v(h-v)/s$. The two possible residues $v$ modulo $h$ differ by $2a$ around the circle. The weighted average is piecewise concave, hence minimized at a wrap point, giving at least $(31/64)2a(h-2a)/s$. Together these terms give at least $5337s/1048576$ before the possible loss of one. This suffices for (D). Between $h-a$ and $h+a$ the conditional lower bounds are concave for each sign, so the two endpoint checks suffice.
+
+\emph{An interval of sizes.}
+With probability $w=2^{-16}s/R$ replace the shifted pass by a pass taking every leaf of each group in the same sampling order. We claim a ratio $3/4+w/32$. For the first term of (C), the completed quotas give at least $(3/4+w/4)(j-1)r$. For $U$, consider $n\ge8$.
+
+If $t=n-1\le s/4$, both passes give at least $8(t+1)/5$ by concavity of the first-group bounds at seven and $s/4$. If $s/4<t\le jr/2-a$, (D) gives $3U/4+s/2048$. For $j\le4$ this absorbs the mixture loss since $(1+1/32)wU\le(33/32)4s/65536$. For $j\ge5$ the full pass already gives $(j-1)r\ge4U/5$.
+
+If $t>jr/2-a$ and $n\le4jr/5$, use (D) at $jr/2-a$. This gives at least $(3/4-9/512)jr$, whereas $U\le(24/25+1/(4(r-1)))jr$. The claimed ratio follows even discarding the full pass. Finally, for $n>4jr/5$ the shifted pass completes $j$ quotas. The full pass guarantees at least $\min(n-1,jr)$ by the uniform marginal of each individual leaf, hence at least $0.79jr$. This proves the claim. Beyond a pass append any enumeration of the remaining leaves.
+
+Partition the ordered list of sizes into $m$ consecutive parts of nearly equal cardinality, omitting empty parts. Each part has $R/s\le 2^{d/m}$ by the six-level spacing. This proves the lower bound.
+
+\emph{An upper bound from two trees.}
+We show that a law attaining $u$ on $r<R$ satisfies
+\[
+ u\le 3/4+3\bigl(1/r+(r/R)^{1/4}\bigr).                       \tag{E}
+\]
+Use the uniform pair prior in a uniform $r$-block on both trees. For each permutation use $H(n),J(n),T_j$ from Theorem~\ref{thm:threshold} with $s=r$. For $0<h\le N$ let $t$ be the first integer with $H(t)\ge h$, and $y=rJ(t)$. Then $H(T_j)\ge h$ exactly when $jr\ge y$. With $\alpha=1+1/(2(r-1))$, write $t'=\alpha t$ and $y'=\alpha^2 y$. Cauchy's inequality gives
+\[
+ h\le2t'-t'^2/y'.
+\]
+Put $p=4/3$, $D=r^{3/4}R^{1/4}$ and $w(v)=\min(1,(D/v)^p)$ for positive $v$. Pointwise,
+\[
+ 2w(t')+w(y'/2)\le3w(2h/3).                                  \tag{F}
+\]
+Indeed for $z=h/t'\in[0,2]$, $2h/y'\le2z(2-z)$. The maximum of $2z^p+[2z(2-z)]^p$ is $3(3/2)^p$. For $z\ge1$ the derivative has the sign of $1-2(z-1)[2(2-z)]^{1/3}$. The subtracted term increases up to $7/4$ and decreases thereafter, and equals one at $3/2$. Comparing $3/2$ and 2 proves the maximum since the function increases below one. This gives (F) when $2h/3>D$, and otherwise the cap suffices.
+
+Integrate (F) in $h$ and average. Let $X$ have survival function $w$, so $\mathbb E X=4D$. The right side integrates to at most $18D$. The two left integrals without their coefficients are the expectations of
+\[
+ H(\lfloor X/\alpha\rfloor),\qquad
+ H(T_{\lfloor 2X/(\alpha^2 r)\rfloor}),
+\]
+using independent $X$, capping indices at their maxima and setting $T_0=0$. For $X\le R$ their conditional means are at least
+\[
+ u(2X/\alpha-2-X^2/R),\qquad u(2X/\alpha^2-r).
+\]
+The first bound uses the uniform sample on the $R$ tree at $L+\lfloor X/\alpha\rfloor Z+E$, the second the full-block deadlines on the $r$ tree. Since $R\le N/2$, the second index needs no cap here. Now $\mathbb E[X\,\mathbf 1_{X>R}]=4D(D/R)^{1/3}$ and $\mathbb E[X^2\mathbf 1_{X\le R}]\le2DR(D/R)^{1/3}$. Thus
+\[
+ 18D\ge24Du-24D/r-4-r-28D(D/R)^{1/3},
+\]
+which implies (E).
+
+Among the permitted exponents in $[d/2,d)$ some message covers two separated by at least $d/(2m)-12$ when $d/m$ is sufficiently large. Apply (E) to this pair. For bounded $d/m$ increase the absolute constant. Inverting the two estimates gives the stated bit count for sufficiently small $\epsilon$. For the remaining fixed range use Theorem~\ref{thm:scale} for the upper bound.
+\end{proof}
+
+\subsection{One shared-coin bit beats every fixed private alphabet}\label{sec:public}
+
+The sender may now randomize its message. With private coins the sender and searcher randomize independently. With public coins they also have a common random tape independent of the tree and placement. The marks are fixed before these coins are drawn. The order must still be drawn before traversal.
+
+\begin{theorem}\label{thm:coins}
+Let $\Delta$ denote the optimal simultaneous ratio minus $3/4$ on the same family. As $d\to\infty$, for each fixed alphabet size $m\ge2$,
+\[
+ \Delta_{\rm private}(m)
+   = O_m\bigl((\log d/d)^{1/(m-1)}\bigr),\qquad
+ \Delta_{\rm public}(m)=O_m(1/\log d).
+\]
+With just two messages,
+\[
+ \Delta_{\rm public}(2)=
+ \Omega\bigl(1/((\log d)^2\log\log d)\bigr).
+\]
+In particular one public-coin bit eventually outperforms every fixed number of private-coin bits. Three snapshots suffice for this construction.
+\end{theorem}
+
+\begin{proof}
+\emph{Private coins.}
+For each size let $P_r$ be its law on messages. Conditional on a message the order law is independent of the tree. If $\|P_r-P_R\|_{\rm TV}\le\delta$, the proof of (E) works with $u$ replaced by $u-2\delta$. Indeed one can use the order law for $r$ throughout. At the large-tree test the score $H(n)$ lies in $[0,2n]$ and the comparator $2n-n(n-1)/(R-1)$ is at least $n$, so changing laws loses at most $2\delta$ of the comparator.
+
+Retain $\Theta(d/\log d)$ exponents above $d/2$ spaced at least $8\log_2 d$ apart. Among their message vectors two have total variation distance $O_m((\log d/d)^{1/(m-1)})$, by gridding the first $m-1$ coordinates into equal intervals with fewer grid boxes than vectors. For this pair $(r/R)^{1/4}\le d^{-2}$. Equation (E) proves the private bound.
+
+\emph{Public upper bound.}
+Use the tests~\eqref{eq:smalltest}--\eqref{eq:largetest} with a common $s$ equal to the smallest retained size, taking $B=dA$ at each cut $A$ between consecutive retained sizes. For guarantee $u=3/4+\epsilon\le81/100$ the expected statistic on the left is at least $3/4+\epsilon-O(1/\log d)$. On the right it is at most $4u(1-u)+O(1/d)\le3/4-2\epsilon+O(1/d)$. Larger fixed guarantees are already excluded eventually by Theorem~\ref{thm:threshold}.
+
+For $n$ retained sizes index rows and columns from one to $n$. Column $k$ uses the cut after $n-k$ sizes, taking a constant negative normalized test value $-1/2$ for the empty left side. The comparison sign is positive precisely when the row index plus $k$ is at most $n$. Conditional on all coins, the matrix $S-3/4$ divided by two is a sum of $m$ outer products of bounded vectors, one row indicator and one vector of normalized test values per message. The receiver can calculate all test values on a single sampled order. By the greater-than discrepancy bound of Srinivasan and Yehudayoff~\cite[Theorem]{gt}, there is a distribution on entries under which each such product has absolute correlation $O(1/\log n)$ with the comparison signs. Averaging over coins preserves the bound, while the pointwise signed expectations are at least $\epsilon/2-O(1/\log d)$. This proves the upper estimate.
+
+\emph{A common bit for many comparisons.}
+Let $\ell$ be the smallest power of two at least the bit length of $2d+7$, put $\rho=1/(2\ell)$ and $\eta=\rho/128$. Select the smallest permitted $s$ with $s\rho^2\ge2^{20}$, which exists for large $d$. First consider $r\ge s$. The sender has $a=2\log_2 r$. At each group rank $1\le i\le N/s$ the searcher uses $b_i=2\lfloor\log_2(8is)\rfloor+1$. Both fit in $\ell$ bits. A single transmitted sign yields signs $Y_i$ with
+\[
+ \mathbb E Y_i=\begin{cases}
+ +\rho&8is\ge r,\\
+ -\rho&8is< r.
+ \end{cases}
+\]
+To see this choose a public uniform bit position from the most significant end, a public fair bit $v$ and a public random parity function on prefixes preceding that position (take the inner product modulo two with a uniform mask, then encode as a sign). If the selected bit of $a$ equals $v$, send the parity sign of its prefix. Otherwise send an independent fair sign. If the selected bit of $b_i$ is $1-v$, multiply the message by its prefix sign and $1-2v$. Otherwise output an independent fair sign. Distinct prefixes have zero expected product. Only the first differing position and the correct orientation contribute to the mean. No independence among the $Y_i$ is required.
+
+\emph{Converting comparison bias into success.}
+Set $\lambda=\eta\rho$, so $\lambda s\ge8192$. In the same XOR group order take $Q_i=s(1/2+\eta Y_i)$ leaves per group, integers by the choice of $s$ and $\ell$. Use independent sampling coins as before. We show a guarantee $3/4+\lambda/8$ on $r\ge s$.
+
+After any $b\ge1$ complete block quotas, at most $r/(8s)$ of the $br/s$ groups have negative expected sign. Thus the expected score is at least
+\[
+ br(3/4+3\lambda/4-\eta^2)-1
+\]
+by the formula for $F$. This suffices for the plateau $(j-1)r$ in (C) and for $jr$ when $n\ge0.51jr$, since all $j$ quotas then fit.
+
+As before handle the first seven probes by the table and $7\le t=n-1\le s/4$ by the first-group estimate. For $t>s/4$ and $n<jr/32$ only $j=1$ needs checking, since otherwise $(j-1)r$ dominates. Write $q_i$ for counts at exactly $t$ probes and $q_i^0$ for the same counts with all quotas $s/2$. These probes fit. The score is at least
+\[
+ (3/2)t-\eta\sum_i q_iY_i-1
+\]
+since $q_i\le Q_i$. We have $\sum_i|q_i-q_i^0|\le8\eta t$. Indeed at most $2t/s+1$ nominal groups are used. If the actual last rank is strictly later than the nominal last rank, every deficit relative to the nominal counts is at most $\eta s$. When both last ranks coincide, use the preceding filled ranks and balance their signed differences by the final count. If the actual last rank is earlier, every surplus is at most $\eta s$. Thus the sum of absolute differences is at most twice $\eta s$ times the number of nominal groups. For $t<s/2$ there is only one nominal group and $2\eta s\le8\eta t$. For $t\ge s/2$ use $2t/s+1\le4t/s$.
+
+Every nominal rank here has $8is<r$, since $i\le2t/s+1$, $t<r/32$ and $s<r/8$ imply $s\le r/64$ by the permitted spacing. Thus the expected score is at least $(3/2+\lambda-8\eta^2)t-1$, enough against $2(t+1)$ since $\lambda t\ge2048$. This replacement by a deterministic prefix avoids conditioning the sign bias on the stopping rank.
+
+For $jr/32\le n\le0.45jr$ the score is at least $(3/2-\eta)(n-1)-1$, and $U\le(2-1/32+1/r)n$ by the uniform pair bound $2n-n(n/j-1)/(r-1)$. For $0.45jr<n<0.51jr$ use the first $\lfloor0.45jr\rfloor$ probes and $U\le0.77jr$. Both comparisons give the claimed fraction using $\eta\le1/256$ and $r\ge2^{20}$.
+
+\emph{Covering small sizes.}
+There are $K=\Theta(\log\log d)$ permitted sizes below $s$. With public probability $1/(32K)$ use the comparison scheme. Even if $r<s$, the executor can replay the prescribed order by re-entering blocks as needed. We credit zero for that case. Otherwise publicly guess one of the $K$ small sizes uniformly. Send the bit indicating whether the guess is correct. On a match use Theorem~\ref{thm:scale} at the guessed size, and on a miss use the zero-advice law of Theorem~\ref{thm:finite}. A small size gains at least $(1-1/(32K))0.06/K-0.75/(32K)$ over $3/4$. A large size gains at least $\lambda/(256K)$. This proves the separation.
+\end{proof}
+
+The exact decay rate with shared coins and the best exponent with deterministic selection remain open. These bounds concern orders fixed in advance. Observations used to execute such an order can instead guide its selection in the adaptive model.
 
 \paragraph{Scope of the replay bound.}
 Classical optimal reversal of a trajectory has the same exponent for a prescribed reverse order~\cite[Prop.\ 2]{reversal}. A witness at the end of a unary path, however, takes one forward pass. CHEX allows a choice of leaf order and proves hardness of computing an optimal replay plan for general costs and cache sizes~\cite[Thm.\ 1]{chex}. Here the lower bound counts transitions executed by every plan at fixed $k$. Its application concerns hidden flags on opaque configurations. Extending the lower bound to unrestricted program search would require excluding alternative programs that can compute the witness directly.
@@ -1264,7 +1415,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}\label{sec:repro}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. Run \texttt{python snapshot\_four\_leaf.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a8657ec0527bda6dc735acdad302ff9b89d4758f}{revision \texttt{a8657ec}} for Theorem~\ref{thm:four}. Run \texttt{python -I -S audit/verify\_eight.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/21e9070923c94d3c3413ed4bb0484801097c921b}{revision \texttt{21e9070}} for Theorem~\ref{thm:eight}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a5ea5fb0f135f1a8a74022466c159ca5d0fae96c}{revision \texttt{a5ea5fb}} run \path{snapshot_blocks.py} for the block policy and \texttt{python -I -S audit/verify\_depth.py} for Theorem~\ref{thm:depth}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674}{revision \texttt{39e21be}} run \texttt{python -I -S audit/verify\_sixteen.py} with \path{audit/sixteen.json} for Theorem~\ref{thm:sixteen} and \path{snapshot_advice.py} for the policies. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/db2629f6a30b8939d209ef9db77b3b6f98ed7fba}{revision \texttt{db2629f}} run \texttt{python -I -S audit/verify\_scale.py} for the finite checks of Theorems~\ref{thm:scale} and~\ref{thm:threshold} and \path{snapshot_scale.py} for the three-slot demonstration. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. Run \texttt{python snapshot\_four\_leaf.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a8657ec0527bda6dc735acdad302ff9b89d4758f}{revision \texttt{a8657ec}} for Theorem~\ref{thm:four}. Run \texttt{python -I -S audit/verify\_eight.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/21e9070923c94d3c3413ed4bb0484801097c921b}{revision \texttt{21e9070}} for Theorem~\ref{thm:eight}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a5ea5fb0f135f1a8a74022466c159ca5d0fae96c}{revision \texttt{a5ea5fb}} run \path{snapshot_blocks.py} for the block policy and \texttt{python -I -S audit/verify\_depth.py} for Theorem~\ref{thm:depth}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674}{revision \texttt{39e21be}} run \texttt{python -I -S audit/verify\_sixteen.py} with \path{audit/sixteen.json} for Theorem~\ref{thm:sixteen} and \path{snapshot_advice.py} for the policies. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/db2629f6a30b8939d209ef9db77b3b6f98ed7fba}{revision \texttt{db2629f}} run \texttt{python -I -S audit/verify\_scale.py} for the finite checks of Theorems~\ref{thm:scale} and~\ref{thm:threshold} and \path{snapshot_scale.py} for the three-slot demonstration. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d06542a372797c8bb160c9d1b7edc2bf6ca5b170}{revision \texttt{d06542a}} run \path{audit/verify_threshold.py} and \path{snapshot_threshold.py} for the constants and examples of Theorems~\ref{thm:finite} and~\ref{thm:coins}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -1311,6 +1462,7 @@ Fixing a choice tape is an instance of program specialization~\cite{jones1993}. 
 \bibitem{yan} Q. Yan. \emph{Mechanism Design via Correlation Gap}. arXiv:1008.1843v2, 2010. \url{https://arxiv.org/abs/1008.1843v2}.
 \bibitem{advice} J. W. Mikkelsen. \emph{Randomization can be as helpful as a glimpse of the future in online computation}. arXiv:1511.05886v2, 2016. \url{https://arxiv.org/abs/1511.05886v2}.
 \bibitem{unknowncapacity} Y. Disser, M. Klimm, N. Megow, and S. Stiller. \emph{Packing a Knapsack of Unknown Capacity}. arXiv:1307.2806v1, 2013. \url{https://arxiv.org/abs/1307.2806v1}.
+\bibitem{gt} S. Srinivasan and A. Yehudayoff. \emph{The discrepancy of greater-than}. arXiv:2309.08703v1, 2023. \url{https://arxiv.org/abs/2309.08703v1}
 \bibitem{treasure} A. Miller and A. Pelc. \emph{Tradeoffs Between Cost and Information for Rendezvous and Treasure Hunt}. arXiv:1506.07952v1, 2015. \url{https://arxiv.org/abs/1506.07952v1}.
 \bibitem{continuization} Y. Disser, M. Klimm, K. Schewior, and D. Weckbecker. \emph{Incremental Maximization via Continuization}. arXiv:2305.01310v1, 2023. \url{https://arxiv.org/abs/2305.01310v1}.
 \bibitem{incremental} A. Bernstein, Y. Disser, and M. Gro{\ss}. \emph{General Bounds for Incremental Maximization}. arXiv:1705.10253v3, 2018. \url{https://arxiv.org/abs/1705.10253v3}.
