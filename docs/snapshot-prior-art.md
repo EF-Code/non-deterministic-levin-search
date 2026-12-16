@@ -375,7 +375,7 @@ The [exact checks](../audit/verify_threshold.py) cover the finite constants, the
 Two steps in that proof are worth distinguishing.
 
 * **Pinning, Lemma 4.2.** The authors classify cells by first-probe load and sample within classes so the same chosen set works for many advice strings. Here we choose a row of masks for each comparison position. The table must preserve the comparison bias for every input difference at once. The table argument below uses a separate probability calculation.
-* **Chase and replay, Section 3.4 and Lemma 4.3.** The authors record escapes, store changes to the memory and answer a key using one of several later states. Insertions preserve positive membership, and the game tolerates bounded false positives. The NLUS verifier requires an actual observed mark. Even if the searcher knows which path to follow, an index or edit log cannot supply a saved configuration in the forward-only model. A different model charging for reconstructing snapshots from deltas would need its own proof.
+* **Chase and replay, Section 3.4 and Lemma 4.3.** The authors record escapes, store changes to the memory and answer a key using one of several later states. Insertions preserve positive membership, and the game tolerates bounded false positives. The NLUS verifier requires an actual observed mark. Even if the searcher knows which path to follow, an index or edit log cannot supply a saved configuration in the forward-only model. The [word-oracle analysis](#compressed-histories-and-the-value-of-one-word) treats reconstruction in a separate model.
 
 **How much sharing suffices?** Let $D_d$ be the optimal excess above 75% with one message bit and unrestricted public randomness. The minimum budget for retaining half of $D_d$ is $\Theta(\log\log d)$ shared bits in the worst case. The upper bound adapts [Newman's public-coin sampling argument, discussed by Lalonde, Mande and de Wolf in Theorem 1.5 and Section 3](https://arxiv.org/abs/2107.11806v2). Early deadlines can have exponentially small hit probabilities. Random child swaps bound each conditional pair score by twice the deadline optimum, so sampling controls the ratio even there. The lower bound uses the probabilities of sending a one for each possible seed. Too few seeds force two widely separated block sizes to induce nearly identical laws of seed and message.
 
@@ -404,3 +404,52 @@ The [generator](../snapshot_seeds.py) proposes a reproducible table. The [checke
 The 23 shared bits index a fixed table and the mode, position and orientation choices. The fixed table itself is part of the protocol description. The guarantee from this calculation is at least $3/4+2^{-29}$ of the optimum at each deadline. The example verifies the table inequalities only. The [tests](../tests/test_seeds.py) also compare the transform with direct enumeration on small inputs, reject a bad proposal, check the mean coin budget and replay short prefixes at depth 40.
 
 The dictionary authors describe their Lean verification process in Appendix B. These NLUS checks cover finite statements and implementation behavior. The asymptotic proof awaits independent review and has no Lean verification.
+
+### Compressed histories and the value of one word
+
+[Theorem 26 through Proposition 29](../manuscript.pdf) examine what happens when a searcher can save an arbitrary encoding of past states. The model and costs change from Theorem 1. The topology is public, the $s$-word root vector is zero, and each edge overwrites a single coordinate in cyclic order with a fixed hidden word. A child request returns the overwritten coordinate's new value. Testing a leaf is a separate request. Every request needs the full correct input vector, and failed attempts count. A searcher also pays for each persistent data word it changes.
+
+The budget consists of $ps+b$ data words with $0\le b<s$, including the active vector, plus a specified logarithmic number of control bits for fixed $p$. Local computation is free. The lower bound even lets a searcher propose a vector computed on demand from arbitrary stored data. The proof takes a worst case over hidden labels and a single hidden mark. It would be inappropriate to interpret this as a guarantee about compression of predictable program states.
+
+#### Three comparisons
+
+* **Worst case over trees.** Put $X=(C/(b+1))^{1/p}$. Theorem 26 gives optimal work of order $CX$ for fixed $p$ under its size and word-length hypotheses. A branch search stops replaying early enough to cover each remaining subtree with a stack of displaced words. The stack stores the old coordinate value for each edge, so one undo writes at most one word.
+* **Original nested stems.** For $N=m^p$ leaves and $s\le m/2$, the optimal work is of order $N(1+m/2^b)$ for sufficiently long words. A log of $b$ changes can cover a bottom subtree of height $b$ before another long descent. The replay term halves with each extra word until the linear term dominates.
+* **Stretched stems and private paths.** Stretch each stem by $s=\log_2 m$ and give each original leaf $s-1$ private unary steps before verification. At $(p+1)s-1$ words the optimum is of order $smN$. At $(p+1)s$ words it is of order $sN$. The latter budget holds all $p$ fork vectors and the active vector. The ratio grows with $m$ even though a single additional word is a vanishing fraction of a vector. This compares worst cases at the same public topology and control budget.
+
+In the last two comparisons the sufficient word length is $64(p+1)s\lceil\log_2(C+2)\rceil$ bits. A word grows with the instance. Theorem 26 allows shorter words when $b$ is away from the ends of its range. Fixed-width hardware and smaller words are open cases.
+
+#### Why arbitrary encodings are covered
+
+The proof assigns symbols to edge updates. A vector at depth $t$ depends on exactly the most recent $\min(t,s)$ symbols of its path, plus any unchanged root coordinates. At a cut, keep the symbols needed later as inputs before the corresponding edge is traversed again. Lemma 27 bounds how many such symbols a small memory can support. For independent hidden words, too many would let one encode the word assignment in too few bits. A decoder can read an omitted word from the first valid request that needs it. Until then every request requiring that unknown word must fail. This handles guesses, shared coordinates and several omitted words in the same request.
+
+Lemma 28 converts this bound to time. After a group holds enough symbols, fewer than $s$ may remain outside. Reaching a new group then forces another descent. Every skipped depth on that descent consumes a distinct symbol held at the cut. Groups that never hold enough symbols admit the same argument recursively. The lower bound on requests already accounts for arbitrary reordering and does not require charging any writes.
+
+#### Experiments
+
+```sh
+python snapshot_history.py
+python -m audit.verify_history
+python -m unittest discover -s tests -p test_history.py
+```
+
+The [simulator](../snapshot_history.py) uses a fixed pseudorandom stream for reproducibility. Rows below use $p=2$, $m=32$, $s=5$ and all 1,024 leaf tests on rejection. Both schedules in the stretched case use the same hidden word assignment. Undo counts report completed stack restores. Their writes are already included in the changed words column.
+
+| Tree | Data words | Requests | Changed words | Undos | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 10 | 45,056 | 49,152 | 0 | 94,208 |
+| Original | 12 | 13,824 | 15,680 | 1,536 | 29,504 |
+| Original | 14 | 6,400 | 7,744 | 1,920 | 14,144 |
+| Stretched | 14 | 184,320 | 188,416 | 0 | 372,736 |
+| Stretched | 15 | 20,640 | 24,896 | 0 | 45,536 |
+
+The observed 8.19-fold reduction on the last two rows compares explicit schedules. It does not determine the finite optimum. Python memory and elapsed time are outside these counts. The [symbolic solver](../audit/verify_history.py) separately minimizes calls by breadth-first search, including all eviction choices at capacity. It checks all ranks on six small instances. The [tests](../tests/test_history.py) cover the decoder, adaptive failed guesses, early stopping, exact undo writes, irregular trees and closed-form request counts.
+
+#### Relation to prior work
+
+* [Yingchareonthawornchai and Zuzic, Lemma 4.3](https://arxiv.org/abs/2612.15100v1) replay a later lookup using recorded changes. Here a stopped search has to supply a complete, exact vector. Cyclic updates give the undo routine its coordinate for free. The dynamic dictionary lower bound does not imply the word-oracle result.
+* [Alwen, Blocki and Pietrzak, Claim A.5](https://arxiv.org/abs/1705.05313v2) and [Beame and Kornerup, Definition A.4 and Propositions A.5–A.6](https://arxiv.org/abs/2301.05680v2) describe the ex post facto pebbling and memory arguments. The present proof uses that method. The graph here has one vertex per update, with dependencies on the last $s$ edges. The quantity to bound is the number of distinct leaf tests reached with an arbitrary order.
+* [Vanderzwet, Sections 3–5](https://arxiv.org/abs/1305.6376v1) discusses black, black-white and fractional pebbling for tree evaluation. Our symbolic game retains whole edge symbols and permits simultaneous discards when adding a symbol. An arbitrary encoding enters through the preceding counting argument.
+* [Mazzucchi](https://arxiv.org/abs/2609.05428v1) studies incremental rollback in speculative simulation. [Waddington and Constantinescu](https://arxiv.org/abs/2505.09810v1) analyze lossless compression for incremental tensor checkpoints. Both motivate separating update volume from snapshot count. The word oracle abstracts away actual memory instrumentation and compression ratios.
+
+The remaining priority question is whether existing pebbling or checkpointing bounds already imply the coverage estimate for this dependency graph and the resulting work tradeoff. The finite checks do not resolve that question.
