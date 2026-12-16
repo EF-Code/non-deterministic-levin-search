@@ -348,7 +348,7 @@ The earlier half-group rule loses a probe near a deadline. Randomly shifting the
 | Shared, two messages | At least $\Omega(1/((\log d)^2\log\log d))$ |
 | Shared, any fixed alphabet | At most $O_m(1/\log d)$ |
 
-Thus one bit with shared coins eventually outperforms **any fixed number** of bits with private coins. All of these excesses vanish. This result gives no practical crossover depth. It counts the bit sent and permits free prior shared randomness.
+Thus one bit with shared coins eventually outperforms **any fixed number** of bits with private coins. All of these excesses vanish. This result gives no practical crossover depth. It counts the bit sent and permits free prior shared randomness. [Theorem 25](#the-cost-of-sharing-a-random-seed) quantifies the cost of sharing those coins.
 
 With independent coins the sender selects a point in a fixed-dimensional probability simplex. Two widely separated sizes must have nearby points, and the two-tree inequality still applies with a small loss. With shared coins a random prefix parity lets a single message answer many noisy comparisons of the true size with group ranks. A slight change to each quota converts this bias into a gain in worst-placement success. The comparison answers may be correlated. The proof handles this by replacing random group counts at a deadline by the counts of a fixed half-group pass, with an explicit error bound.
 
@@ -365,3 +365,42 @@ python -m unittest discover -s tests -p test_threshold.py
 At depth 16, each sign of the initial shift gives the same first-pass order on the 512- and 32,768-leaf block trees. The [simulator](../snapshot_threshold.py) uses three snapshots and inspects 32,762 or 32,774 leaves before ending the shifted pass. It also demonstrates the comparison receiver on a depth-128 example by generating the initial quotas only.
 
 The [exact checks](../audit/verify_threshold.py) cover the finite constants, the boundary residues at size 512 and the numerical comparisons used in the proof. The [tests](../tests/test_threshold.py) include explicit replay and stopping tests, all four-bit comparison inputs and coin outcomes, and a weighted check on 720 small permutations. These examples check components of the construction. The asymptotic statements depend on the mathematical proofs.
+
+### The cost of sharing a random seed
+
+[Theorem 25](../manuscript.pdf) counts a second resource in the one-bit advice problem. The sender knows the block size, the receiver precommits to an order, and they have a common sequence of independent fair bits. The two marks are fixed before the coins. Only the single message bit carries information from the sender. Each party can also flip private coins for free.
+
+**What carries over from dynamic dictionaries?** [Yingchareonthawornchai and Zuzic, *Constant-Time Dynamic Dictionaries Need Randomness*](https://arxiv.org/abs/2612.15100v1) prove in Theorem 1.1 that a deterministic membership dictionary with linear space and twice the rounded-up binary logarithm of capacity as word length needs at least order $N\log\log\log N$ cell probes on some sequence of at most $2N$ operations. NLUS counts forward transitions and allows free bookkeeping. A deterministic program can carry out many dictionary operations without changing its active configuration. The dictionary bound therefore does not give a lower bound on NLUS transitions.
+
+Two steps in that proof are worth distinguishing.
+
+* **Pinning, Lemma 4.2.** The authors classify cells by first-probe load and sample within classes so the same chosen set works for many advice strings. Here we choose a row of masks for each comparison position. The table must preserve the comparison bias for every input difference at once. The table argument below uses a separate probability calculation.
+* **Chase and replay, Section 3.4 and Lemma 4.3.** The authors record escapes, store changes to the memory and answer a key using one of several later states. Insertions preserve positive membership, and the game tolerates bounded false positives. The NLUS verifier requires an actual observed mark. Even if the searcher knows which path to follow, an index or edit log cannot supply a saved configuration in the forward-only model. A different model charging for reconstructing snapshots from deltas would need its own proof.
+
+**How much sharing suffices?** Let $D_d$ be the optimal excess above 75% with one message bit and unrestricted public randomness. The minimum budget for retaining half of $D_d$ is $\Theta(\log\log d)$ shared bits in the worst case. The upper bound adapts [Newman's public-coin sampling argument, discussed by Lalonde, Mande and de Wolf in Theorem 1.5 and Section 3](https://arxiv.org/abs/2107.11806v2). Early deadlines can have exponentially small hit probabilities. Random child swaps bound each conditional pair score by twice the deadline optimum, so sampling controls the ratio even there. The lower bound uses the probabilities of sending a one for each possible seed. Too few seeds force two widely separated block sizes to induce nearly identical laws of seed and message.
+
+The explicit three-slot construction instead preserves the order of the lower bound from Theorem 24. It can also be mixed with the zero-advice policy. This takes at most three shared flips **on average** and costs another factor of order $\log\log d$ in the guaranteed excess. An occasional run still needs the full index. The best unrestricted public-coin excess remains unknown.
+
+#### Verifying a fixed table
+
+```sh
+python -m audit.verify_seeds
+python -m unittest discover -s tests -p test_seeds.py
+```
+
+The [generator](../snapshot_seeds.py) proposes a reproducible table. The [checker](../audit/verify_seeds.py) uses integer Walsh transforms to sum signed parity contributions. For every nonzero XOR difference it bounds the combined effect of positions below the first difference, including the worst signs. No randomness assumption about the generator is used to certify the table.
+
+| Quantity | Checked example |
+| --- | ---: |
+| Binary depth | 524,284 |
+| Comparison input width before padding | 20 bits |
+| Masks per active position | 1,024 |
+| Nonzero XOR differences | 1,048,575 |
+| Largest sum in (G) | 470 |
+| Maximum allowed | 512 |
+| Shared bits per run | 23 |
+| Transmitted bits | 1 |
+
+The 23 shared bits index a fixed table and the mode, position and orientation choices. The fixed table itself is part of the protocol description. The guarantee from this calculation is at least $3/4+2^{-29}$ of the optimum at each deadline. The example verifies the table inequalities only. The [tests](../tests/test_seeds.py) also compare the transform with direct enumeration on small inputs, reject a bad proposal, check the mean coin budget and replay short prefixes at depth 40.
+
+The dictionary authors describe their Lean verification process in Appendix B. These NLUS checks cover finite statements and implementation behavior. The asymptotic proof awaits independent review and has no Lean verification.
