@@ -13,6 +13,7 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 - [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
 - [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)
 - [Fixed-snapshot replay theorem, proof and prior-work comparison](docs/snapshot-tradeoff.md), with an [executable finite experiment](snapshot_tradeoff.py)
+- [How word length affects replay and the value of one extra word](docs/snapshot-prior-art.md#logarithmic-words-and-packed-undo-records), with a [packed undo experiment](snapshot_packed.py)
 - [Static checkpoint cost model](docs/checkpoints.md), with [exact offline controls](checkpoint_results/RESULTS.md)
 - [Publication-readiness review](audit/PUBLICATION-REVIEW.md) and [pinned study snapshots](audit/publication-manifest.json)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)

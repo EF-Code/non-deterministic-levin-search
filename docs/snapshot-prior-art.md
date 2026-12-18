@@ -453,3 +453,35 @@ The observed 8.19-fold reduction on the last two rows compares explicit schedule
 * [Mazzucchi](https://arxiv.org/abs/2609.05428v1) studies incremental rollback in speculative simulation. [Waddington and Constantinescu](https://arxiv.org/abs/2505.09810v1) analyze lossless compression for incremental tensor checkpoints. Both motivate separating update volume from snapshot count. The word oracle abstracts away actual memory instrumentation and compression ratios.
 
 The remaining priority question is whether existing pebbling or checkpointing bounds already imply the coverage estimate for this dependency graph and the resulting work tradeoff. The finite checks do not resolve that question.
+
+### Logarithmic words and packed undo records
+
+Theorem 30 extends the worst-case result to words of at least $128(p+1)\lceil\log_2(C+2)\rceil$ bits under a somewhat tighter restriction on vector size. Lemma 31 names an entire vector by its vertex and first request time when all its edges are first used together. Lemma 32 charges repeated descents even if distinct vectors overlap. In the overlap case a searcher moving up inside the cluster has to supply earlier versions of the overwritten words.
+
+Theorem 33 answers a different question. Keep the topology fixed when comparing adjacent budgets. Set $s=\log_2 m$ and use $H_{p,s+v}(m)$ with $0\le v\le s$. Relative to Proposition 29 this adds $v$ private steps at each leaf and scales the stems by $(s+v)/s$. With one word missing, a searcher can trade low bits of displaced words for more stack entries. Exact validation at the parent lets it try the omitted bits. At a sufficiently large constant times logarithmic width, this reduces work on the original tree by a polynomial factor, although the additional word still gives a polynomial advantage.
+
+The cutoff for retaining the full order-$m$ advantage is $s^2/(w-s)$ extra steps, up to a bounded shortfall. For example, take $p=1$, $w=512s$ and let $s$ grow. The sufficient width condition eventually holds, and the cutoff is $s/511$. Padding by $\lceil s/511\rceil$ suffices. At $v=0$ the savings grow without bound. The exact exponent at fixed $w/s$ remains open.
+
+The sharper counting argument uses two lists of first-use times. Their order follows from the path depths. Each clock counts attempts naming vertices of a single bottom copy, including failures. This avoids paying for the global horizon on each time and keeps the charges disjoint when different copies are interleaved. The method builds on the [ex post facto pebbling argument](https://arxiv.org/abs/1705.05313v2) discussed above. The [dictionary paper](https://arxiv.org/abs/2612.15100v1) motivated looking at updates between observations. Here every attempted reconstruction must pass an exact vector check. [Komarath, Sarma and Sawlani](https://arxiv.org/abs/1604.05510v1) study reversible pebbling with predecessors required for removal and a unique sink objective. Our symbolic lower bound permits free discards, and tests can occur in any order. These comparisons leave historical priority open.
+
+#### Reproduction
+
+Run the following from the repository root with standard Python.
+
+```sh
+python snapshot_packed.py
+python -m audit.verify_packed
+python -m audit.verify_windows
+python -m unittest discover -s tests
+```
+
+For 256 leaves, eight 32-bit words per vector and 15 data words, the [simulator](../snapshot_packed.py) gives the following complete rejection costs on the same seeded labels. Each request, including a failed guess, costs one unit. Each changed persistent data word costs one more.
+
+| Leaves per replay | Low bits omitted per word | Failed guesses | All requests | Writes | Total |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 0 | 528,384 | 532,214 | 1,060,598 |
+| 2 | 4 | 17,050 | 284,442 | 268,525 | 552,967 |
+| 4 | 8 | 249,658 | 385,722 | 136,619 | 522,341 |
+| 8 | 10 | 1,187,962 | 1,258,394 | 70,789 | 1,329,183 |
+
+The [request check](../audit/verify_packed.py) uses edge counts and sums the low bits of the original displaced words directly. The [local check](../audit/verify_windows.py) enumerates a fixed initial test, up to three further inside calls and an outside jump with varying prefix overlap on four small shapes. Of 121,316 traces, 118,663 supply a second fresh window and 2,653 require the ordered lists. It also checks the rounding and bit inequalities at 498 parameter choices with exact fractions. Neither check establishes a lower bound on its own. The example width is below the theorem's sufficient constant, and the schedules reserve control space for routing and guesses even though it could hold extra data in this example. The table compares algorithms and does not determine an optimum or wall-clock performance.

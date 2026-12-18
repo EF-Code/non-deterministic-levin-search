@@ -8,11 +8,11 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Non-deterministic Levin Universal Search:\\Finding Hidden Witnesses with a Fixed Snapshot Budget}
 \author{Emmanuel Francis}
-\date{16 December 2026 \quad Working paper}
+\date{18 December 2026 \quad Working paper}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much replay is unavoidable with $k$ saved configurations? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$. We construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. In a separate oracle model each transition replaces one hidden word of an $s$-word vector. With $ps+b$ mutable words, $0\le b<s$, and logarithmic control space, arbitrary encodings give optimal work $\Theta_p(C(C/(b+1))^{1/p})$ in a specified range of word lengths and vector sizes. On one family a single extra word completes a saved vector and reduces work by a factor of order $m$. For several hidden marks we compare uniform and worst-case placement. With two slots and $m$ marks on the first family, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ a symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines. For two marks on a depth-$d$ family, we compare a precommitted order with the optimum at each deadline. The optimal advantage over $75\%$ with $m$ deterministically selected order distributions is $2^{-\Theta(d/m)}$ for $m\le d$. One advice bit with shared coins eventually beats every fixed number with private coins. Preserving half the optimal one-bit advantage takes $\Theta(\log\log d)$ shared bits. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On 64 six-bit targets, increasing the slot budget from zero to two reduces total virtual machine transitions from 290,637 to 141,005.
+How much replay is unavoidable with $k$ saved configurations? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$. We construct trees with $m^{k+1}$ leaves on which visiting any $j$ distinct leaves requires at least $mj$ forward transitions, in any order and with adaptive checkpoints. In a separate oracle model each transition replaces one hidden word of an $s$-word vector. With $ps+b$ mutable words, $0\le b<s$, and logarithmic control space, arbitrary encodings give optimal work $\Theta_p(C(C/(b+1))^{1/p})$ for suitable word and vector sizes. On a family with $s=\log_2 m$ and $w$-bit words, guessing omitted undo bits can save a polynomial factor. We locate the transition to a full factor-$m$ gain from one extra word within $O(1)$ private steps of $s^2/(w-s)$ padding. For several hidden marks we compare uniform and worst-case placement. With two slots and $m$ marks on the first family, success probability $1-e^{-1}$ requires asymptotically one initial stem length under uniform placement and about $2.989$ stem lengths for a guarantee over all placements. For $k\ge2$ a symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines. For two marks on a depth-$d$ family, we compare a precommitted order with the optimum at each deadline. The optimal advantage over $75\%$ with $m$ deterministically selected order distributions is $2^{-\Theta(d/m)}$ for $m\le d$. One advice bit with shared coins eventually beats every fixed number with private coins. Preserving half the optimal one-bit advantage takes $\Theta(\log\log d)$ shared bits. The replay upper bound applies to the program-and-choice tree of Non-deterministic Levin Universal Search (NLUS). On 64 six-bit targets, increasing the slot budget from zero to two reduces total virtual machine transitions from 290,637 to 141,005.
 \end{abstract}
 
 \section{The cost of discovering a hidden witness}\label{sec:tradeoff}
@@ -1461,6 +1461,158 @@ For $p=2$, $m=32$, $s=a=5$, the two schedules in the second part inspect all 1,0
 
 The word oracle allows general compressed storage, but independent hidden updates and exact validation are essential to this proof. Actual program states may be predictable from the code. The estimates apply to this access model and do not establish a lower bound against unrestricted program search.
 
+\section{When a word has logarithmic length}\label{sec:packed}
+
+What happens to Proposition~\ref{prop:wordgap} when the words are shorter? On its second family we will see that the smaller memory budget can save a polynomial factor by guessing missing bits, even with every failed request charged. A longer private path removes this saving. First we show that the worst case over trees still has the same order as in Theorem~\ref{thm:history}.
+
+\begin{theorem}\label{thm:logword}
+In the word oracle put $\ell=\lceil\log_2(C+2)\rceil$ and $X=(C/(b+1))^{1/p}$. For fixed $p$, suppose
+\[
+ w\ge128(p+1)\ell,\qquad X\ge8(p+2),\qquad
+ s\le\frac{(b+1)X}{64(p+3)^2}.
+\]
+Optimal worst-case expected work is $\Theta_p(CX)$. The lower bound counts requests alone.
+\end{theorem}
+
+\paragraph{Encoding a complete input at once.}
+Use the rejecting trace up to $T=C^2$ requests and the live symbols of Lemma~\ref{lem:wordextract}. At a cut, call a subsequent valid input at depth at least $s$ \emph{fresh} if none of its $s$ required symbols occurs as an input or output of any valid request between the cut and that input, excluding the input itself. Call these $s$ symbols a window. Fresh windows at the cut are disjoint and live. Define
+\[
+ U=(p+2)s,\qquad
+ e'=\left\lceil\frac{32(p+1)(b+1)\ell}{w}\right\rceil,\qquad r=b+e'.
+\]
+Here $1\le e'\le b+1$, and $r$ may exceed $s$.
+
+\begin{lemma}\label{lem:windows}
+Under the word-length condition of Theorem~\ref{thm:logword}, with probability at least $3/4$ over independent uniform labels and the searcher's coins, the valid requests form a symbolic execution with fewer than $U$ live symbols at every cut. No cut has $p+1$ fresh windows, or $p$ fresh windows together with $r$ other live symbols.
+\end{lemma}
+\begin{proof}
+The probability of some cut with $f$ fresh windows and $z$ further live symbols is at most
+\[
+ (T+1)(nT)^{f+z}2^{(ps+b-fs-z)w+L}.
+\]
+Indeed, use the decoder of (H), specifying just one vertex and one request time per fresh window. The path gives all its edge names and coordinates. All $s$ missing values are recovered simultaneously from the proposed input at that time. Before then any request requiring one of them must fail, and none can be a valid output. The $z$ individual symbols use their own names and first-use times as before.
+
+Apply the bound with $(f,z)=(0,U),(p+1,0),(p,r)$ and add $T2^{-w}$ for first use before generation. In base two the overhead is at most $(3+3(f+z)+10(p+1))\ell$ in each description. The respective savings are at least $sw,w,e'w$, with $e'w\ge32(p+1)(b+1)\ell$ and $r\le 2b+1$. The four terms sum to less than $1/4$.
+\end{proof}
+
+\begin{lemma}\label{lem:cluster}
+Consider a trace satisfying the conclusions of Lemma~\ref{lem:windows} on $H_{p,a}(m)$. Take $am\ge 8(U+s+1)$ and an integer $0\le u\le\log_2 m$ with $a+u\ge r$. In each bottom fork group the leaves into aligned clusters of $2^u$ leaves, including their private suffixes. For each cluster meeting the tested leaves, the trace pays at least $am/4$ edge requests on average.
+\end{lemma}
+\begin{proof}
+In a copy of $H_{i,a}(m)$ measure depth from its root, using child depth for edges. Write $D=am^i$ for its first stem length and $H=\lceil D/2\rceil$. An internal edge is deep if its depth exceeds $U$. Consider cuts immediately before a valid input in this copy at depth greater than $U$. Call the copy overloaded there if among its deep edges there are
+\begin{itemize}
+\item $i+1$ fresh windows, or
+\item $i$ fresh windows and at least $r$ further live symbols.
+\end{itemize}
+All edges of a counted window must be deep. Freshness and liveness always refer to the full remaining trace. The whole tree is never overloaded. We prove by induction that any never-overloaded copy pays the claimed amount in its own internal edge requests.
+
+\emph{Depth records.}
+Starting at a cut, exclude a descendant subtree rooted below depth $H$. Track valid inputs in the copy outside that subtree through the first such input of depth at least $H$, assuming one occurs. Start the depth record at $-1$. For a new record $h'$ after $h$, the last $\min(s,h'-h-1)$ edges on its path are live at the cut. Earlier outside inputs can generate edges only to depth $h+1$ and excluded inputs cannot generate edges on an outside path. Requests external to the copy cannot generate internal edges either.
+
+If there is no jump with $h'\ge U+s$ and $h'-h-1\ge s$, at most $U+s$ depths are skipped by shallow records and fewer than $U$ by the rest. Indeed the latter skipped intervals are disjoint and each skipped depth supplies a live edge. Thus at least $H-(2U+s)\ge D/4$ earlier records are inputs on the first stem, each paying one edge request. In the other case the jump gives $s$ deep live edges. They give a fresh window unless some earlier excluded input since the cut used one of them. From the start of the trace the first descent to depth at least $H$ within the copy always costs at least $H$ stem requests, by the requirement to generate every incoming edge before use.
+
+\emph{Bottom copy, $i=1$.}
+Order clusters by their first valid test, ignoring untested clusters. The first descent pays for the first cluster. At the cut just before each such test that has a successor, exclude the cluster about to be tested. Its root depth and leaf depth are
+\[
+ R=D+\log_2 m-u,\qquad F=D+\log_2 m+a-1 .
+\]
+The test itself gives one fresh deep window. The next cluster has an outside input at depth at least $H$. Suppose the depth records give the jump above. A fresh outside window would overload this copy. Otherwise an earlier excluded input used an edge of the outside window.
+
+To handle this overlap, track strictly decreasing records of depths of excluded inputs from the test at $F$ up to, but excluding, the jump. Let $d_*$ be the minimum. A decrease from $d$ to $d'\le d-s$ gives a second fresh deep window. All previous excluded inputs and their outputs used only edges deeper than $d'$, and previous outside inputs have depth below $H$, too shallow to touch the window since $R-s+1>H$. This too would overload the copy. For a smaller decrease, the edges at depths $d'-s+1,\ldots,d-s$ in the new window are live at the cut by the same depth comparison. Together with the first test this gives a live edge at every depth from $d_*-s+1$ to $F$ on paths in the cluster or their common prefix.
+
+The overlap forces $d_*-s+1\le R-1$. Hence at least $F-R+1=a+u\ge r$ of these live edges are private to the cluster, counting its incoming edge. They are disjoint from the $s$ live edges of the outside jump. Thus at least $s+r$ deep symbols are live, including the fresh test window, again an overload. This rules out the jump. The disjoint intervals between first tests therefore each pay $D/4$ stem requests.
+
+\emph{Higher copy, $i>1$.}
+Order the child copies that ever overload by their first overload cuts. The first descent pays for the first such child. At each such cut with a successor, some edge among the first $U$ stem edges of the current child is absent from the live set. Exclude the subtree rooted at the lower endpoint of this edge. It contains the current input and all deep edges witnessing the child's overload. The next child's overload input is outside at depth at least $H$.
+
+Before the first outside record reaching $H$, an excluded input cannot touch an outside path edge. Its window would then include the absent edge, which must first be regenerated at its parent, an outside input at depth at least $D$. Consequently a jump as above would give a fresh deep window disjoint from the child's witnesses. Appending it to either kind of child overload gives a parent overload at the original cut. Each interval therefore pays $D/4$ top-stem requests. This covers all clusters of an overloaded child since there are at most $m^{i-1}$ of them and $D/4=(am/4)m^{i-1}$. Apply induction inside every remaining child. Those charges are disjoint from each other and the top stem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:logword}]
+Use the earlier upper bound, which is independent of $w$. For the lower bound set $a=r$, $u=0$ and choose the largest power of two $m$ with $((p+1)a+1)m^p-1\le C$. Since $b+1\le a\le2(b+1)$ we have $m>X/(2(2p+3)^{1/p})$ and the size assumptions give $am\ge8(U+s+1)$. By the two lemmas, outside an event of probability at most $1/4$, the first $j$ distinct tests require at least $amj/4$ requests. As in Theorem~\ref{thm:history}, a uniform independent mark falls in the second half of the extended order with probability $1/2$. Even if the trace ends at the horizon before reaching that rank, $C^2\ge amN$. Averaging gives the claimed lower bound since $amN=\Theta_p(CX)$.
+\end{proof}
+
+We next locate the transition on a fixed family. Comparing the two costs requires the width of a word in \emph{bits}. In the formula below $x_+=\max(x,0)$.
+
+\begin{theorem}\label{thm:packed}
+Fix $p$, let $s=\log_2 m$, $N=m^p$ and take $H_{p,s+v}(m)$ for integer $0\le v\le s$. Use its common leaf cost $C$ and $w\ge128(p+1)\ell$. Write $T_-$ and $T_+$ for optimal worst-case expected work with $(p+1)s-1$ and $(p+1)s$ data words respectively, with identical control space. Put
+\[
+ \rho=\frac{s}{w-s},\qquad \Delta=(s\rho-v)_+,\qquad
+ u_1=\left\lceil\frac{\Delta}{1-\rho}\right\rceil,\qquad
+ u_2=\lfloor(1-3\rho)\Delta\rfloor .
+\]
+Then $T_+=\Theta_p(sN)$ and for constants $c_p,C_p>0$,
+\[
+ c_p smN/2^{u_1}\ \le\ T_-\ \le\ C_p smN/2^{u_2}.
+\]
+In particular $T_-=\Theta_p(smN)$ if and only if $\Delta=O(1)$. When $\Delta$ diverges and $w/s$ also diverges, $\log_2(smN/T_-)=(1+o(1))\Delta$.
+\end{theorem}
+
+\begin{proof}
+The full-vector bounds follow as in Proposition~\ref{prop:wordgap}, using only the unseen-word estimate for the initial descent. For the smaller budget $b=s-1$. We first refine the lower bound. The general encoding of Lemma~\ref{lem:windows} spends a vertex and time per isolated symbol. At a bottom fork the symbols needed in the overlap case of Lemma~\ref{lem:cluster} have much more structure.
+
+\emph{A local clock.}
+Take $u=u_1$, $x=v+u$, $a=s+v$ and $M=am$. For sufficiently large $s$, $u\le s/4$, $x\le s$ and the stem condition holds. Indeed if $u>0$, then $x\le s\rho/(1-\rho)+1$. At a bottom-copy test cut, count subsequent requests naming vertices in that copy, starting with the test and including invalid attempts. This clock lets us charge intervals even when the searcher interleaves copies. The decoder can advance it from each proposed vertex name before knowing the reply.
+
+Repeat the induction of Lemma~\ref{lem:cluster} with the following change. Keep the overload rule for $i+1$ fresh deep windows. Replace the second rule by $i$ fresh deep windows, one being the current test in a bottom copy, together with the following additional deep live symbols, all disjoint from these windows and one another.
+\begin{enumerate}
+\item There are $x$ edges, one per depth $R,\ldots,F-s$ in that test's cluster, with $R,F$ measured from the bottom copy as before. In order of decreasing depth their first valid use times are nondecreasing on its local clock and at most $M$.
+\item There are the $s$ edges of a window on a path in that bottom copy outside the cluster, at a specified valid input by clock time $M$. On the part of this window common to the path to the cluster root, first valid use times are nondecreasing in order of decreasing depth. All remaining edges have first use at the specified input.
+\end{enumerate}
+
+To check the induction, count requests by input vertex in each copy. At the bottom, if the interval up to but excluding the next new cluster test costs at least $M/4$ such requests, charge them directly. Otherwise the outside jump, if any, occurs by time $M$, even if it is the next test itself. As before, a fresh jump or a decrease of at least $s$ in the inside records gives two fresh windows. In the remaining overlap case, take the edges supplied by the successive decreases at depths $F-s$ down to $R$. Each is used for the first time at the record supplying it. All earlier inside windows were deeper, and earlier outside inputs were too shallow. These are the $x=F-s-R+1$ edges of the first item. The outside jump supplies the second item. Earlier outside inputs before the jump have depth at most $h$ in the record argument and cannot reach any edge of its window. An earlier inside input touching a common edge must also touch every deeper common edge of the window, since it lies at or below the cluster root. Thus both orders of times hold, even for visits to different branches within a cluster.
+
+At higher levels the missing-edge argument still appends a disjoint fresh window to either kind of child overload at the same cut. The specified bottom copy and its clock remain unchanged. Charges for never-overloaded children are disjoint by vertex name and do not include the parent's initial half-stem requests. Thus if the whole tree never overloads, each tested cluster still costs at least $M/4$ requests on average.
+
+\emph{Counting the ordered times.}
+It remains to exclude the new second rule at the root. Name the $p$ fresh inputs with the current test first and specify the outside input, using at most $(nT)^{p+1}$ choices. The test identifies the bottom copy and cluster. Each of the $x$ extra cluster edges can be named by a descendant leaf within the cluster using $u$ bits, since its depth is known. The outside input identifies the entire other window and its common segment. A nondecreasing list of $t\le s$ times in $[1,M]$ has at most
+\[
+ \binom{M+t}{t}\le 2^{st+5s}
+\]
+possibilities, by $M\le2sm$, $\binom{M+t}{t}\le(\mathrm{e}(M+t)/t)^t$ for $t>0$ and $t\log_2(s/t)\le s$. Encode the two lists, of lengths $x$ and at most $s$. The decoder of (H) now recovers all omitted words, using the local clock for these lists. In particular attempts before first valid use are simulated as failures whenever they require an unknown word.
+
+The probability bound for this rule at any cut is therefore
+\[
+ (T+1)(nT)^{p+1}2^{L+ux+s(x+s)+10s-(x+1)w}.
+\]
+Indeed we omitted $ps+x+s$ words against $(p+1)s-1$ stored words. By the choice of $u$, $x-s\rho\ge\rho u$, whence
+\[
+ (x+1)w-s(x+s)=w+(w-s)(x-s\rho)\ge w+su\ge w+xu .
+\]
+The remaining overhead is at most $(3+13(p+1))\ell+10s\le w/4$. Together with the initial-guess, $U$-symbol and $p+1$-window estimates of Lemma~\ref{lem:windows}, the total error is below $1/4$. Now $j$ distinct tests meet at least $j/2^u$ clusters. The uniform-mark argument gives the lower bound.
+
+\emph{Packing the undo records.}
+For the upper bound replay to each leaf if $u_2=0$. Otherwise let $u=u_2$ and replay to the root of each cluster of $2^u$ leaves, saving the $p-1$ upper forks. All higher stems together cost $O_p(sN)$ and replay with copying costs $O_p(sm)$ per cluster. Within a cluster use depth-first search to height $h=s-1+v+u$. For every displaced word retain just the high $w-g$ bits, where
+\[
+ g=\lceil w(v+u)/h\rceil,\qquad h(w-g)\le(s-1)w .
+\]
+The entries fit packed in the remaining $s-1$ words. Each push changes at most two words. To undo an edge, replace the changed coordinate in the proposed parent vector by the retained prefix and a trial suffix. Request the same edge at that parent. Exact validation distinguishes the correct parent even if the replacement word is zero. After at most $2^g$ requests, including failures, restore the coordinate with at most one write. Induction on the traversal shows every return is exact. A counter for the public itinerary and $g$ trial bits fit in $L$ control bits.
+
+In fact $g\le s-u$. Since $1\le u\le\Delta$ and $h\le2s$,
+\[
+ sh-w(v+u)=(w-s)(\Delta-u)-s\ge3s\Delta-s\ge uh .
+\]
+The local trees contain $O(sN)$ edges altogether. The cost is $O_p(smN/2^u+sN2^g)=O_p(smN/2^u)$. This proves the upper bound. The remaining conclusions follow by comparing the two rounded exponents.
+\end{proof}
+
+For $w=\Theta_p(\log C)$ with the stated lower constant, the original family $v=0$ still has $T_-/T_+=\Omega_p(m^{3/4})$. Yet its smaller-budget cost is polynomially below $smN$. Padding each leaf by $\lceil s^2/(w-s)\rceil$ further private steps restores the full order-$m$ ratio. Falling an unbounded number of steps short gives an unbounded saving. For $w/s$ approaching a fixed admissible constant the exact exponent of that saving remains open.
+
+\paragraph{Counting failed trials.}
+For $p=1$, $m=256$, $s=a=8$ and $w=32$, use 15 data words on one fixed labelling. The following complete rejection passes vary the cluster height parameter $u$ in the algorithm, using the exact stack when $u=0$. Failures are included in requests.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$2^u$ leaves & $g$ & Failures & Requests & Writes & Total\\
+\midrule
+1 & 0 & 0 & 528384 & 532214 & 1060598\\
+2 & 4 & 17050 & 284442 & 268525 & 552967\\
+4 & 8 & 249658 & 385722 & 136619 & 522341\\
+8 & 10 & 1187962 & 1258394 & 70789 & 1329183\\
+\bottomrule
+\end{tabular}
+\end{center}
+A separate count sums the omitted low-bit values over the local edges, since each is exactly the number of failures on that return. It reproduces the request counts. The four-leaf clusters save enough replay to offset the guesses. At eight leaves the failures alone exceed the baseline total. This small width is below the theorem's sufficient condition. The schedules use control bits for the itinerary and trials only, even though here the control allowance could itself hold extra data words. These counts illustrate the algorithm and make no claim of finite optimality.
+
 \section{Programs, choices, and witnesses}
 Levin's universal search allocates effort according to program description length~\cite{levin,schmidhuber}. A binary nondeterministic program adds a second resource: at each choice, one bit determines which computation continues. For a deterministic searcher, both the program and the choices can be unknown. We use NLUS to denote the following explicit-path interpretation and compare two ways of paying for that missing information.
 
@@ -1562,7 +1714,7 @@ Of 30 planted instances, padded replay completed 17, replay skipping extensions 
 \section{Interpretation and reproducibility}\label{sec:repro}
 The lower-bound family places the same slenderness cost at every leaf and permits an arbitrary inspection order. This identifies a cost of finding a hidden witness even for a searcher given the unmarked topology. A unit-cost parent operation would change the result. A depth-first walk of $T_B$ could then inspect every node in at most $2(|T_B|-1)$ edge moves. The computational experiments measure how much VM work a snapshot avoids and how much data it moves. Determining whether an earlier free-order coverage theorem implies Lemma~\ref{lem:distinct} remains a priority question.
 
-The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. Run \texttt{python snapshot\_four\_leaf.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a8657ec0527bda6dc735acdad302ff9b89d4758f}{revision \texttt{a8657ec}} for Theorem~\ref{thm:four}. Run \texttt{python -I -S audit/verify\_eight.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/21e9070923c94d3c3413ed4bb0484801097c921b}{revision \texttt{21e9070}} for Theorem~\ref{thm:eight}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a5ea5fb0f135f1a8a74022466c159ca5d0fae96c}{revision \texttt{a5ea5fb}} run \path{snapshot_blocks.py} for the block policy and \texttt{python -I -S audit/verify\_depth.py} for Theorem~\ref{thm:depth}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674}{revision \texttt{39e21be}} run \texttt{python -I -S audit/verify\_sixteen.py} with \path{audit/sixteen.json} for Theorem~\ref{thm:sixteen} and \path{snapshot_advice.py} for the policies. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/db2629f6a30b8939d209ef9db77b3b6f98ed7fba}{revision \texttt{db2629f}} run \texttt{python -I -S audit/verify\_scale.py} for the finite checks of Theorems~\ref{thm:scale} and~\ref{thm:threshold} and \path{snapshot_scale.py} for the three-slot demonstration. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d06542a372797c8bb160c9d1b7edc2bf6ca5b170}{revision \texttt{d06542a}} run \path{audit/verify_threshold.py} and \path{snapshot_threshold.py} for the constants and examples of Theorems~\ref{thm:finite} and~\ref{thm:coins}. Run \texttt{python -m audit.verify\_seeds} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3e68ce0f525c9722f94560034c05b6af715579bc}{revision \texttt{3e68ce0}} for the comparison table in Theorem~\ref{thm:seeds}. For Section~\ref{sec:history} run \path{snapshot_history.py} and \texttt{python -m audit.verify\_history} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8c888a513547c47d1514fd6f42000769cdcf4dd1}{revision \texttt{8c888a5}}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d99cd2cac7b220cae49d07d09c47b025d46e1b9a}{research repository at revision \texttt{d99cd2c}} contains the experimental sources, earlier timing records, and a detailed prior-work comparison. Run \texttt{python snapshot\_tradeoff.py} for the finite trees and \texttt{python snapshot\_vm\_study.py} for Table~\ref{tab:slots}. Run \path{snapshot_lemma_check.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3d71ce33a632a2e6998a0471c184f5f44322ad74}{revision \texttt{3d71ce3}} for the exact first-hit means, Proposition~\ref{prop:deadline} and the finite bounds in Theorem~\ref{thm:curves}. Its \texttt{--extended} flag checks the block bound for all $65{,}536$ leaf sets of $H_2(4)$ at their minimum costs. Run \path{snapshot_deadlines.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/bac2464b779b13904a4bead34fc1325947c18668}{revision \texttt{bac2464}} for the allocations and simulated step counts in Theorem~\ref{thm:fixed-deadline}. Run \path{snapshot_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/0c5ce0d1934dc6a306cbe236f359258714bb6ac8}{revision \texttt{0c5ce0d}} with NumPy and SciPy for Section~\ref{sec:mean}. For a solver-free check of the reported intervals run \texttt{python audit/verify\_mean.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/9861e1c820baa0d6211abc21cbec84440da07e7c}{revision \texttt{9861e1c}}. Run \path{snapshot_switch_search.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/12df540da0871140fde966ddc20da7d803b1f20f}{revision \texttt{12df540}} for the finite box comparison in Section~\ref{sec:boxes}. Run \texttt{python -I -S audit/verify\_rates.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/6cbafda913dbd17744e45f6487beb9a6bddb5f76}{revision \texttt{6cbafda}} for the tighter bounds of Section~\ref{sec:rates}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/02a0936d6cfcbf1d401ce87098bc1bd054aec084}{revision \texttt{02a0936}} run \texttt{python -I -S audit/verify\_profile.py} for Section~\ref{sec:profile} and \path{plot_profile.py} for Figure~\ref{fig:profile}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/822fa8564a0a8ee47e3caa48b0d97aca337e0535}{revision \texttt{822fa85}} run \texttt{python -I -S audit/verify\_early.py} for Theorem~\ref{thm:early} and at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a9a301c96813594c66eab7ba4698dff268229b08}{revision \texttt{a9a301c}} run \texttt{python -I -S audit/verify\_price.py} for Theorem~\ref{thm:price} and \path{plot_early.py} for Figure~\ref{fig:early}. Run \texttt{python -I -S audit/verify\_initial.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8d9604ad86423a9e7dc3636a46b4bf2f824cf70a}{revision \texttt{8d9604a}} for Proposition~\ref{prop:initial}. Run \texttt{python -I -S audit/verify\_two\_locations.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/27c838612a168eed79546bf5ed4d3f5d872f6af3}{revision \texttt{27c8386}} for the two-location example. Run \texttt{python snapshot\_four\_leaf.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a8657ec0527bda6dc735acdad302ff9b89d4758f}{revision \texttt{a8657ec}} for Theorem~\ref{thm:four}. Run \texttt{python -I -S audit/verify\_eight.py} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/21e9070923c94d3c3413ed4bb0484801097c921b}{revision \texttt{21e9070}} for Theorem~\ref{thm:eight}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/a5ea5fb0f135f1a8a74022466c159ca5d0fae96c}{revision \texttt{a5ea5fb}} run \path{snapshot_blocks.py} for the block policy and \texttt{python -I -S audit/verify\_depth.py} for Theorem~\ref{thm:depth}. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674}{revision \texttt{39e21be}} run \texttt{python -I -S audit/verify\_sixteen.py} with \path{audit/sixteen.json} for Theorem~\ref{thm:sixteen} and \path{snapshot_advice.py} for the policies. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/db2629f6a30b8939d209ef9db77b3b6f98ed7fba}{revision \texttt{db2629f}} run \texttt{python -I -S audit/verify\_scale.py} for the finite checks of Theorems~\ref{thm:scale} and~\ref{thm:threshold} and \path{snapshot_scale.py} for the three-slot demonstration. At \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/d06542a372797c8bb160c9d1b7edc2bf6ca5b170}{revision \texttt{d06542a}} run \path{audit/verify_threshold.py} and \path{snapshot_threshold.py} for the constants and examples of Theorems~\ref{thm:finite} and~\ref{thm:coins}. Run \texttt{python -m audit.verify\_seeds} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/3e68ce0f525c9722f94560034c05b6af715579bc}{revision \texttt{3e68ce0}} for the comparison table in Theorem~\ref{thm:seeds}. For Section~\ref{sec:history} run \path{snapshot_history.py} and \texttt{python -m audit.verify\_history} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/8c888a513547c47d1514fd6f42000769cdcf4dd1}{revision \texttt{8c888a5}}. For Section~\ref{sec:packed} run \path{snapshot_packed.py}, \texttt{python -m audit.verify\_packed} and \texttt{python -m audit.verify\_windows} at \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/ad5a1528606ee378fba0ba618202cda8ff464980}{revision \texttt{ad5a152}}. The earlier controls use revision \texttt{d99cd2c}. Use \path{first_witness_study.py} for the four-bit experiment, \path{vm_checkpoint_study.py} for the reconstruction workload, and \path{audit_pilot.py} for the SAT pilot. Historical timing records include source hashes and individual samples. The manuscript, software and automated checks were developed with assistance from OpenAI Codex. Independent mathematical review remains pending.
 
 \appendix
 \section{Machine and compilation controls}\label{app:machine}
@@ -1589,7 +1741,7 @@ At each source boundary, relate the source counter and choice cursor $(i,k)$ to 
 Fixing a choice tape is an instance of program specialization~\cite{jones1993}. These constructions give explicit machine-dependent costs. An additive comparison between scores for independently specified universal languages requires separate assumptions on their compilers.
 
 \begin{thebibliography}{99}
-\setlength{\itemsep}{3pt}
+\setlength{\itemsep}{1pt}
 \bibitem{backing} A. M. Ben-Amram and H. Petersen. \emph{Backing up in Singly Linked Lists}. Journal of the ACM 53(4), 681--705, 2006. \url{https://doi.org/10.1145/1162349.1162353}.
 \bibitem{synopses} Y. Matias and E. Porat. \emph{Efficient Pebbling for List Traversal Synopses}. 2003 preprint, Sections 5 and 7. \url{https://arxiv.org/abs/cs/0306104}.
 \bibitem{reversal} A. Griewank and A. Walther. \emph{Optimal program execution reversal}. ANZIAM Journal 42, 2000. \url{https://doi.org/10.21914/anziamj.v42i0.616}.

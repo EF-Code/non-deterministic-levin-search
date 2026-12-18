@@ -74,6 +74,7 @@ class Oracle:
         if size < 1 or bits < 1:
             raise ValueError('invalid word dimensions')
         self.tree, self.size, self.mark = tree, size, mark
+        self.bits = bits
         rng = Random(seed)
         self._tokens = [(0,)*size]
         for v in range(1, len(tree.children)):
