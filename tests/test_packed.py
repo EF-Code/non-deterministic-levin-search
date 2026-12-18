@@ -3,6 +3,7 @@ from itertools import product
 import unittest
 
 from audit.verify_packed import counts
+from audit.verify_windows import arithmetic, local_cases
 from snapshot_history import family, Oracle, Topology
 from snapshot_packed import PackedSearch, trial
 
@@ -51,6 +52,12 @@ class PackedTests(unittest.TestCase):
             self.assertTrue(log.cover(forks))
             self.assertEqual(oracle.tests, i+1)
             self.assertEqual(tuple(log.active), oracle._tokens[v])
+
+    def test_first_uses_and_rounding(self):
+        cases = local_cases(3, 1, 1, 3)
+        self.assertGreater(cases['ordered'], 0)
+        self.assertGreater(cases['fresh'], 0)
+        self.assertEqual(arithmetic(), 498)
 
     def test_example(self):
         self.assertEqual(trial(256, 1, 32, 2), (8, 249658, 385722, 136619))
