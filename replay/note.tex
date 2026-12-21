@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Optimal Replay of a Known Execution Tree\\with Equal-Size Checkpoints}
+\author{Emmanuel Francis}
+\date{21 December 2026 \quad Working note for independent review}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the cost of executing all leaves of a known rooted tree in any order with free reset, positive edge costs and equal-size checkpoint slots. We give an exact algorithm. It computes the minimum forward work for \emph{all} slot budgets in $O(n\log(n+1)\log(L+1))$ arithmetic operations and linear auxiliary space for $n$ vertices and $L$ leaves. We also construct a schedule whose first visits are depth first. The main step is a recurrence for the marginal savings from admitting one more occurrence of a given rank. We compare the algorithm with explicit state-space search, apply it to six published notebook traces under a slot constraint, and measure it on lossless PNG compression. On all 24 test images a greedy rule matched the best of the 16 candidates. Faster exhaustive replay therefore had little value for choosing a filter on these inputs.
+\end{abstract}
+
+\section{One problem and its boundary}
+
+Each nonroot vertex $v$ costs a positive integer $c_v$ per arrival from its parent. One active state starts at the root. It may advance to a child, reset to the root, or restore a saved copy. Each of $k$ slots can save the active state and can be released. Restoring keeps the copy. Only advances cost work. The controller may remember the tree and schedule, but only these operations supply states. We minimize the work to visit every leaf.
+
+The question arose from the fixed-snapshot model of Non-deterministic Levin Universal Search~\cite{nlus}. An online searcher sees only a portion of the tree and stops at the first verified witness. Here all branches are known and the objective is exhaustive coverage. This also describes a worst-case single hidden mark for a deterministic scheduler on a known tree, by placing the mark at its last new leaf. Expected first-hit work is a different objective.
+
+CHEX~\cite{chex} studies multiversion replay. Its hardness construction uses differing checkpoint sizes. Our model allows immediate release after restore and charges no transfer cost. The rank of an already specified computation tree is closely related to the classical register problem~\cite{sethi}. The optimization here chooses \emph{which repeated computations form the tree}.
+
+\begin{theorem}\label{thm:result}
+Let $n$ and $L$ be the numbers of vertices and leaves. The minimum costs at all budgets can be computed in $O(n\log(n+1)\log(L+1))$ arithmetic operations and $O(n)$ working words. For a selected budget $k$, let $b=\min(k,\lfloor\log_2 L\rfloor)$. An optimal schedule of $M$ forward steps can be produced in $O((b+1)n\log(n+1)+M)$ operations and $O((b+1)n+M)$ words including output. It can be chosen so the first visits to vertices form a depth-first preorder with a suitable choice of sibling orders.
+\end{theorem}
+Weights and their sums are charged at unit arithmetic cost. The single-vertex case is immediate. The proof occupies Sections 2--4.
+
+\section{An execution can be unfolded}
+
+Give every forward step its own occurrence of its destination. Link it to the occurrence supplying the active parent, tracing saves and restores to their actual sources. Each step from the resettable root starts a new tree. This produces a forest whose labels respect the input edges. Retain only the ancestors of one chosen visit per target leaf, including the visits themselves. The resulting forest costs no more and has exactly $L$ leaves.
+
+Define the rank of a leaf occurrence to be zero. At a nonleaf with child ranks $a_1\ge a_2\ge\cdots$, the rank is $a_1$ for one child and $\max(a_1,1+a_2)$ otherwise. Equivalently, rank at most $s$ permits any number of children of rank below $s$ and at most one child of rank $s$.
+
+\begin{lemma}\label{lem:rank}
+Every pruned forest of a legal run has maximum rank at most $k$. Conversely, every such labelled covering forest of maximum rank at most $k$ admits a run at its stated forward cost.
+\end{lemma}
+\begin{proof}
+Call an occurrence present if it is active or held in a slot. Extra copies only increase space. Within the interval from creation of an occurrence through the last retained step in its occurrence subtree, some occurrence in that subtree must be present at every cut after a step. Otherwise a later step could not trace back to that occurrence. Recomputing the same label would create a different occurrence.
+
+By induction a rank-$r$ subtree at some cut in its interval has at least $r+1$ distinct occurrences simultaneously present within it. The leaf case uses the instant of arrival. A highest-rank child supplies $a_1+1$. Among two highest-rank children choose the one whose last retained step occurs earlier. Throughout its interval there is a position outside it but in the parent subtree, either the parent needed to start the other child or a position in that still unfinished child. Its induction peak thus supplies at least $a_2+2$ positions. Since the active state and slots together hold at most $k+1$, the lower bound follows even with interleaving.
+
+For the converse, process the forest one tree at a time from reset. At each occurrence put a child of maximum rank last. Keep the parent in a slot for the earlier children and release it upon restoring for the last child. This realizes the rank bound recursively.
+\end{proof}
+
+A rank-$r$ tree has at least $2^r$ leaves, by the same recurrence. Thus budgets above $\lfloor\log_2 L\rfloor$ can never improve on visiting each edge once.
+
+\section{A recurrence for multiplicities}
+
+For each nonroot vertex $v$ let $F_{v,s}(m)$ be the least cost of a forest of occurrences rooted at $v$, covering each descendant target exactly once. Include the incoming cost $c_v$ for each root occurrence. Each tree has rank at most $s$, and at most $m$ trees may have rank exactly $s$. There is no restriction on the number of trees of smaller rank. Write $U_{v,s}=F_{v,s}(\infty)$ and let $L_v$ count descendant leaves. No cap larger than $L_v$ is needed.
+
+At rank zero the trees are paths. Hence $F_{v,0}(m)=+\infty$ for $m<L_v$ and
+\[
+ U_{v,0}=L_v c_v+\sum_{x\text{ child of }v} U_{x,0}.
+\]
+At a leaf $F_{v,s}(m)=c_v$ for $s\ge1$. For an internal $v$ and $s\ge1$ put
+\[
+ G(q)=\min_{\sum_x m_x\le q}\sum_x F_{x,s}(m_x),
+\]
+where the indices are the children of $v$ and the allocations are nonnegative integers. Then
+\[
+ F_{v,s}(m)=\min\left\{U_{v,s-1},\
+           \min_{1\le q\le m}\bigl(qc_v+G(q)\bigr)\right\}.       \tag{1}
+\]
+Indeed, if there are $q>0$ rank-$s$ roots, each admits at most one rank-$s$ child. All lower-rank roots together contribute no such children. Removing the roots gives the lower bound in (1). Conversely distribute the at most $q$ rank-$s$ child trees one per root. Attach all lower-rank trees to the first root and omit any empty roots. If there is no rank-$s$ root the first term suffices. This proves equality. The overall answer is the sum of the unrestricted values at the children of the free root.
+
+\paragraph{Why depth-first first visits suffice.}
+Use the lower-rank alternative on ties with it, and otherwise the least minimizing $q$. In the second case every root in the construction has rank $s$. If there is a rank-$s$ child, minimality forces exactly $q$ such children. If none exists, $q=1$ and that root must have rank $s$ or the lower-rank alternative would be as cheap. Thus recursively the forest returned for each child has a single common root rank. Place children yielding lower ranks first, then the rank-$s$ children, keeping each child's occurrences together. This keeps the first visits in each original child subtree contiguous, inductively giving a depth-first preorder. Later repeats may traverse old prefixes. No preorder was imposed on the original run.
+
+\section{Computing all budgets by merging savings}
+
+The direct implementation of (1) tries all allocations by successive min-plus convolutions. We now remove those tables. For $s\ge1$ define
+\[
+ R_{v,s}=U_{v,s-1}-c_v-\sum_x U_{x,s-1}\ge0.
+\]
+This is nonnegative because removing the roots of a rank-at-most-$(s-1)$ solution leaves feasible child forests. Initially $R_{v,1}=(L_v-1)c_v$. Let $D_{v,s}$ list the positive successive differences $F_{v,s}(m-1)-F_{v,s}(m)$ in order.
+
+\begin{lemma}\label{lem:merge}
+These savings are nonincreasing, with no positive entry following a zero. Merge all child lists into $d_1\ge d_2\ge\cdots$, padding by zeros. Then, dropping zeros,
+\[
+ D_{v,s}=\bigl(R_{v,s}+d_1,\ (d_2-c_v)_+,\ (d_3-c_v)_+,\ldots\bigr),
+ \qquad
+ R_{v,s+1}=\sum_{j\ge2}\min(c_v,d_j).
+\]
+\end{lemma}
+\begin{proof}
+At a leaf the lists are empty. By induction, assigning $q$ child allowances optimally takes the first $q$ savings in the merge. Ties can preserve each child's list order. Thus $G(q)=\sum_x U_{x,s-1}-\sum_{j\le q}d_j$. From zero to one the saving in (1) is $R_{v,s}+d_1$. Further roots save $d_j-c_v$ until this becomes nonpositive, after which there is no benefit. This proves the claimed ordering. Subtract the total saving from $U_{v,s-1}$ and use $U_{x,s}=U_{x,s-1}-\sum D_{x,s}$ to obtain the second identity.
+\end{proof}
+
+\paragraph{Cost curve.}
+The optimal work for $s$ slots is $\sum_{v\ne0}(c_v+R_{v,s+1})$ by telescoping. Process one rank at a time from leaves to root. Represent each positive list by its largest element separately and the remainder in a meldable min-heap with a lazy additive offset. Combine the child maxima, inserting the losers into the merged heap. Pop all values at most $c_v$, summing them. Add $c_v$ times the surviving heap size to this sum to get the new residual, and shift all survivors down by $c_v$. The largest entry is updated separately.
+
+With destructive leftist heaps, meld, insertion and deletion take $O(\log(n+1))$ operations each by the logarithmic right spine. Each child contributes at most one insertion, each inserted record is deleted at most once per rank, and there are $O(n)$ melds. Heaps are moved, never duplicated. This proves the cost-curve bounds.
+
+\paragraph{Recovering a schedule.}
+Keep the residual arrays for reconstruction. Give a new positive maximum formed from an empty list its vertex as an origin. An existing maximum keeps its origin even when increased. Every positive entry therefore has one origin, and each vertex introduces at most one per rank.
+
+Start at rank $b$ with each nonroot child of the free root as a pending subproblem with unrestricted multiplicity. At each rank $s>0$ repeat the heap pass and mark the origins of all positive entries surviving at each pending root. The pending subtrees are disjoint. Within one such subtree, sum marks upward, stopping at its root. At vertex $v$ the count is precisely the number of surviving entries drawn from $D_{v,s}$. This follows because the merge preserves the order within each child list, then removes a suffix. Equal entries removed at a threshold are removed together. The retained entries are therefore a maximizing prefix of the child savings for (1).
+
+A positive count fixes that many rank-$s$ copies at $v$. If a positive maximum was created locally there is just one copy and no rank-$s$ child. Otherwise the count is the sum of the selected child counts. The highest vertices with count zero in each pending subtree become the unrestricted roots at rank $s-1$, since $F_{v,s}(0)=U_{v,s-1}$. At rank zero assign $L_v$ copies to each remaining vertex. A final bottom-up pass assembles the forest in the order proved above, taking linear time in its size. Each reconstruction rank requires one heap pass and linear additional work. This completes Theorem~\ref{thm:result}. \hfill$\square$
+
+\section{What changes in practice?}
+
+\paragraph{An example with one slot.}
+A root-to-fork edge costs five. One child is a leaf at cost one. The other edge costs five and leads to two leaves at cost one each. Root replay costs $6+11+11=28$. If a checkpoint must persist through its entire subtree, saving either fork costs 18 in total. The optimum is 13. Save the first fork, visit the single leaf, restore and release the slot, then save the second fork. Every edge runs once. The gain comes from releasing the first checkpoint before its last child's work.
+
+\paragraph{Published notebook traces.}
+We used all six execution-tree files in the CHEX artifact~\cite{chex}. The weights are the supplied cell times rounded to nanoseconds. We compare against the best persistent policy described in the example, optimized separately by dynamic programming. A selected vertex is computed once and held until its entire subtree finishes. Without a selection, descendants replay from their nearest retained ancestor. Both methods receive the same slot count.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{One slot} & \multicolumn{2}{c}{Two slots}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Trace & Leaves & Reset only & Persistent & Optimal & Persistent & Optimal\\
+\midrule
+epruning &25&33390.09&25866.20&20839.81&23348.23&20829.74\\
+financial\_news &24&297.72&148.93&148.93&122.90&122.90\\
+kaggle &32&2127.45&1179.82&925.43&925.43&923.49\\
+nasa &23&10826.21&2545.32&2545.32&1760.59&1760.59\\
+natgas &12&7126.25&7114.16&7113.72&7112.53&7112.53\\
+timeseries &36&10695.86&8880.87&8880.87&8804.65&8804.65\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are modeled seconds of repeated cell computation. We did not run the notebooks. At one slot the reductions on epruning and kaggle are 19.4\% and 21.6\%. Three traces tie and one improves by less than a second. Cell sizes vary. A sufficient implementation reserves space for the largest eligible checkpoint per slot. A variable-size cache with the same total bytes might hold more states. Copying, storage and initialization costs could change the ranking. This experiment does not evaluate CHEX's published byte-budget heuristics.
+
+\paragraph{A live compressor.}
+On the 24 Kodak RGB images~\cite{kodak}, divide the rows into four equal bands. For each band choose either the Paeth filter throughout or the usual row-wise minimum sum of absolute signed residuals~\cite{png}. Keep one continuous zlib level-6 stream. We evaluate all 16 policy strings with no intermediate flush, even if some give identical bytes. Python's \texttt{compressobj.copy()} saves an actual compressor state. One forward edge feeds one band. The selected output is reconstructed in a separate pass and its decoded pixels compared with the input using Pillow.
+
+We measured three searches per method per image in shuffled order, with two worker processes handling different images. The following medians first aggregate repetitions per image, then images. Search times include planning, resets, copies, compression and finishing each candidate. They exclude common filter preparation and final output construction and verification. The fixed-depth policy retains the depth-three state for its two leaves. Both depths two and three minimize the one-split cost $j2^j+(4-j)16$.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Slots & Bands fed & Clones & Median ms\\
+\midrule
+Restart each candidate &0&64&0&1666.54\\
+Fixed depth &1&40&8&1024.55\\
+Planned replay &1&36&12&892.15\\
+Full depth-first reuse &3&30&14&707.72\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The one-slot planner was faster than the fixed depth on 23 of 24 images. Its advantage concerns exhaustive evaluation. A greedy rule that provisionally finishes each candidate prefix and keeps the shorter one tied the best of all 16 strings on all 24 images, with a median of 307.36 ms. Furthermore the best of six whole-image rules beat the restricted search on 15 images. For this compression task the evidence favors trying cheap alternatives first. The practical case for exact replay is strongest when every terminal result is required.
+
+\section{Reproduction and limits}
+
+The \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/e6ba12c7858f02a725aea6129a23f00aba14b55e/replay}{implementation and frozen observations} include an explicit allocation solver, the heap solver and a separate shortest-path checker. Raw compressor timings use the initial binary-tree planner at revision \texttt{784c6be}. The later heap solver reproduced the same 384 candidate lengths, also checked by separate one-shot compression. From the repository root, \texttt{python -m audit.verify\_replay} compares both algorithms with shortest paths over active vertex, saved set and visited leaves. The 1,146 cases cover all 191 unordered unary/binary shapes through nine vertices, two weight assignments and zero through two slots. The state graph permits arbitrary interleavings. These finite checks can expose mistakes but do not prove the unrestricted claim.
+
+The Python implementation uses integer weights and standard-library data structures. The replay command generator emits explicit reset, step, save, restore, drop and test operations. A reviewer can check these against the input tree without relying on the optimization code.
+
+Independent review should especially examine the liveness argument under interleaving, the ability to combine lower-rank trees without changing feasibility, and the treatment of tied savings in reconstruction. The candidate contribution is the optimization over repeated occurrences with equal-size slots. Historical priority and independent mathematical review are open. The draft and software were developed with OpenAI Codex assistance.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{nlus} E. Francis. \emph{Non-deterministic Levin Universal Search: Finding Hidden Witnesses with a Fixed Snapshot Budget}. Zenodo, 2026. \url{https://doi.org/10.5281/zenodo.25407332}.
+\bibitem{chex} N. N. Manne et al. \emph{CHEX: Multiversion Replay with Ordered Checkpoints}. PVLDB 15(6), 1297--1310, 2022. \url{https://arxiv.org/abs/2202.08429}. \href{https://github.com/radiant-systems-lab/CHEX/tree/daae18a33f97bd7fc3e1d7cbf93a4d3328f35a21/data}{Trace files, revision \texttt{daae18a}}.
+\bibitem{sethi} R. Sethi and J. D. Ullman. \emph{The Generation of Optimal Code for Arithmetic Expressions}. JACM 17(4), 715--728, 1970. \url{https://doi.org/10.1145/321607.321620}.
+\bibitem{kodak} Kodak Lossless True Color Image Suite. \url{https://r0k.us/graphics/kodak/}.
+\bibitem{png} W3C. \emph{Portable Network Graphics (PNG) Specification}, third edition, filtering and encoder recommendations. \url{https://www.w3.org/TR/png-3/}.
+\end{thebibliography}
+\end{document}
