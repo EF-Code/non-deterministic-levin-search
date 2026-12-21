@@ -6,24 +6,30 @@ itinerary and instrumentation are separate from the simulated registers.
 from snapshot_history import family, Oracle, Search, Topology
 
 
-class PackedSearch(Search):
-    def __init__(self, oracle, levels, height):
+class ProfileSearch(Search):
+    """A public tuple gives the omitted low-bit count at each stack depth."""
+    def __init__(self, oracle, levels, omitted):
         super().__init__(oracle, levels, oracle.size-1)
         self.bits = oracle.bits
-        if height < 0:
-            raise ValueError('negative rollback height')
-        capacity = len(self.undo)*self.bits
-        self.keep = min(self.bits, capacity//height) if height else self.bits
-        self.guess = self.bits-self.keep
-        self.height = height
+        self.omitted = tuple(omitted)
+        self.height = len(self.omitted)
+        self.offsets = []
+        offset = 0
+        for g in self.omitted:
+            if not 0 <= g <= self.bits:
+                raise ValueError('invalid truncation')
+            self.offsets.append(offset)
+            offset += self.bits-g
+        if offset > len(self.undo)*self.bits:
+            raise ValueError('packed log exceeds capacity')
         self.failures = 0
 
     def pieces(self, index):
         """Word, bit offset and length of each part, low bits first."""
         if not 0 <= index < self.height:
             raise IndexError(index)
-        word, offset = divmod(index*self.keep, self.bits)
-        left = self.keep
+        word, offset = divmod(self.offsets[index], self.bits)
+        left = self.bits-self.omitted[index]
         while left:
             width = min(self.bits-offset, left)
             yield word, offset, width
@@ -32,7 +38,7 @@ class PackedSearch(Search):
             offset = 0
 
     def push(self, index, displaced):
-        value = displaced >> self.guess
+        value = displaced >> self.omitted[index]
         for word, offset, width in self.pieces(index):
             mask = (1 << width)-1
             old = self.undo[word] & ~(mask << offset)
@@ -40,7 +46,7 @@ class PackedSearch(Search):
             value >>= width
 
     def prefix(self, index):
-        value, shift = 0, self.guess
+        value, shift = 0, self.omitted[index]
         for word, offset, width in self.pieces(index):
             value |= ((self.undo[word] >> offset) & ((1 << width)-1)) << shift
             shift += width
@@ -53,8 +59,8 @@ class PackedSearch(Search):
         return self.query(v, candidate, child) is not None
 
     def restore(self, v, child, slot, index):
-        for low in range(1 << self.guess):
-            if not self.guess or self.validate(v, child, slot, index, low):
+        for low in range(1 << self.omitted[index]):
+            if not self.omitted[index] or self.validate(v, child, slot, index, low):
                 self.write(self.active, slot, self.prefix(index) | low)
                 self.pops += 1
                 return
@@ -83,6 +89,17 @@ class PackedSearch(Search):
         entries = {v for v in forks if depth[v] < bottom}
         ends = {v for v, d in enumerate(depth) if d == stop}
         return self.run(entries, ends)
+
+
+class PackedSearch(ProfileSearch):
+    """Uniform truncation used in Theorem 33."""
+    def __init__(self, oracle, levels, height):
+        if height < 0:
+            raise ValueError('negative rollback height')
+        capacity = (oracle.size-1)*oracle.bits
+        self.keep = min(oracle.bits, capacity//height) if height else oracle.bits
+        self.guess = oracle.bits-self.keep
+        super().__init__(oracle, levels, (self.guess,)*height)
 
 
 def trial(m, levels, bits, u, padding=0):
