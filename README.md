@@ -2,11 +2,21 @@
 
 **[Zenodo preprint](https://doi.org/10.5281/zenodo.25407331)** · [Version 1, 19 December 2026](https://doi.org/10.5281/zenodo.25407332) · [Latest working PDF](manuscript.pdf) · Maintained by [EF-Code](https://github.com/EF-Code)
 
-NLUS is a research project studying program descriptions, nondeterministic branch choices, and the cost of deterministic search. The working paper proves a tight worst-case bound for finding a hidden witness when a forward simulator can save only a fixed number of configurations. The candidate contribution is the lower bound for arbitrary leaf order. Historical priority and independent mathematical review remain open. [Prior-work audit](docs/snapshot-prior-art.md)
+**How much work must a deterministic searcher repeat when it can save only a few states?** NLUS studies that question for programs that make nondeterministic choices. The searcher can replay a prefix from the root or restore a checkpoint. Timing the checkpoints matters because the same number of choices can occur before or after a long computation.
 
-## Findings and artifacts
+## Start with one question
 
-The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 separate instrumentation checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
+| Goal | Read | Run from the repository root |
+| --- | --- | --- |
+| Find a verified witness when the program and choices are unknown | [Main paper](manuscript.pdf), Sections 1 and 7 | <code>python snapshot_segments.py</code> |
+| Run every branch of a known tree at minimum forward cost | [Six-page working note](replay/note.pdf) and [planner guide](replay/README.md) | <code>python -m replay replay/example.json --slots 1</code> |
+| Challenge the offline result with a different solver | [Independent review checklist](replay/README.md#independent-review) | <code>python -m audit.verify_replay</code> |
+
+The standalone note concerns equal-size checkpoint slots and free state transfers. Its planner cut median exhaustive PNG search time from 1,025 to 892 ms versus a fixed one-slot schedule on 24 Kodak images. A cheaper greedy rule matched the best restricted output on every image. The stronger use case is mandatory replay of every version, examined with [six published notebook traces](replay/README.md#notebook-replay). Those results are modeled costs. Independent mathematical review and historical priority remain open.
+
+The note is separate from the Zenodo preprint. The longer paper also investigates compressed state histories, hidden marks, deadlines and advice. [Prior-work audit](docs/snapshot-prior-art.md)
+
+## Papers, code and earlier studies
 
 - [Working paper on fixed-snapshot witness search (PDF)](manuscript.pdf), [standalone source bundle](paper/nlus-source.tar.gz), and [arXiv submission fields and build instructions](paper/README.md)
 - [Scheduling programs by the positions of choices](docs/snapshot-prior-art.md#scheduling-programs-by-the-positions-of-choices), with a [working NLUS scheduler](snapshot_segments.py) and [small-tree audit](audit/verify_segments.py)
@@ -21,6 +31,10 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
 - [Raw runs and witnesses](outputs/runs.csv), [input formulas](outputs/instances.json), and [reproducibility metadata](outputs/metadata.json)
 - [Bounded interpreter specification](docs/interpreter-spec.md), [control-study results](vm_results/RESULTS.md), and [raw VM measurements](vm_results/results.json)
+
+## Earlier SAT pilot
+
+The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 separate instrumentation checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
 
 ![Pilot completion curves and portfolio work comparison](outputs/pilot.png)
 

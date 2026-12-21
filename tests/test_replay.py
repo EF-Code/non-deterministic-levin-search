@@ -4,6 +4,7 @@ from io import BytesIO
 
 from audit.verify_replay import check, shortest, audit_plan
 from replay.curve import curve, fast_plan
+from replay.__main__ import commands
 from replay.planner import plan
 from replay.chex import persistent
 
@@ -41,6 +42,35 @@ class ReplayTests(unittest.TestCase):
         cost = [0, 5, 1, 5, 1, 1]
         self.assertEqual(curve(tree, cost), [28, 13])
         self.assertEqual(persistent(tree, cost, 1), 18)
+
+    def test_commands(self):
+        tree = [[1], [2, 3, 4], [5, 6], [7], [], [8, 9], [], [], [], []]
+        cost = [0]+list(range(1, 10))
+        for budget in range(4):
+            target, forest = fast_plan(tree, cost, budget)
+            saved, tested, total = {}, [], 0
+            for cmd, *arg in commands(forest):
+                if cmd == 'reset':
+                    self.assertFalse(saved)
+                    active = 0
+                elif cmd == 'step':
+                    self.assertIn(arg[0], tree[active])
+                    active = arg[0]
+                    total += cost[active]
+                elif cmd == 'save':
+                    self.assertNotIn(arg[0], saved)
+                    self.assertLess(arg[0], budget)
+                    saved[arg[0]] = active
+                elif cmd == 'restore':
+                    active = saved[arg[0]]
+                elif cmd == 'drop':
+                    del saved[arg[0]]
+                else:
+                    self.assertEqual((cmd, arg[0]), ('test', active))
+                    tested.append(active)
+            self.assertEqual(sorted(tested), [4, 6, 7, 8, 9])
+            self.assertEqual(target, total)
+            self.assertFalse(saved)
 
     def test_invalid(self):
         for bad in ([[1], [1]], [[2], []], [[1], [0]]):
