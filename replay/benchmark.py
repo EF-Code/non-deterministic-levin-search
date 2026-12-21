@@ -12,7 +12,7 @@ import zlib
 import PIL
 import numpy as np
 
-from .png import bands, chunks, evaluate, materialize, policies, schedule
+from .png import bands, chunks, evaluate, greedy, materialize, policies, schedule
 
 METHODS = {'restart': (0, None), 'fixed': (1, 3), 'planned': (1, None), 'dfs': (3, None)}
 
@@ -21,20 +21,6 @@ def timed(function, *args):
     wall, cpu = perf_counter_ns(), process_time_ns()
     result = function(*args)
     return result, dict(cpu_ns=process_time_ns()-cpu, wall_ns=perf_counter_ns()-wall)
-
-
-def greedy(blocks):
-    # Pick each next band by finishing each trial prefix. Keep one live parent.
-    stream = zlib.compressobj(6)
-    index = 0
-    for pair in blocks:
-        def size(data):
-            trial = stream.copy()
-            return len(trial.compress(data))+len(trial.flush())
-        choice = min(range(2), key=lambda j: size(pair[j]))
-        stream.compress(pair[choice])
-        index = index*2+choice
-    return index
 
 
 def search(blocks, method):

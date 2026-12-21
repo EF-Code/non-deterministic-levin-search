@@ -1,4 +1,4 @@
-"""Offline minimum forward cost for a known unary/binary tree, equal-size slots.
+"""Offline minimum forward cost for a known rooted tree, equal-size slots.
 
 A plan is a forest of (vertex, children) occurrences. Run each root from
 reset. For each nonfinal child, retain the parent and run a copy. Give
@@ -14,23 +14,30 @@ def rank(tree):
                default=0)
 
 
-def plan(children, cost, slots):
-    """Return (minimum work, executable forest). Parents precede children."""
+def dimensions(children, cost):
+    """Check the input and compute descendant leaf counts."""
     n = len(children)
-    if (not n or len(cost) != n or cost[0] != 0 or type(slots) is not int
-            or slots < 0 or any(type(c) is not int or c <= 0 for c in cost[1:])):
+    if (not n or len(cost) != n or cost[0] != 0
+            or any(type(c) is not int or c <= 0 for c in cost[1:])):
         raise ValueError('invalid cost or slot count')
-    if (any(len(cs) > 2 or any(c <= v for c in cs) for v, cs in enumerate(children))
+    if (any(any(c <= v for c in cs) for v, cs in enumerate(children))
             or sorted(c for cs in children for c in cs) != list(range(1, n))):
-        raise ValueError('expected a topologically numbered unary/binary tree')
-    if n == 1:
-        return 0, ()
+        raise ValueError('expected a topologically numbered rooted tree')
     leaves = [1]*n
     for v in reversed(range(n)):
         if children[v]:
             leaves[v] = sum(leaves[c] for c in children[v])
+    return leaves
+
+
+def plan(children, cost, slots):
+    """Return (minimum work, executable forest). Parents precede children."""
+    if type(slots) is not int or slots < 0:
+        raise ValueError('expected a nonnegative slot count')
+    n = len(children)
+    leaves = dimensions(children, cost)
     slots = min(slots, leaves[0].bit_length()-1)
-    value, choice = {}, {}
+    value, choice, splits = {}, {}, {}
     for s in range(slots+1):
         for v in reversed(range(1, n)):
             # At most m trees of rank s, and arbitrarily many of lower rank.
@@ -41,34 +48,45 @@ def plan(children, cost, slots):
                 continue
             best = [value[s-1, v][-1]]
             actions = [None]
+            # Convolve child tables. Save only each last allocation.
+            joint = [0]
+            splits[s, v] = []
+            for c in cs:
+                cap = len(joint)-1
+                row, allocation = [], []
+                for q in range(cap+leaves[c]+1):
+                    subtotal, last = min(
+                        (joint[i]+value[s, c][q-i], q-i)
+                        for i in range(max(0, q-leaves[c]), min(q, cap)+1))
+                    row.append(subtotal)
+                    allocation.append(last)
+                joint = row
+                splits[s, v].append(allocation)
             for m in range(1, size+1):
-                if len(cs) == 2:
-                    a, b = cs
-                    subtotal, split = min(
-                        (value[s, a][i]+value[s, b][m-i], (i, m-i))
-                        for i in range(max(0, m-leaves[b]), min(m, leaves[a])+1))
-                else:
-                    subtotal = value[s, cs[0]][m] if cs else 0
-                    split = (m,) if cs else ()
-                candidate = m*cost[v]+subtotal
+                candidate = m*cost[v]+(joint[m] if cs else 0)
                 if candidate < best[-1]:
                     best.append(candidate)
-                    actions.append(split)
+                    actions.append(m)
                 else:
                     best.append(best[-1])
                     actions.append(actions[-1])
             value[s, v], choice[s, v] = best, actions
 
     def build(v, s, m):
-        """Yield (occurrence, rank) pairs. Order the largest child last."""
+        """Return (occurrence, rank) pairs. Order the largest child last."""
         if not children[v]:
             return [((v, ()), 0)]
         if not s:
             return [((v, (node,)), 0) for c in children[v]
                     for node, _ in build(c, 0, leaves[c])]
-        split = choice[s, v][m]
-        if split is None:
+        q = choice[s, v][m]
+        if q is None:
             return build(v, s-1, leaves[v])
+        split = []
+        for row in reversed(splits[s, v]):
+            split.append(row[q])
+            q -= row[q]
+        split.reverse()
         lower, high = [], []
         for c, limit in zip(children[v], split):
             for node, order in build(c, s, limit):

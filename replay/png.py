@@ -13,7 +13,8 @@ import numpy as np
 from PIL import Image
 from io import BytesIO
 
-from .planner import plan, rank
+from .planner import rank
+from .curve import fast_plan
 
 
 def chunks(data):
@@ -47,7 +48,7 @@ def policies(source):
     """All five standard filters and a per-row minimum-absolute-sum rule."""
     parts = list(chunks(source))
     if (parts[0][0] != b'IHDR' or parts[0][1][16:21] != bytes([8, 2, 0, 0, 0])
-            or any(tag == b'acTL' for tag, _ in parts)):
+            or any(tag in (b'acTL', b'dSIG') for tag, _ in parts)):
         raise ValueError('expected a noninterlaced 8-bit RGB PNG')
     with Image.open(BytesIO(source)) as im:
         x = np.asarray(im, dtype=np.int16)
@@ -82,7 +83,7 @@ def schedule(blocks, slots, fixed=None):
     children = [(2*i+1, 2*i+2) if 2*i+2 < n else () for i in range(n)]
     cost = [0]+[len(blocks[(v+1).bit_length()-2][0]) for v in range(1, n)]
     if fixed is None:
-        total, forest = plan(children, cost, slots)
+        total, forest = fast_plan(children, cost, slots)
     else:
         if slots != 1 or not 1 <= fixed < depth:
             raise ValueError('fixed split requires one slot and an internal level')
@@ -146,15 +147,49 @@ def materialize(source, blocks, index, level=6):
     return output
 
 
-def optimize(source, count=4, slots=1):
-    blocks = bands(*policies(source), count)
+def greedy(blocks):
+    # Pick each next band by finishing each trial prefix. Keep one live parent.
+    stream = zlib.compressobj(6)
+    index = 0
+    for pair in blocks:
+        def size(data):
+            trial = stream.copy()
+            return len(trial.compress(data))+len(trial.flush())
+        choice = min(range(2), key=lambda j: size(pair[j]))
+        stream.compress(pair[choice])
+        index = index*2+choice
+    return index
+
+
+def optimize(source, count=4, slots=1, *, exhaustive=True):
+    streams, height = policies(source)
+    blocks = bands(streams, height, count)
+    def smallest(candidate):
+        # The restricted search can miss a cheap whole-file policy.
+        output = min(source, candidate, key=len)
+        for stream in streams:
+            other = replace_payload(source, zlib.compress(stream, 6))
+            if len(other) < len(output):
+                output = other
+        with Image.open(BytesIO(source)) as x, Image.open(BytesIO(output)) as y:
+            if (x.mode, x.size, x.tobytes()) != (y.mode, y.size, y.tobytes()):
+                raise AssertionError('pixel mismatch')
+        return output
+
+    if not exhaustive:
+        if slots < 1:
+            raise ValueError('greedy trials require one slot')
+        index = greedy(blocks)
+        candidate = materialize(source, blocks, index)
+        # Two trials and one advance per band, excluding final emission.
+        return smallest(candidate), index, 3*sum(len(b[0]) for b in blocks), 2*count
     total, forest = schedule(blocks, slots)
     scores, work, copies = evaluate(blocks, forest)
     index = scores.index(min(scores))
     candidate = materialize(source, blocks, index)
     if total != work:
         raise AssertionError('plan mismatch')
-    return min(source, candidate, key=len), index, work, copies
+    return smallest(candidate), index, work, copies
 
 
 if __name__ == '__main__':
@@ -163,10 +198,12 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--bands', type=int, default=4)
     parser.add_argument('--slots', type=int, default=1)
+    parser.add_argument('--exact', action='store_true',
+                        help='certify the smallest IDAT among all policy strings')
     args = parser.parse_args()
     original = args.source.read_bytes()
-    output, winner, work, copies = optimize(original, args.bands, args.slots)
+    output, winner, work, copies = optimize(original, args.bands, args.slots, exhaustive=args.exact)
     with args.output.open('xb') as f:
         f.write(output)
-    print('search winner', format(winner, f'0{args.bands}b'), 'input bytes', len(original),
+    print('band policy', format(winner, f'0{args.bands}b'), 'input bytes', len(original),
           'output bytes', len(output), 'search bytes processed', work, 'clones', copies)

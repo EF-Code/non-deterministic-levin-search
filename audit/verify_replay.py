@@ -73,6 +73,7 @@ def audit_plan(nodes, cost, slots, forest):
 
 def check(max_size=9):
     from replay.planner import plan
+    from replay.curve import curve, fast_plan
     rng = Random(40)
     trees = cases = 0
     for n in range(1, max_size+1):
@@ -80,10 +81,15 @@ def check(max_size=9):
             nodes = flatten(shape)
             trees += 1
             for cost in ([0]+[1]*(n-1), [0]+[rng.randint(1, 50) for _ in range(n-1)]):
+                optima = curve(nodes, cost)
                 for slots in range(3):
                     result, forest = plan(nodes, cost, slots)
                     actual = audit_plan(nodes, cost, slots, forest)
                     expected = shortest(nodes, cost, slots)
+                    fast, scheduled = fast_plan(nodes, cost, slots)
+                    if (fast != optima[min(slots, len(optima)-1)] or fast != expected
+                            or audit_plan(nodes, cost, slots, scheduled) != expected):
+                        raise AssertionError(('fast', nodes, cost, slots))
                     if not result == actual == expected:
                         raise AssertionError((nodes, cost, slots, result, actual, expected))
                     cases += 1
