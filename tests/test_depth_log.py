@@ -30,6 +30,24 @@ class DepthLogTests(unittest.TestCase):
                     else:
                         self.assertEqual(profile, ())
 
+    def test_memory_deficit(self):
+        s, w = 4096, 512*4096
+        for v in (0, 2, s):
+            previous = s
+            for d in range(s):
+                z = exponent_floor(s, w, v, d)
+                self.assertLessEqual(z, previous)
+                previous = z
+                remainder = 2*(s*s-(w-s)*v-d*w)
+                self.assertTrue(z == 0 or z*(z+2*(w+v)) <= remainder)
+                self.assertGreater((z+1)*(z+1+2*(w+v)), remainder)
+                u, g = proof_profile(s, w, v, d)
+                self.assertLessEqual(sum(w-bits for bits in g), (s-1-d)*w)
+                if d >= 8:
+                    self.assertEqual((u, g), (0, ()))
+        with self.assertRaises(ValueError):
+            exponent_floor(s, w, deficit=s)
+
     def test_best_validation_bound(self):
         for s, w, v in product((2, 3), (1, 2, 3), (0, 1)):
             for u in range(s+1):

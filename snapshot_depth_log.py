@@ -5,17 +5,17 @@ from snapshot_history import family, Oracle, Topology
 from snapshot_packed import PackedSearch, ProfileSearch
 
 
-def exponent_floor(s, bits, v=0):
-    """Integer part of the positive root in Theorem 34, clipped at zero."""
-    if s < 1 or bits <= s or not 0 <= v <= s:
+def exponent_floor(s, bits, v=0, deficit=0):
+    """Floor of the savings exponent with deficit words beyond the first missing."""
+    if s < 1 or bits <= s or not 0 <= v <= s or not 0 <= deficit < s:
         raise ValueError('invalid dimensions')
-    constant = max(0, s*s-(bits-s)*v)
+    constant = max(0, s*s-(bits-s)*v-bits*deficit)
     return isqrt((bits+v)**2+2*constant)-(bits+v)
 
 
-def proof_profile(s, bits, v=0):
+def proof_profile(s, bits, v=0, deficit=0):
     """Return u and the proof schedule. At u=0 replay to individual leaves."""
-    u = max(0, exponent_floor(s, bits, v)-1)
+    u = max(0, exponent_floor(s, bits, v, deficit)-1)
     if not u:
         return 0, ()
     return u, tuple(s-min(j, u) for j in range(1, s+v+u))
