@@ -109,14 +109,27 @@ def programs(stage):
         count += 1
 
 
-def search(target, slots, max_stage):
-    """Unconditioned search, without a gamma field for the choice tape."""
+def three_programs(stage):
+    """A prefix language with a loop and two five-choice programs."""
+    from first_witness_study import echo_program
+    from vm import EMIT0, EMIT1, HALT
+
+    if stage >= 1:
+        yield '0', (Instruction(JUMP, 0),)
+    if stage >= 2:
+        prefix = echo_program(8, 5)[:-1]
+        for code, op in (('10', EMIT0), ('11', EMIT1)):
+            yield code, prefix+(Instruction(op), Instruction(HALT))
+
+
+def search(target, slots, max_stage, language=programs):
+    """The language must enumerate a prefix code up to the given length."""
     binary(target)
     if slots < 0 or max_stage < 0:
         raise ValueError('negative search parameter')
     steps = attempts = 0
     for stage in range(max_stage+1):
-        for code, program in programs(stage):
+        for code, program in language(stage):
             sim = VMReplay(program, target, slots)
             found = phase(sim, 1 << (stage-len(code)), slots)
             attempts += 1
@@ -160,3 +173,14 @@ if __name__ == '__main__':
             if result['witness'] != target:
                 raise AssertionError('wrong or missing witness')
             print(target, slots, result['stage'], result['attempts'], result['steps'])
+    print('three programs: slots, targets, transitions')
+    for slots in range(3):
+        steps = 0
+        for i in range(64):
+            target = format(i, '06b')
+            result = search(target, slots, 14, three_programs)
+            if (result['witness'] != target or result['code'] != '1'+target[-1]
+                    or result['choices'] != target[:-1]):
+                raise AssertionError('wrong program, choices or witness')
+            steps += result['steps']
+        print(slots, 64, steps)

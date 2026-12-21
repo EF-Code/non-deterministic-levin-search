@@ -4,7 +4,7 @@ import unittest
 
 from audit.verify_segments import check, reference
 from first_witness_study import echo_program
-from snapshot_segments import fixed, path_budget, phase, programs, search
+from snapshot_segments import fixed, path_budget, phase, programs, search, three_programs
 from snapshot_tradeoff import Simulator, hard_tree
 from vm import CHOOSE, JUMP, Instruction, DecodeError, Machine, decode_program
 
@@ -73,6 +73,23 @@ class SegmentTests(unittest.TestCase):
             answer, sim = fixed(loop, '0', k, 7)
             self.assertIsNone(answer)
             self.assertLessEqual(sim.steps, (k+1)*255)
+
+    def test_unknown_program_and_choices(self):
+        for target, k in product(('000001', '111110', '010101', '101010'), range(3)):
+            result = search(target, k, 14, three_programs)
+            self.assertEqual(result['choices'], target[:-1])
+            self.assertEqual(result['code'], '1'+target[-1])
+            program = dict(three_programs(2))[result['code']]
+            replay = Machine(program, result['choices'], target)
+            route = []
+            while replay.status == 'running':
+                split = replay.phase == 'program' and program[replay.pc].opcode == CHOOSE
+                route.append(2 if split else 1)
+                replay.step()
+            self.assertEqual(replay.status, 'accept')
+            cost = 4*reference(tuple(route), k)
+            self.assertEqual(result['stage'], (cost-1).bit_length())
+            self.assertLess(result['steps'], 4*(k+1)*cost)
 
     def test_late_choices(self):
         for b in range(1, 11):
