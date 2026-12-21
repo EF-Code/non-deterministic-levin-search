@@ -1,6 +1,6 @@
 # Non-deterministic Levin Universal Search (NLUS)
 
-**Status: exploratory research, reproducible computational pilot, and bounded interpreter.** Maintained by [EF-Code](https://github.com/EF-Code).
+**[Zenodo preprint](https://doi.org/10.5281/zenodo.25407331)** · [Version 1, 19 December 2026](https://doi.org/10.5281/zenodo.25407332) · [Latest working PDF](manuscript.pdf) · Maintained by [EF-Code](https://github.com/EF-Code)
 
 NLUS is a research project studying program descriptions, nondeterministic branch choices, and the cost of deterministic search. The working paper proves a tight worst-case bound for finding a hidden witness when a forward simulator can save only a fixed number of configurations. The candidate contribution is the lower bound for arbitrary leaf order. Historical priority and independent mathematical review remain open. [Prior-work audit](docs/snapshot-prior-art.md)
 
@@ -14,6 +14,7 @@ The pilot contains 600 runs across 120 small SAT instances, with 375 correctness
 - [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)
 - [Fixed-snapshot replay theorem, proof and prior-work comparison](docs/snapshot-tradeoff.md), with an [executable finite experiment](snapshot_tradeoff.py)
 - [How word length affects replay and the value of one extra word](docs/snapshot-prior-art.md#logarithmic-words-and-packed-undo-records), with a [packed undo experiment](snapshot_packed.py)
+- [The exact savings exponent in the word oracle](docs/snapshot-prior-art.md#the-savings-exponent-at-fixed-word-width-ratio) and [rollback schedules by depth](snapshot_depth_log.py)
 - [Static checkpoint cost model](docs/checkpoints.md), with [exact offline controls](checkpoint_results/RESULTS.md)
 - [Publication-readiness review](audit/PUBLICATION-REVIEW.md) and [pinned study snapshots](audit/publication-manifest.json)
 - [Pilot results](outputs/RESULTS.md), [paired comparisons](outputs/PAIRED.md), and [validation record](outputs/VALIDATION.md)
@@ -112,7 +113,9 @@ The results demonstrate repeated work from branch replay, the benefit of retaini
 
 ## Publication status
 
-`manuscript.tex` is a working technical study, not a submission-ready claim of new complexity theory. The [publication review](audit/PUBLICATION-REVIEW.md) identifies the smallest defensible current contribution as an executable reference and explicit comparison of representations and costs. Independent proof/novelty review remains outstanding. A theory paper needs a differentiated theorem; a performance paper needs a meaningful matched comparison. An expository or software-oriented report may be another route, but suitability for arXiv or a venue is not established by this self-review.
+Emmanuel Francis published [version 1](https://doi.org/10.5281/zenodo.25407332) on Zenodo on 19 December 2026. The [all-versions DOI](https://doi.org/10.5281/zenodo.25407331) tracks the preprint series. For a claim specific to an archived version, cite that version's DOI. For work available only on GitHub, cite the relevant commit.
+
+The 21 December working revision adds Theorem 34 on depth-dependent rollback and Proposition 35 on the full range of undo budgets. Independent proof review and historical priority remain open. The [earlier publication review](audit/PUBLICATION-REVIEW.md) assesses the pilot and predates these results.
 
 Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
 
