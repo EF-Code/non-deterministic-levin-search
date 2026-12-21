@@ -9,6 +9,7 @@ NLUS is a research project studying program descriptions, nondeterministic branc
 The pilot contains 600 runs across 120 small SAT instances, with 375 correctness checks and 120 separate instrumentation checks. Under a budget of 200,000 counted work units, shared DFS completed all 30 planted 3SAT instances; prefix-skip replay completed 24. On those 24 jointly completed cases, the median replay/shared work ratio was 3.916. The finite NLUS portfolio completed all 30, but used a median 1.500 times the work of forward DFS. These are logical operation counts, not wall-time speedups.
 
 - [Working paper on fixed-snapshot witness search (PDF)](manuscript.pdf), [standalone source bundle](paper/nlus-source.tar.gz), and [arXiv submission fields and build instructions](paper/README.md)
+- [Scheduling programs by the positions of choices](docs/snapshot-prior-art.md#scheduling-programs-by-the-positions-of-choices), with a [working NLUS scheduler](snapshot_segments.py) and [small-tree audit](audit/verify_segments.py)
 - [Definitions and theoretical baseline](docs/research-note.md)
 - [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
 - [Storage and reconstruction research baseline](docs/storage-baseline.md), with [finite counting checks](audit/storage-baseline-checks.json)
@@ -115,7 +116,7 @@ The results demonstrate repeated work from branch replay, the benefit of retaini
 
 Emmanuel Francis published [version 1](https://doi.org/10.5281/zenodo.25407332) on Zenodo on 19 December 2026. The [all-versions DOI](https://doi.org/10.5281/zenodo.25407331) tracks the preprint series. For a claim specific to an archived version, cite that version's DOI. For work available only on GitHub, cite the relevant commit.
 
-The 21 December working revision adds Theorem 34 on depth-dependent rollback and Proposition 35 on the full range of undo budgets. Independent proof review and historical priority remain open. The [earlier publication review](audit/PUBLICATION-REVIEW.md) assesses the pilot and predates these results.
+The 21 December working revision adds results on depth-dependent rollback in Section 4 and program search with a fixed snapshot budget in Section 7. Independent proof review and historical priority remain open. The [earlier publication review](audit/PUBLICATION-REVIEW.md) assesses the pilot and predates these results.
 
 Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
 

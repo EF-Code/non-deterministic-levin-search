@@ -524,3 +524,51 @@ The two schedules on each pair of rows use identical seeded labels, cluster size
 | 512 | 24 | 16 | 96 | Balanced | 509,536 | 667,776 | 158,730 | 826,506 |
 
 These small widths allow an executable comparison below the theorem's sufficient constant. The [local audit](../audit/verify_depth_log.py) checks 121,316 short traces on the four shapes used by the earlier audit. It finds 118,663 cases with a second fresh window, 345 with sufficient depth decrease alone and 2,308 requiring extra edges of the outside window. It checks interval multiplicity on all 40,320 orders of eight leaves. The [tests](../tests/test_depth_log.py) also compare the validation bound to exhaustive small profiles and check every undo budget at $s=4096$ for three padding choices. These checks cover particular parts of the proof. Independent review and historical priority remain open.
+
+### Scheduling programs by the positions of choices
+
+Theorem 37 of the working paper uses the entire branching profile of a path. For a candidate that takes $t$ transitions let $w_i=2^{-b_i}$, where $b_i$ counts the choices consumed through transition $i$. Divide the path into at most $k+1$ successive nonempty segments. Charge each segment its length divided by $w_i$ at its last transition. Let $P_k$ be the minimum possible maximum charge. With zero slots this is just $t2^{b_t}$.
+
+At budget $B$ the [scheduler](../snapshot_segments.py) takes the longest segment that fits, saves the current configuration if a further segment is possible, and continues. On a replay it increments just the consumed choice prefix. No prior branch count is supplied. A longer first segment leaves less distance to traverse to any given later endpoint. This proves greedy feasibility. The endpoints at a common segment index form an antichain, so one phase costs at most $(k+1)B$ forward steps.
+
+The converse applies to every run, including ones that use different checkpoints. For $W$ steps, the total mass of visited leaves with $P_k\ge B$ is at most $2W/B$. For a path with sufficiently large leaf mass, the first failed extensions under a strict budget give $k+1$ consecutive lengths, each at least half the budget times its endpoint mass. Cutting at the first such crossing gives an antichain. Subtrees that at some point contain the active configuration and every slot pay for their mass through the repeated prefix. The remaining subtrees admit a projection with one fewer slot. Small-mass leaves can use the cost of their incoming edge.
+
+On trees with the same arity at every vertex of a given depth and a common leaf depth $t$, the first $j$ distinct leaves take optimal work of order $t+jP_k/N$ for fixed $k$, where $N$ is the leaf count. A single lexicographic order with fixed segment boundaries achieves this across all ranks. For example, put ten binary decisions after 10,240 unary transitions. The zero-slot score is 10,496,000. The one-slot score is 10,240. Saving the state at the end of the unary prefix lets each subsequent traversal start there.
+
+#### Connection to NLUS
+
+Theorem 38 runs an independent phase for each prefix-free program $p$ at stage $s$ with budget $2^{s-|p|}$ whenever $|p|\le s$. Kraft's inequality bounds the total transition cost per stage. The search discovers a verified witness in fewer than
+
+$$
+4(k+1)\min_{(p,\pi)\ {\rm accepting}}2^{|p|}P_k(v_{p,\pi})
+$$
+
+VM and verifier transitions. At zero slots this gives the bound $4\cdot 2^{L_R(x)}$ without a choice-count code. Program enumeration, parsing, initialization, counters and snapshot traffic are separate costs. The controller keeps the choice prefix and is not constant-space. The matching product lower bound in the paper uses opaque programs with a common profile. It does not rule out an alternative short program for the same relation.
+
+#### Comparison with related work
+
+* [Orseau et al., 2018, Sections 3 and 5](https://arxiv.org/abs/1811.10928) use depth divided by probability for LevinTS and suggest iterative deepening with a transposition table to alleviate memory use. The zero-slot score is already present in that work. Our implementation replays each maximal admitted route from its segment entry and charges those repeats.
+* [Orseau, Hutter and Lelis, 2025, Section 4.1](https://arxiv.org/abs/2412.05196v2) define slenderness, summing the inverse probability at every step. The new score instead measures the most expensive segment in a partition, with the number of parts limited by slots.
+* [Orseau, Hutter and Lelis, 2026, equation (4)](https://arxiv.org/abs/2612.27053v1) measure a segment by its length divided by the endpoint probability conditional on its starting point. Their best-first algorithm shares time among virtual searches. Our segment charge uses the original root probability, so it accounts for having to process many starting points with the same slot index.
+
+This comparison leaves historical priority open. The fixed-slot converse and its applicability to arbitrary inspection orders are particularly important to check independently.
+
+#### Executable evidence
+
+Run the following from the repository root with Python 3.10 or newer.
+
+~~~sh
+python snapshot_segments.py
+python -m audit.verify_segments
+python -m unittest discover -s tests
+~~~
+
+The [audit](../audit/verify_segments.py) enumerates all 190 unordered unary/binary shapes with two through nine vertices and considers zero, one and two slots. It checks the path score against all partitions. A shortest-path solver over active vertex, saved set and inspected leaves checks the mass bound for all 4,494 nonempty visited-set and slot combinations. The greedy scheduler matched the admitted nodes and phase budget on 3,575 phases at and immediately below score thresholds.
+
+| Slots | Earlier echo transitions | New echo transitions | New bytes saved | New bytes restored | Three-program transitions |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 290,637 | 300,736 | 0 | 0 | 808,168 |
+| 1 | 186,173 | 149,184 | 252,240 | 757,648 | 407,344 |
+| 2 | 141,005 | 114,912 | 626,496 | 1,218,240 | 380,056 |
+
+Each column sums 64 six-bit targets. The supplied echo program emits the six choices. At two slots the earlier schedule saved 163,432 bytes and restored 683,376, so the new transition saving comes at a higher copying cost. In the three-program language code 0 loops forever, while codes 10 and 11 echo five choices and append a fixed zero or one. The scheduler must find both a program and a tape. The tests replay recovered pairs on the equality VM. A separate run enumerates the full VM grammar through the first hit for each two-bit target. Its winning programs simply emit constants. All counts depend on the specified language and verifier.
