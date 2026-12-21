@@ -460,7 +460,7 @@ Theorem 30 extends the worst-case result to words of at least $128(p+1)\lceil\lo
 
 Theorem 33 answers a different question. Keep the topology fixed when comparing adjacent budgets. Set $s=\log_2 m$ and use $H_{p,s+v}(m)$ with $0\le v\le s$. Relative to Proposition 29 this adds $v$ private steps at each leaf and scales the stems by $(s+v)/s$. With one word missing, a searcher can trade low bits of displaced words for more stack entries. Exact validation at the parent lets it try the omitted bits. At a sufficiently large constant times logarithmic width, this reduces work on the original tree by a polynomial factor, although the additional word still gives a polynomial advantage.
 
-The cutoff for retaining the full order-$m$ advantage is $s^2/(w-s)$ extra steps, up to a bounded shortfall. For example, take $p=1$, $w=512s$ and let $s$ grow. The sufficient width condition eventually holds, and the cutoff is $s/511$. Padding by $\lceil s/511\rceil$ suffices. At $v=0$ the savings grow without bound. The exact exponent at fixed $w/s$ remains open.
+The cutoff for retaining the full order-$m$ advantage is $s^2/(w-s)$ extra steps, up to a bounded shortfall. For example, take $p=1$, $w=512s$ and let $s$ grow. The sufficient width condition eventually holds, and the cutoff is $s/511$. Padding by $\lceil s/511\rceil$ suffices. At $v=0$ the savings grow without bound. Theorem 34 below determines the exponent at fixed $w/s$.
 
 The sharper counting argument uses two lists of first-use times. Their order follows from the path depths. Each clock counts attempts naming vertices of a single bottom copy, including failures. This avoids paying for the global horizon on each time and keeps the charges disjoint when different copies are interleaved. The method builds on the [ex post facto pebbling argument](https://arxiv.org/abs/1705.05313v2) discussed above. The [dictionary paper](https://arxiv.org/abs/2612.15100v1) motivated looking at updates between observations. Here every attempted reconstruction must pass an exact vector check. [Komarath, Sarma and Sawlani](https://arxiv.org/abs/1604.05510v1) study reversible pebbling with predecessors required for removal and a unique sink objective. Our symbolic lower bound permits free discards, and tests can occur in any order. These comparisons leave historical priority open.
 
@@ -485,3 +485,42 @@ For 256 leaves, eight 32-bit words per vector and 15 data words, the [simulator]
 | 8 | 10 | 1,187,962 | 1,258,394 | 70,789 | 1,329,183 |
 
 The [request check](../audit/verify_packed.py) uses edge counts and sums the low bits of the original displaced words directly. The [local check](../audit/verify_windows.py) enumerates a fixed initial test, up to three further inside calls and an outside jump with varying prefix overlap on four small shapes. Of 121,316 traces, 118,663 supply a second fresh window and 2,653 require the ordered lists. It also checks the rounding and bit inequalities at 498 parameter choices with exact fractions. Neither check establishes a lower bound on its own. The example width is below the theorem's sufficient constant, and the schedules reserve control space for routing and guesses even though it could hold extra data in this example. The table compares algorithms and does not determine an optimum or wall-clock performance.
+
+### The savings exponent at fixed word width ratio
+
+The 21 December working revision extends the analysis in Section 4. Theorem 34 and Proposition 35 give matching work bounds on the stretched tree family under the same width assumption as Theorem 33. Let $m=2^s$, $N=m^p$, $a=s+v$, $0\le v\le s$, and let $d=s-1-b$ count the missing words beyond the first. For a budget of $ps+b$ words the claimed optimal worst-case expected work is $\Theta_p(smN2^{-z_d})$ with
+
+$$
+z_d=\sqrt{(w+v)^2+2\bigl(s^2-(w-s)v-dw\bigr)_+}-(w+v).
+$$
+
+When the expression inside the positive part is small, evaluate the difference by multiplying numerator and denominator by the sum of the two terms. The [integer implementation](../snapshot_depth_log.py) takes an exact square root rounded down and works even when constructing the tree is infeasible.
+
+#### Why depth matters
+
+In a cluster with $2^u$ leaves, level $j$ has $2^{\min(j,u)}$ edges. A return at the top level can afford more guesses than a return repeated at every leaf. Omitting $s-\min(j,u)$ bits per displacement equalizes the maximum validation work across levels. Summing the bit savings contributes the quadratic term $u^2/2$, up to linear terms that shift the depth by only a bounded amount.
+
+For the lower bound the searcher need not follow any stack discipline. After a first test, consider the first high-depth input outside each of the nested clusters around the leaf. If leaving a cluster costs little, the searcher must reveal live labels either by reaching successively shallower depths or by supplying a vector on an outside path. A block of depth decreases can be named by the rank of one request among proposals at its final depth. At most $2^i$ test intervals can cover the same request before exiting a cluster of size $2^i$. Counting ranks with weights $2^{-i}$ prevents double charging, even when subtrees are interleaved. The weighted simplex estimate in Section 4 gives the same quadratic as the construction.
+
+For $v=d=0$ and $w=512s$, the factor saved over the order-$smN$ baseline is $m^{\sqrt{512^2+2}-512}$ up to constant factors. Its exponent is about 0.00195. The width hypothesis eventually holds here for $p=1$. For $v=0$ the transition back to order-$smN$ work occurs within a bounded shortfall of $s^2/w$ additional missing words. These are asymptotic results about exact vector validation and independent hidden updates. They do not imply a comparable gain on arbitrary virtual machines.
+
+#### Finite checks
+
+Run the following from the repository root.
+
+~~~sh
+python snapshot_depth_log.py
+python -m audit.verify_depth_log
+python -m unittest discover -s tests
+~~~
+
+The two schedules on each pair of rows use identical seeded labels, cluster size and total omitted bits. Both inspect every leaf. The balanced schedule minimizes a bound on validation requests for that cluster size by choosing the least expensive one-bit increase at each step.
+
+| Leaves | Word bits | Leaves per replay | Omitted bits per full stack | Schedule | Failures | All requests | Writes | Work |
+| ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 256 | 12 | 32 | 60 | Uniform | 36,924 | 58,164 | 21,359 | 79,523 |
+| 256 | 12 | 32 | 60 | Balanced | 26,908 | 48,148 | 21,359 | 69,507 |
+| 512 | 24 | 16 | 96 | Uniform | 566,624 | 724,864 | 158,668 | 883,532 |
+| 512 | 24 | 16 | 96 | Balanced | 509,536 | 667,776 | 158,730 | 826,506 |
+
+These small widths allow an executable comparison below the theorem's sufficient constant. The [local audit](../audit/verify_depth_log.py) checks 121,316 short traces on the four shapes used by the earlier audit. It finds 118,663 cases with a second fresh window, 345 with sufficient depth decrease alone and 2,308 requiring extra edges of the outside window. It checks interval multiplicity on all 40,320 orders of eight leaves. The [tests](../tests/test_depth_log.py) also compare the validation bound to exhaustive small profiles and check every undo budget at $s=4096$ for three padding choices. These checks cover particular parts of the proof. Independent review and historical priority remain open.

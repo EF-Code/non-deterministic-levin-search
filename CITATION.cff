@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the working paper below when referring to NLUS research results."
+message: "Please cite the Zenodo preprint below when referring to NLUS research results."
 title: "Non-deterministic Levin Universal Search (NLUS)"
 type: software
 authors:
@@ -13,11 +13,15 @@ keywords:
   - witness search
   - checkpointing
 preferred-citation:
-  type: unpublished
+  type: article
+  status: preprint
   title: "Non-deterministic Levin Universal Search: Finding Hidden Witnesses with a Fixed Snapshot Budget"
   authors:
     - given-names: Emmanuel
       family-names: Francis
   year: 2026
-  notes: "Working paper dated 18 December 2026. Independent review pending."
-  url: "https://github.com/EF-Code/non-deterministic-levin-search/blob/038b9b98cc17e860cd1cd578c242c2b6e9db910c/manuscript.pdf"
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.25407331"
+  url: "https://doi.org/10.5281/zenodo.25407331"
+  notes: "This DOI covers all archived versions. For version 1, cite 10.5281/zenodo.25407332."
