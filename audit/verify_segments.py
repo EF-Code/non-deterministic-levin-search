@@ -118,7 +118,8 @@ def check(limit=9):
                     leaves = [v for v in range(size) if mask >> v & 1]
                     for level in {scores[v] for v in leaves}:
                         mass = sum(weights[v] for v in leaves if scores[v] >= level)
-                        if level*mass > 2*cost*scale:
+                        # Test the stronger NLUS–Nodus converse (docs/nlus-nodus.md).
+                        if level*mass > cost*scale:
                             raise ArithmeticError(('lower', shape, slots, mask, level))
                 for B in {b for x in scores for b in (x-1, x) if b > 0}:
                     phases += 1
