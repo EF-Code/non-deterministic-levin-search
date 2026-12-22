@@ -6,6 +6,8 @@ The planner accepts positive edge costs and arbitrary branching. It assumes a fr
 
 **When transfers cost time**, see the [charged replay extension](charges.md) and [five-page proof](charges.pdf). A uniform save fee can force a strictly better order outside depth-first first visits. The command line also accepts vertex-dependent save and restore charges.
 
+The [sharp ratio paper](ratio.pdf) bounds the cost of requiring depth-first order for every fixed positive slot budget. Its [converter and trace checks](ratio.md) can also certify that the restriction costs nothing on particular inputs.
+
 ## Try the planner
 
 From the repository root with Python 3.10 or newer, run these commands. The planner and audit use only the standard library.

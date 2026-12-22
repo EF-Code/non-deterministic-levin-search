@@ -594,3 +594,12 @@ The [charged replay note](../replay/charges.pdf) contrasts two models with one a
 * [Mancini, Melatti and Tronci](https://arxiv.org/abs/2307.15383v1) describe ordering and intermediate-state storage heuristics for simulation campaigns. Their setting motivates testing every scenario. The paid replay proof permits arbitrary interleaving, and the optimization counts creation and reuse separately.
 
 On 22 December 2026 targeted arXiv searches paired checkpointing with depth-first order, multiversion replay, execution trees and simulation campaigns. We rechecked the two papers above. Priority remains open, particularly for optimization with a fixed charge per branching occurrence and for earlier separations between unrestricted and depth-first traversal. The separate SQLite fixture measures planning under copy costs. It does not measure the order gap.
+
+### The cost of requiring depth-first order
+
+The [sharp ratio paper](../replay/ratio.pdf) concerns the ratio of two optima on the same input. Only the first-visit ordering rule changes. Its upper bound permits arbitrary nonnegative restore fees. The lower family uses free restores and grows the common price scale. The scheduling objective differs from selecting a traversal that minimizes adjacent dissimilarity.
+
+* [CHEX](https://arxiv.org/abs/2202.08429v1) defines first-appearance order and uses depth-first replay heuristics. The [comparison above](#checkpoint-charges-and-traversal-order) describes the different pricing assumptions. The ratio does not answer the ex-ancestor conjecture.
+* [Bar-Joseph, Gifford and Jaakkola](https://doi.org/10.1093/bioinformatics/17.suppl_1.s22) optimize leaf order subject to a hierarchical tree. This is relevant to the local pairing step. Here an ordered terminal can stand for several occurrences, and we must also preserve their slot requirements and account for every forward and restore charge.
+
+Targeted arXiv and OpenAlex searches on 22 December 2026 included tree traversal with checkpoints, recomputation, multiversion replay and compatible leaf ordering. Search coverage is limited. The priority question concerns the sharp dependence on save price spread, including a lower bound for every fixed positive slot count. An earlier theorem for a more general cost model could imply this result. We do not claim novelty for the pairing lemma by itself.

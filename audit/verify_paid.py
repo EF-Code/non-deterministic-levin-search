@@ -7,7 +7,7 @@ from replay.__main__ import commands
 from replay.paid import paid_curve, paid_plan
 
 
-def ledger(nodes, cost, save, restore, slots, forest):
+def ledger(nodes, cost, save, restore, slots, forest, *, unique=True):
     """Account for forward, save and restore work, without using occurrence ranks."""
     active = 0
     saved = {}
@@ -25,7 +25,7 @@ def ledger(nodes, cost, save, restore, slots, forest):
         elif op == 'save':
             if not 0 <= args[0] < slots or args[0] in saved:
                 raise AssertionError('bad slot')
-            if active in seen:
+            if unique and active in seen:
                 raise AssertionError('second save of the same vertex')
             seen.add(active)
             saved[args[0]] = active

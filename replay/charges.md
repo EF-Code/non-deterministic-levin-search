@@ -4,6 +4,8 @@
 
 A single checkpoint fee changes the order in which a deterministic runner should explore some trees. The [free-transfer result](note.pdf) guarantees an optimum whose first visits form a depth-first preorder. That guarantee fails even with one slot and a uniform save fee. This is a statement about visiting **every** leaf of a known tree. Unknown branches, average time to a witness, byte-limited storage and concurrent execution are outside the model.
 
+The [sharp ratio paper](ratio.pdf) bounds the cost of requiring depth-first order for every fixed positive slot budget. Its [converter and trace checks](ratio.md) can also certify that the restriction costs nothing on particular inputs.
+
 ## A small instance to challenge
 
 Take a stem of cost 10 from the free root to a fork. Below the fork are three copies of the group shown here. Edge labels are forward costs.
