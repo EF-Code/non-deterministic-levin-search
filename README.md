@@ -12,6 +12,7 @@
 | Run every branch of a known tree at minimum forward cost | [Six-page working note](replay/note.pdf) and [planner guide](replay/README.md) | <code>python -m replay replay/example.json --slots 1</code> |
 | Plan replay when saving and restoring cost time | [Five-page proof and counterexample](replay/charges.pdf) and [SQLite trial](replay/charges.md#sqlite-migration-test) | <code>python -m audit.order_gap</code> |
 | Bound the cost of preserving depth-first order | [Sharp ratio paper](replay/ratio.pdf) and [reproduction guide](replay/ratio.md) | <code>python -m audit.order_ratio</code> |
+| Compare admission thresholds with total compression work | [NLUS–Nodus study and measurements](docs/nlus-nodus.md) | <code>python -m audit.verify_segments</code> |
 | Challenge the offline result with a different solver | [Independent review checklist](replay/README.md#independent-review) | <code>python -m audit.verify_replay</code> |
 
 **How much can depth-first order cost?** For a known tree with a uniform positive save fee, the [six-page working paper](replay/ratio.pdf) derives a worst-case factor of **1.5** for any fixed positive number of slots. Its converter preserved optimal cost in all 48 [modeled notebook trace configurations](replay/ratio.md#when-preserving-order-costs-nothing). Independent mathematical review and historical priority remain open.

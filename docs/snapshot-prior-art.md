@@ -527,6 +527,8 @@ These small widths allow an executable comparison below the theorem's sufficient
 
 ### Scheduling programs by the positions of choices
 
+**Follow-up, 22 December 2026.** The [NLUS–Nodus study](nlus-nodus.md) proposes replacing the factor two in the converse below with one. It also compares the smallest sufficient threshold with total forward work on known profiles. The original manuscript statement remains below for reference.
+
 Theorem 37 of the working paper uses the entire branching profile of a path. For a candidate that takes $t$ transitions let $w_i=2^{-b_i}$, where $b_i$ counts the choices consumed through transition $i$. Divide the path into at most $k+1$ successive nonempty segments. Charge each segment its length divided by $w_i$ at its last transition. Let $P_k$ be the minimum possible maximum charge. With zero slots this is just $t2^{b_t}$.
 
 At budget $B$ the [scheduler](../snapshot_segments.py) takes the longest segment that fits, saves the current configuration if a further segment is possible, and continues. On a replay it increments just the consumed choice prefix. No prior branch count is supplied. A longer first segment leaves less distance to traverse to any given later endpoint. This proves greedy feasibility. The endpoints at a common segment index form an antichain, so one phase costs at most $(k+1)B$ forward steps.
