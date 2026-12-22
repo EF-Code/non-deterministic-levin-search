@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from .curve import curve, fast_plan
+from .paid import paid_curve, paid_plan
 
 
 def commands(forest):
@@ -36,10 +37,15 @@ def main():
     args = parser.parse_args()
     data = json.loads(args.input.read_text())
     nodes, costs = data['children'], data['cost']
+    priced = 'save' in data or 'restore' in data
+    zero = [0]*len(nodes)
+    inputs = (nodes, costs, data.get('save', zero), data.get('restore', zero))
     if args.slots is None:
-        print(json.dumps({'minimum_work_by_slot': curve(nodes, costs)}))
+        values = paid_curve(*inputs) if priced else curve(nodes, costs)
+        print(json.dumps({'minimum_work_by_slot': values}))
     else:
-        work, forest = fast_plan(nodes, costs, args.slots)
+        work, forest = (paid_plan(*inputs, args.slots) if priced
+                        else fast_plan(nodes, costs, args.slots))
         print(json.dumps({'minimum_work': work, 'slots': args.slots}))
         if not forest:
             print(json.dumps(['test', 0]))

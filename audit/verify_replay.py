@@ -6,8 +6,10 @@ from random import Random
 from audit.verify_segments import shapes, flatten
 
 
-def shortest(nodes, cost, slots):
+def shortest(nodes, cost, slots, save=None, restore=None, blocks=()):
     """State = active vertex, saved vertex set, set of leaves already reached."""
+    save = [0]*len(nodes) if save is None else save
+    restore = [0]*len(nodes) if restore is None else restore
     terminal = sum(1 << i for i, cs in enumerate(nodes) if not cs)
     start = (0, 0, int(not nodes[0]))
     best = {start: 0}
@@ -21,15 +23,22 @@ def shortest(nodes, cost, slots):
             return work
         moves = [(0, saved, seen, 0)]
         if saved.bit_count() < slots:
-            moves.append((v, saved | 1 << v, seen, 0))
+            moves.append((v, saved | 1 << v, seen, save[v]))
         rest = saved
         while rest:
             bit = rest & -rest
             rest -= bit
-            moves.append((bit.bit_length()-1, saved, seen, 0))
+            target = bit.bit_length()-1
+            moves.append((target, saved, seen, restore[target]))
             moves.append((v, saved ^ bit, seen, 0))
         for child in nodes[v]:
-            moves.append((child, saved, seen | ((1 << child) & terminal), cost[child]))
+            updated = seen | ((1 << child) & terminal)
+            # An optional weaker constraint than depth-first first visits.
+            # Until the current leaf block finishes, forbid a new leaf outside it.
+            if updated != seen and any(0 < (seen & b) < b and not (1 << child) & b
+                                       for b in blocks):
+                continue
+            moves.append((child, saved, updated, cost[child]))
         for active, store, reached, charge in moves:
             new = active, store, reached
             if best.get(new, inf) > work+charge:

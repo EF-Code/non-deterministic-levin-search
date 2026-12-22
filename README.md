@@ -10,11 +10,14 @@
 | --- | --- | --- |
 | Find a verified witness when the program and choices are unknown | [Main paper](manuscript.pdf), Sections 1 and 7 | <code>python snapshot_segments.py</code> |
 | Run every branch of a known tree at minimum forward cost | [Six-page working note](replay/note.pdf) and [planner guide](replay/README.md) | <code>python -m replay replay/example.json --slots 1</code> |
+| Plan replay when saving and restoring cost time | [Five-page proof and counterexample](replay/charges.pdf) and [SQLite trial](replay/charges.md#sqlite-migration-test) | <code>python -m audit.order_gap</code> |
 | Challenge the offline result with a different solver | [Independent review checklist](replay/README.md#independent-review) | <code>python -m audit.verify_replay</code> |
 
-The standalone note concerns equal-size checkpoint slots and free state transfers. Its planner cut median exhaustive PNG search time from 1,025 to 892 ms versus a fixed one-slot schedule on 24 Kodak images. A cheaper greedy rule matched the best restricted output on every image. The stronger use case is mandatory replay of every version, examined with [six published notebook traces](replay/README.md#notebook-replay). Those results are modeled costs. Independent mathematical review and historical priority remain open.
+**When is depth-first order optimal?** A depth-first order of first visits suffices with free transfers. Charging for saves can break the guarantee even with one slot. On a 17-vertex tree unrestricted replay costs 175 units and depth-first replay costs 184. The [proof and reproduction guide](replay/charges.md) include the general family and a planner for vertex-dependent charges. The SQLite trial found a benefit over ignoring file-copy costs, while a simple manual policy was slightly faster.
 
-The note is separate from the Zenodo preprint. The longer paper also investigates compressed state histories, hidden marks, deadlines and advice. [Prior-work audit](docs/snapshot-prior-art.md)
+The first replay note concerns equal-size checkpoint slots and free state transfers. Its planner cut median exhaustive PNG search time from 1,025 to 892 ms versus a fixed one-slot schedule on 24 Kodak images. A cheaper greedy rule matched the best restricted output on every image. The stronger use case is mandatory replay of every version, examined with [six published notebook traces](replay/README.md#notebook-replay). Those results are modeled costs. Independent mathematical review and historical priority remain open.
+
+Both replay notes are separate from the Zenodo preprint. The longer paper also investigates compressed state histories, hidden marks, deadlines and advice. [Prior-work audit](docs/snapshot-prior-art.md)
 
 ## Papers, code and earlier studies
 
