@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The Sharp Cost of Depth-First Order\\in Checkpointed Tree Replay}
+\author{Emmanuel Francis}
+\date{22 December 2026 \quad Working paper for independent review}
+\begin{document}
+\maketitle
+\begin{abstract}
+A deterministic runner must visit every leaf of a known tree. We study the cost of requiring first visits to follow a depth-first preorder. For each fixed positive number of equal-size checkpoint slots, the supremum of ordered over unrestricted cost is $1+\rho/2$ when the largest save fee is at most $\rho$ times the smallest fee, with all save fees positive. In particular the sharp factor for uniform fees is $3/2$. We give a conversion that preserves all forward and restore counts, an exact one-slot family, and a construction extending the lower bound to every fixed slot count. The upper bound allows arbitrary nonnegative restore fees. The lower bound uses free restores.
+\end{abstract}
+
+\section{A price for a traversal rule}
+
+The runner has one active state initially at the root and $k$ initially empty slots. A step to a child $v$ costs $c_v>0$. Saving the active state at $v$ costs $w_v>0$ and occupies one slot. Restoring costs $r_v\ge0$ and keeps the copy. Reset to the root and release of a slot are free, including release immediately after restore. The root is always available. Only these operations supply states. We use integer costs and a finite rooted tree with at least one edge.
+
+Let $U_k$ be the minimum cost of visiting every leaf. Let $D_k$ be the minimum with the added requirement that the order of first visits to \emph{all vertices} be a depth-first preorder for some sibling orders. Repeated visits can interleave arbitrarily. In particular, the new leaves below any vertex form a block in the sequence of first leaf visits.
+
+\begin{theorem}\label{main}
+Fix $k\ge1$ and real $\rho\ge1$. Over instances whose largest save fee is at most $\rho$ times the smallest,
+\[
+ \sup D_k/U_k=1+\rho/2 .
+\]
+\end{theorem}
+For $k=0$ every leaf requires its own path and the ratio is one. The theorem concerns the supremum over trees and prices, allowing the common fee scale to grow. With no bound on the price ratio the penalty is unbounded. This question arose from the offline replay part of NLUS~\cite{nlus,paid}. The result concerns full coverage of a known tree. A search stopping at a typical witness has a different objective.
+
+\newpage
+\section{Choosing an unrestricted optimum}
+
+Trace each forward step to the occurrence of the parent supplying it. A restore returns to the same occurrence. Each new step to the same label creates a different occurrence. Each step out of the root begins a tree. Keep just the ancestors of one arrival per leaf, including the arrivals. Each occurrence of $v$ with $d$ retained children requires at least
+\[
+ c_v+w_v{\bf1}_{d>1}+r_v\max(0,d-1)
+\]
+in advances and transfers. Only one child can use the fresh active state.
+
+A leaf occurrence has rank zero. At a parent with child ranks $a_1\ge a_2\ge\cdots$, the rank is $a_1$ for a unary parent and $\max(a_1,1+a_2)$ otherwise. The resulting forest has maximum rank at most $k$. Indeed, a rank-$s$ occurrence needs $s+1$ simultaneous positions in its subtree at some cut from creation through its last retained step. Induct on the tree. The highest child supplies its own peak. Throughout the earlier-finishing of the two highest children, either their parent or a position in the other child must remain present for that child's last step. This gives the second term even under interleaving. Conversely, run a highest child last, saving the parent once for earlier children and releasing upon the final restore. This realizes both the rank and the displayed charges.
+
+\begin{lemma}\label{pack}
+An optimum can be chosen in which each saved label has just one branching occurrence. Its occurrences all have the same rank. If there are several, each has exactly one child of that rank.
+\end{lemma}
+\begin{proof}
+We give the packing argument behind the price recurrence of~\cite{paid}. At a nonroot label $v$, consider forests covering its leaves once, with rank at most $s$, at most $b$ roots of rank $s$, and an incoming surcharge $p$ per root. The initial problems at children of the free root have $p=0$, $s=k$ and no cap. For zero rank only paths occur. A zero cap at positive rank reduces the rank by one and removes the cap.
+
+For positive $s,b$, put $a=c_v+p$. If every occurrence is unary, pass surcharge $a$ to each child and allocate the cap among child labels. Otherwise let $P$ be the number of child trees, $h$ the number of rank $s$, and $t$ the number of roots. Then $h\le b$, $t\ge\max(1,h)$, and local charges are at least
+\[
+ P r_v+(a-r_v)t+w_v .
+\]
+If $a\le r_v$, wrap every child in its own unary root instead. Otherwise use one root per rank-$s$ child, or one root if $h=0$. Put all lower children on the first root. This respects the cap and attains at most the bound.
+
+For clarity about recursion, in the latter case pass $r_v$ to the child problems with caps summing to $h$. Replacing them by optimal solutions cannot increase the priced child sum or the number of rank-$s$ children. Repack as above, omitting any unnecessary fee. In either case each child label receives just one subproblem. Induction gives the stated properties throughout. Terminal labels need no choice.
+\end{proof}
+
+\newpage
+\section{Converting the order without new forward steps}
+
+Call the saved labels $S$. Below each $v\in S$ stop at the next saved labels and at original leaves. This gives a local tree whose terminals are those labels and leaves. Its interior below $v$ contains only labels whose occurrences are unary. Write $s$ for the common rank at $v$. Color a terminal black if it has rank $s$ and red otherwise. Black terminals are saved labels since $s>0$. Let $d_v$ count black \emph{labels}, regardless of their multiplicities.
+
+\begin{lemma}\label{pair}
+If a tree has $d>0$ black terminals, the terminals can be ordered by a depth-first traversal ending in black with at most $1+\lfloor d/2\rfloor$ runs of red.
+\end{lemma}
+\begin{proof}
+Refine sibling lists into binary trees, allowing unary vertices. First pair all black terminals into disjoint adjacent pairs, leaving one unpaired black at the end when $d$ is odd. Inductively put an odd side last if just one side is odd. If both are odd, reverse the second order so its unpaired black meets that of the first. Two even sides concatenate.
+
+When positive $d$ is even we can end in black at the expense of at most one pair. For two odd sides concatenate their ordinary orders. For two even sides put a positive side last and apply this end condition recursively only there. Thus we have at least $\lfloor(d-1)/2\rfloor$ pairs. Each red run is followed by a different black which cannot be the second member of a pair. The bound follows.
+\end{proof}
+
+Process saved labels from the bottom up. At $v$ order the terminals as in Lemma~\ref{pair}, keeping all copies of each terminal together. Reinsert the same unary chain above each copy. With black terminals, close a new occurrence of $v$ at each black copy, attaching all intervening red copies before it. This gives exactly the original number of occurrences by Lemma~\ref{pack}, including the case of one occurrence. Each has rank $s$. Without black terminals there was just one occurrence. Keep it, placing a highest child last. This is compatible with a preorder since any terminal can be made last. At the free root just concatenate the terminal lists in tree order.
+
+This procedure preserves every label's arrival count and its total child count, hence also the number of restores. Repeated unary prefixes introduce new vertices in local preorder. Each terminal's whole forest is consecutive, so induction gives a global preorder of first visits. A red run costs at most one save. Writing $C$ for the constructed cost gives
+\[
+ 0\le D_k-U_k\le C-U_k
+ \le \sum_{v\in S}\lfloor d_v/2\rfloor w_v
+ \le \frac{\rho}{2}\sum_{u\in S}w_u \le \frac{\rho}{2}U_k .
+\]
+Indeed, each black label $u$ has only one nearest saved ancestor $v$ and $w_v\le\rho w_u$. This proves the upper bound. The local sum can certify an exact tie even with widely varying fees. All steps through that sum also allow zero save fees. Thus if saves are free, arbitrary nonnegative restore fees alone cannot force an order gap.
+
+\newpage
+\section{A one-slot family with exact costs}
+
+Choose integers $p\ge q\ge1$, $h,t\ge2$, $m\ge1$ and set
+\[
+ A=pt,\quad P=ph t,\quad W=qh t,\quad
+ Y=\left\lceil\frac{P+W+A}{h-1}\right\rceil .
+\]
+The root has one child $v$ at cost $A$. Below $v$ are $m$ children $x_i$. Each $x_i$ has $h$ direct leaves and one child $y_i$ at cost $Y$ with $h$ more leaves. All remaining edges cost one. Saves at $v,x_i$ cost $P$, all other saves cost $W$, and restores are free. Write $B=m(W+A+Y+3h+1)$. Then
+\[
+ U_1=B+\min(P,m(P-h)),\qquad
+ D_1=B+\lfloor m/2\rfloor P+(m\bmod 2)(P-h).
+\]
+
+\paragraph{Lower bounds.}
+Trace first arrivals to leaves as in Section 2. Mark group $i$ if two leaves under $y_i$ share a $y_i$ occurrence. At the earlier arrival the only slot must hold that occurrence. Consequently two marked groups cannot use the same $v$ occurrence for their chosen pairs. At the first pair's earlier arrival a position for the other pair would be required as well.
+
+For each marked group charge $A$ for its distinct stem, $Y+W$ for its paired fork and save, and $2h$ for its leaves. If any $x_i$ occurrence branches, charge one arrival there and its save $P$. This pays the base per group plus $P-h$. An unmarked group already pays at least $hY+2h+1$, also sufficient since $(h-1)Y\ge P+W+A$.
+
+Each remaining group has at least $h+1$ distinct $x_i$ occurrences, completing its base. If any direct leaf traces to a branching $v$ occurrence, assign the group to one such occurrence. Otherwise the $h$ direct leaves use distinct unary stems, separate from all paired stems, paying an extra $hA=P$. Each nonempty batch assigned to a branching $v$ costs its own save $P$.
+
+With contiguous groups every batch has at most two members. Among three assigned groups in order, the earlier arrival of the middle group's chosen pair lies between the outer two assigned direct leaves. The slot holds the middle $y_i$. Neither it nor the active leaf can keep the common stem or a position below it available for the last direct leaf. Thus above $B$ each group pays at least $P-h$ alone or shares a $P$ batch. Since $P\ge2h$, the two stated minima follow.
+
+\paragraph{Attainment.}
+A fork run saves $y_i$ once for all its leaves. For unrestricted batching run $m-1$ forks from separate resets, then save $v$ on the last approach for all direct leaves before releasing it for the last fork. For two ordered groups run the first fork, reset, save $v$ for both direct lists in order, then release it for the second fork. For one group save $x_i$ for its direct leaves, releasing before its fork. These attain both formulas, with ordered groups giving full preorder.
+
+\newpage
+\section{Lifting the lower bound to any fixed slot count}
+
+Fix $p/q$ and take $m=h=t$ tending to infinity. The base $B$ is asymptotic to $mW$ and $P/W=p/q$. Hence $D_1/U_1\to 1+p/(2q)$. We now preserve the ratio as the slot budget increases.
+
+\begin{lemma}\label{lift}
+Let $E_k$ be the minimum requiring only depth-first order of new leaves, so $E_k\le D_k$. Suppose a tree at $k$ slots has $E_k\ge L$ and $U_k\le H$ for positive integers $L,H$. Attach $b$ disjoint copies by identifying their free roots at a new vertex $z$, itself reached from a free root by an edge of cost $L$. Set $w_z=W$ and $r_z=0$. Then
+\[
+ E_{k+1}^{\rm new}\ge bL,\qquad U_{k+1}^{\rm new}\le bH+L+W.
+\]
+\end{lemma}
+\begin{proof}
+For the upper bound keep $z$ saved throughout. It implements every reset in the copies.
+
+For the lower bound consider any run satisfying the leaf rule. Tag each first leaf arrival by the occurrence of $z$ on its supplying path. For each stem occurrence with tags, exempt the copy containing its last tagged first arrival. If there were $a$ stem arrivals, at most $a$ copies are exempt.
+
+Consider one nonexempt copy. Project the run onto the steps supplying its first leaf arrivals, following actual save and restore sources backwards. Keep saves used by retained restores and the corresponding releases. Start each retained departure from $z$ with a free local reset. A gap between retained steps needs no new state. If the next step depends on an earlier saved occurrence, its supplying restore is retained. Otherwise it continues the active lineage or departs from the local root. We may discard a saved position immediately after its last use.
+
+At each retained save in this copy the saved occurrence supplies a future first arrival tagged by some stem occurrence $e$. A still later first arrival tagged by $e$ belongs to a different copy, by nonexemption. At this cut the active position is inside the projected copy. Some position outside it, either $e$ itself or a descendant in the other copy, must therefore occupy a slot. Recomputing the same stem label would change the tag. Thus at most $k$ slots inside the copy are needed at any retained save, the only operation increasing occupancy. Reassign local slot numbers as needed.
+
+The projection visits the leaves in their original first-visit order. The induced order satisfies the leaf rule, so the copy costs at least $L$. The stem costs $aL$ and at least $b-a$ copies contribute $L$ each.
+\end{proof}
+
+\paragraph{Order under projection.}
+The ordered lower bound in Section 4 used just group contiguity. Hence it applies to $E_1$, and the lemma propagates the bound for $E_k$. This avoids any assumption that removing unused internal arrivals preserves their first visits. Taking $b=t$ at every lift makes $(L+W)/(bH)$ tend to zero for each fixed number of lifts. Approximating $\rho$ from below by rationals completes Theorem~\ref{main}.
+
+\newpage
+\section{Reproduction and scope}
+
+\paragraph{A finite example.}
+With uniform fees, $p=q=1$, $m=h=32$ and $t=100$, the instance has 2,114 vertices. Its stem costs 100, each $y_i$ edge costs 210 and each save costs 3,200. The formulas give $U_1=118{,}624$ and $D_1=166{,}624$, a 40.46\% increase. The unrestricted planner and the conversion attain those respective costs. The conversion need not solve the ordered optimization problem. On the earlier 17-vertex example~\cite{paid} it costs 185 while $D_1=184$ and $U_1=175$.
+
+For two slots use $p=q=1$, $m=3$, $h=2$, $t=6$ and lift with 32 copies. The one-slot costs 177 and 187 give $U_2\le5863<5984\le D_2$. The planner finds 5851 and constructs a preorder costing 6223.
+
+\paragraph{Internal checks.}
+The implementation visits the local trees bottom up and records the bound in Section 3. A separate interpreter checks steps, slot occupancy, charges and first visits. On 2,000 seeded random trees at three budgets, the conversion preserved the forward and restore counts at each vertex. Small one-slot instances were checked by shortest paths, restricting only the new-leaf blocks for the lower bound. These finite checks do not verify the unrestricted proofs.
+
+\paragraph{Public traces.}
+On the six CHEX execution trees~\cite{chex} we used the supplied cell times and modeled both fees as state bytes divided by throughput, rounding up to nanoseconds. We considered 10, 100, 1,000 and 10,000 decimal MB/s and one or two slots each large enough for any state. The local sum in Section 3 was zero in all 48 cases. Thus a depth-first optimum exists in each of these models. This is a scheduling calculation on existing traces. We did not execute the notebooks or estimate real transfer rates.
+
+\paragraph{Related work and limits.}
+CHEX~\cite{chex} motivates the ordering question. Its Problem 1 treats checkpoint operations as negligible and uses a byte budget. Its ex-ancestor conjecture differs from depth-first optimality. Compatible leaf orders have also been optimized for hierarchical clustering~\cite{leaf}. Here the pairing argument bounds additional saves when one terminal can represent many executions. We make no priority claim for the ordering lemma. This working paper develops the earlier NLUS replay notes~\cite{nlus,paid}. Historical priority and independent proof review remain open. Codex assisted with derivation, drafting, implementation and checks.
+
+\noindent\href{https://github.com/EF-Code/non-deterministic-levin-search/blob/main/replay/ratio.md}{Code, input specifications, trace results and review questions}
+
+\begin{thebibliography}{9}\small
+\bibitem{nlus} E. Francis. NLUS preprint, version 1. \url{https://doi.org/10.5281/zenodo.25407332}.
+\bibitem{paid} E. Francis. \emph{When a Checkpoint Fee Breaks Depth-First Optimality in Tree Replay}. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/8a9c58067bc5605b60edfb3f41bb27daaf273725/replay/charges.pdf}{Working note}, 22 December 2026.
+\bibitem{chex} N. N. Manne et al. \emph{CHEX: Multiversion Replay with Ordered Checkpoints}. PVLDB 15(6), 1297--1310, 2022. \url{https://arxiv.org/abs/2202.08429v1}.
+\bibitem{leaf} Z. Bar-Joseph, D. Gifford and T. Jaakkola. \emph{Fast optimal leaf ordering for hierarchical clustering}. Bioinformatics 17, suppl. 1, 2001. \url{https://doi.org/10.1093/bioinformatics/17.suppl_1.s22}.
+\end{thebibliography}
+\end{document}
