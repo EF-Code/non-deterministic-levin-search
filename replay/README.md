@@ -4,6 +4,8 @@
 
 The planner accepts positive edge costs and arbitrary branching. It assumes a free reset, a single active state, free saves and restores, and exactly one slot per saved state. It does not model varying checkpoint sizes, copy costs, DAG joins or stopping at a typical first hit. It can be used for worst-case deterministic discovery when the only accepting leaf could be the last one inspected.
 
+**When transfers cost time**, see the [charged replay extension](charges.md) and [five-page proof](charges.pdf). A uniform save fee can force a strictly better order outside depth-first first visits. The command line also accepts vertex-dependent save and restore charges.
+
 ## Try the planner
 
 From the repository root with Python 3.10 or newer, run these commands. The planner and audit use only the standard library.

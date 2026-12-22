@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{When a Checkpoint Fee Breaks\\Depth-First Optimality in Tree Replay}
+\author{Emmanuel Francis}
+\date{22 December 2026 \quad Working note for independent review}
+\begin{document}
+\maketitle
+\begin{abstract}
+A deterministic runner must execute every leaf of a known tree. With one saved state and free restores, can it visit new vertices in depth-first order without losing optimality? A uniform charge for saving suffices to make the answer negative. We give an infinite family with exact unrestricted and depth-first costs. On a 17-vertex instance they are 175 and 184. We also give a polynomial algorithm for arbitrary vertex-dependent save and restore charges under equal-size slots. With free saves, restore charges alone can be eliminated by contracting and reweighting the tree.
+\end{abstract}
+
+\section{The scheduling question}
+
+One active state starts at a freely resettable root. Advancing to a child $v$ costs $c_v>0$. Saving the active state into one of $k$ slots costs $w_v\ge0$. Restoring costs $r_v\ge0$ and keeps the copy. A slot can be released for free, including immediately after restoration. The controller may keep arbitrary metadata. Only these operations supply execution states. All prices are known integers. Each leaf must be visited, in any order. A schedule is \emph{depth first} if deleting repeated vertices from its arrival sequence leaves a depth-first preorder for some sibling orders.
+
+This problem isolates exhaustive execution from the broader NLUS question of finding a witness~\cite{nlus}. With free transfers, a depth-first optimum exists under these operations~\cite{free}. A positive save fee changes the incentive to combine branches. Several subtrees can share one saved ancestor if the work that needs the slot for other states can be postponed.
+
+\begin{theorem}\label{gap}
+For each $m\ge1$ and $A\ge2$ there is a tree of $5m+2$ vertices with one slot, uniform save fee $A$ and free restores. Write $B=m(5A+5)$. Its unrestricted and depth-first optima are
+\[
+ U=B+\min\{A,m(A-1)\},\qquad
+ D=B+\lfloor m/2\rfloor A+(m\bmod 2)(A-1).
+\]
+The latter value holds even if we require only that first visits to leaves of each of $m$ specified groups be contiguous in the sequence of new leaves.
+\end{theorem}
+For $m=3$ and $A=10$ the two costs are 175 and 184. Along even $m$ with both $m$ and $A$ tending to infinity, $D/U$ tends to $11/10$. This is a lower example for the cost of imposing order. We make no claim that the ratio is maximal.
+
+\paragraph{Equal read and write charges.}
+Increase the cost of the single root edge by $R$ and charge $R$ per restore. Both optima increase by exactly $3mR$. Each new leaf needs a root departure or restore since the preceding leaf, counting the initial departure. The constructions below use exactly one such operation per leaf. Thus even $R=A$ preserves the gap, giving 265 versus 274 on the same example.
+
+\newpage
+\section{Proof of Theorem~\ref{gap}}
+
+The root has a single child $v$ of arrival cost $A$. For each $i=1,\ldots,m$, give $v$ a child $x_i$ with children $\ell_i$ and $y_i$. Give $y_i$ two leaf children $a_i,b_i$. Entering $y_i$ costs $3A$. All other edges below $v$ cost one. Group $i$ consists of $\ell_i,a_i,b_i$.
+
+\paragraph{Lower bound.}
+Distinguish occurrences of a vertex by the forward steps that created them. A restore refers to the very same occurrence. Trace each leaf's first arrival back through the occurrences supplying its ancestors. Call group $i$ paired if both $a_i,b_i$ trace to the same occurrence of $y_i$. At the first of these two arrivals the only slot must hold that $y_i$. Thus the group pays for a save of $y_i$. Two paired groups cannot use the same occurrence of $v$ for their pairs. At the earlier first arrival the other pair would still require a live state on its path from that $v$, distinct from the active leaf and saved $y_i$.
+
+Charge each paired group $A$ for its distinct $v$, $3A$ for $y_i$, $A$ for saving $y_i$, and three for the leaves. Two arrivals at $x_i$ bring this to $5A+5$. If the singleton $\ell_i$ and pair use the same $x_i$ occurrence, charge just one arrival there and a required save of $x_i$. This gives $5A+5$ plus $A-1$ and accounts for the singleton. An unpaired group costs at least $6A+4$ just for two arrivals at $y_i$, one at $x_i$ and three leaves. This also pays the base plus $A-1$ and accounts for its singleton.
+
+Group the still unaccounted singletons by their occurrence of $v$. Each nonempty batch pays an additional $A$. If its $v$ was uncharged, count that arrival. Otherwise it serves a pair and at least one distinct $x$ occurrence for a singleton, requiring a save of $v$. These charges are disjoint. With contiguous groups, each batch contains at most two singletons. Indeed, among three in order, both pair leaves of the middle group must first appear between the outer two singletons. At the earlier pair arrival the slot holds its $y$. A state on the path from the already created common $v$ to the last singleton must also be present. Neither the active leaf nor the saved $y$ can supply it.
+
+Thus above $B$ each of $m$ items pays $A-1$ alone or shares an $A$ batch. Unrestricted batching gives the stated minimum. With batch size at most two, pairing as many as possible is cheapest since $A\le 2(A-1)$.
+
+\paragraph{Attainment.}
+Execute a pair by saving $y_i$, taking one leaf, restoring, releasing and taking the other. For unrestricted batching, run $m-1$ pairs from separate resets. On the last approach save $v$, run all singletons from that copy, then restore and release before the last pair. For a single group, save $x_i$, run its singleton, restore and release, then run its pair. For two consecutive groups run the first pair from reset, then reset, save $v$, run the two singletons in order, restore and release, and run the second pair. Concatenating these two-group schedules and a possible singleton group gives depth-first first visits at the lower bound. \hfill$\square$
+
+\newpage
+\section{Exact planning under both charges}
+
+\begin{theorem}\label{plan}
+For $n$ vertices, $L$ leaves and height $H$ in edges, an optimal schedule exists saving each vertex at most once. The minimum costs for all budgets can be computed in $O((H+1)nL\log(L+1))$ arithmetic and table operations. A selected schedule can be recovered within this bound plus linear work in its output size.
+\end{theorem}
+
+\paragraph{Occurrences.}
+Unfold every schedule into a forest by linking each forward step to its supplying occurrence. Each step out of the root begins a tree. Retain the ancestors of exactly one arrival per leaf, including those arrivals. A retained occurrence of $v$ with $d>0$ children costs at least
+\[
+ c_v + w_v{\bf1}_{d>1} + r_v(d-1).
+\]
+Only the first child can use its fresh active state. Every subsequent child requires a restore from that occurrence. Pruning cannot raise the bound. A terminal occurrence costs $c_v$.
+
+A leaf has rank zero. With child ranks $a_1\ge a_2\ge\cdots$, rank is $a_1$ for a unary occurrence and $\max(a_1,1+a_2)$ otherwise. Every retained tree has rank at most $k$ by the occurrence argument in~\cite{free}. Briefly, a rank-$s$ subtree requires $s+1$ simultaneous positions including the active state. The highest child supplies its own peak. For the earlier-finishing of the two highest children, the parent or an unfinished position in the other child must also be present at that child's peak. Induction gives the claim. Conversely, putting a highest child last and saving the parent once for all earlier children realizes the charges and rank, releasing the copy before entering the last child. A rank-$s$ tree requires at least $2^s$ leaves, so we stop at $\lfloor\log_2 L\rfloor$.
+
+\paragraph{Prices passed from ancestors.}
+For a nonroot $v$ define $F_{v,s}(m;p)$ as the minimum cost to cover its leaves exactly once by trees rooted at occurrences of $v$, each paying a surcharge $p$ on arrival. Ranks are at most $s$ with at most $m$ roots of rank $s$. Cap $m$ at the number $L_v$ of leaves below $v$. Put $a=c_v+p$. For an internal vertex let
+\[
+ G(z,q)=\min_{\sum_x m_x\le q}\sum_{x\text{ child of }v} F_{x,s}(m_x;z).
+\]
+At a leaf pay $a$ if permitted. At $s=0$ every tree is a path, so $m<L_v$ is infeasible and the unrestricted answer sums all path costs, passing $a$ to each child. For $s>0$, $F_{v,s}(0;p)=F_{v,s-1}(L_v;p)$. For $m\ge1$ the recurrence is
+\[
+ F_{v,s}(m;p)=\min\left\{
+ F_{v,s}(0;p),\ G(a,m),\
+ \min_{1\le q\le m}\{w_v+(a-r_v)q+G(r_v,q)\}\right\}.
+\]
+Omit the last option if $a\le r_v$. Sum unrestricted values at children of the free root with $p=0$.
+
+\newpage
+\paragraph{Proof of the recurrence.}
+A forest in which no $v$ branches simply wraps each child tree in a separate unary arrival at $v$. This gives $G(a,m)$. Otherwise let $P$ be the total number of child trees, $h$ the number of rank $s$ among them, and $t$ the number of $v$ occurrences. We have $t\ge\max(1,h)$ and $h\le m$ since each rank-$s$ child needs its own rank-$s$ parent. The local charge including surcharges is at least
+\[
+ t a + (P-t)r_v+w_v = P r_v+(a-r_v)t+w_v.
+\]
+If $a\le r_v$, unary wrapping is no more expensive. Otherwise substituting $q=\max(1,h)$ gives the required lower bound. Conversely, take child forests for $G(r_v,q)$. Give each rank-$s$ child its own parent. Attach all lower trees to the first such parent, creating one parent if necessary. This uses at most $q$ parents, at most one save of $v$ and no more than the displayed candidate cost. If no branching is needed the fee can be omitted. This also proves the one-save property by induction, since each child label receives only one subproblem. A safe pruning rule skips the save option when $(L_v-1)(a-r_v)\le w_v$, the maximum possible gain over unary wrapping being insufficient.
+
+\paragraph{Implementation.}
+Each incoming surcharge is determined by the nearest ancestor that passed its restore price, or by the root. There are at most $H+1$ possible prices per vertex. At each rank and price, merge child rows successively by min-plus convolution, using the full allowance since the rows are nonincreasing. Compute the inner minimum for all $m$ by a running prefix minimum. For a merge of rows spanning $u$ and $v'$ leaves the work is $O((u+1)(v'+1))$. The product terms across a single tree pass count pairs of leaves at their lowest common ancestor. The other terms sum to $O(nL)$. Multiplying by the price and rank bounds gives Theorem~\ref{plan}. Store minimizing splits and choices, then propagate one request per vertex from the top and assemble the forest from the bottom. \hfill$\square$
+
+\paragraph{Faster when saves are free.}
+Set $z_{\rm root}=0$. At nonroot $v$ put $a_v=c_v+z_{\rm parent(v)}$ and $z_v=\min(a_v,r_v)$ internally, zero at leaves. Replace $c_v$ by $a_v-z_v$. If $t_v$ counts arrivals and $P_v$ counts child occurrences, summing the replacement weights gives
+\[
+ \sum_{v\ne{\rm root}} c_v t_v+\sum_{v\ {\rm internal},\,v\ne{\rm root}} z_v(P_v-t_v).
+\]
+This is a lower bound on the charged work. Contract zero-weight vertices by splicing their children into their parent or the forest. This preserves cost and cannot increase rank, since at most one child can inherit the removed occurrence's rank. Conversely, reinsert each omitted chain separately above each surviving occurrence. The inserted vertices are unary and all retained internal vertices have $z_v=r_v$, giving equality. Apply the free planner~\cite{free} to the contracted tree for all costs in $O(n\log(n+1)\log(L+1))$ arithmetic operations and linear space.
+
+\newpage
+\section{Checks and a database trial}
+
+A separate shortest-path solver tracks the active vertex, saved set and visited leaf mask. It matched both formulas for $1\le m\le3$ and $A\in\{2,3,10\}$, enforcing only the leaf blocks for the second search. It matched the planner on 1,719 priced instances from 191 small unary/binary trees. These are internal checks. The proofs carry the general claims.
+
+We used a public Chinook SQLite fixture and a constructed migration test matrix. Every trial builds a catalog from the database and tests all combinations of three indexes, two column defaults and three update ranges. Each stage commits separately except in the rollback control. We checked index choice, default, row counts and aggregate ratings for all 18 variants. The two automatic methods have two slots and use the same timing sample of the first path. The fixed control saves after each index and uses one slot. The file backend writes each checkpoint to a temporary file and keeps its SQLite connection open. No physical disk bandwidth is assumed.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Median elapsed milliseconds & Memory copies & File checkpoints\\
+\midrule
+Restart every variant & 46.45 & 45.53\\
+Fixed after index &16.49&24.01\\
+Optimize forward work &14.77&33.27\\
+Optimize with charges &15.84&24.91\\
+Native rollback, different commit policy &10.48&10.19\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each column summarizes 21 rounds with shuffled method order, including planning, copies, cleanup and queries. Adding the shared profiling pass to each automatic method gives medians of 18.32 and 19.34 ms in memory and 44.27 and 35.86 ms with files, respectively. The charged planner used 18 copies instead of 25 in every file trial, matching the fixed control's copy count. It beat forward-only planning in 20 of 21 file rounds and three memory rounds. A hand-picked policy was faster in 17 file rounds. These timings on one fixture do not establish a general speedup or directly measure the order gap.
+
+\paragraph{Scope.}
+CHEX~\cite{chex} treats checkpoint and restore costs as negligible and uses a byte budget. Its ex-ancestor conjecture is distinct from depth-first optimality. Our example addresses a different cost model. A targeted literature check cannot settle priority. The proof, code, raw data and review questions are available in the \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/main/replay}{project repository}. Codex assisted with derivation, implementation, experiments and drafting. Independent review is pending.
+
+\begin{thebibliography}{9}\small
+\bibitem{nlus} E. Francis. NLUS preprint, version 1. \url{https://doi.org/10.5281/zenodo.25407332}.
+\bibitem{free} E. Francis. \emph{Optimal Replay of a Known Execution Tree with Equal-Size Checkpoints}. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/a9f5605bedc45572c4d66bbe6e0a02583acfeb29/replay/note.pdf}{Working note}, 21 December 2026.
+\bibitem{chex} N. N. Manne et al. \emph{CHEX: Multiversion Replay with Ordered Checkpoints}. PVLDB 15(6), 1297--1310, 2022. \url{https://arxiv.org/abs/2202.08429v1}.
+\end{thebibliography}
+\end{document}

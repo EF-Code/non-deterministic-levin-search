@@ -19,6 +19,7 @@ class PaidReplayTests(unittest.TestCase):
             for a in (2, 3, 10):
                 order_gap.check(m, a)
         self.assertEqual(order_gap.targets(3, 10), (175, 184))
+        self.assertEqual(order_gap.check(3, 10, read=10), (265, 274))
         for m in range(4, 16):
             order_gap.check(m, 10, exhaustive=False)
 
