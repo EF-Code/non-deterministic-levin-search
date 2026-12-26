@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{105B68}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={NLUS: The price of an unknown number of choices}}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Programs, choices and verification}}
+\fancyhead[R]{\small Working note}
+\fancyfoot[L]{\small 26 December 2026 \quad / \quad AI-assisted draft for independent review}
+\fancyfoot[R]{\thepage}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\newcommand{\capA}{\mathcal A}
+\newcommand{\cost}{P_k^g}
+\begin{document}
+{\LARGE\bfseries The price of an unknown number of choices\par}
+\medskip
+{\large Non-deterministic Levin Universal Search (NLUS) with predictable choices\par}
+\bigskip
+
+\noindent
+An unknown prefix program $p$ accepts after $t\ge1$ transitions including verification. It makes $b$ binary choices. Uniform on-demand search in NLUS~\cite{nlus} pays on the scale of $2^{|p|}t2^b$ with no saved configurations. Suppose a fixed causal predictor makes only one mistake on this particular accepting trace. Can $2^b$ be replaced by $b+1$? That is the number of possible error patterns of length $b$ with at most one mistake.
+
+\paragraph{The answer depends on what is known.}
+Given exactly $b$ choices, enumeration pays $b+1$ for each eligible path. Given only an upper limit $N$, the sharp single-phase multiplier for pricing a perfect trace by $1$ and a one-error trace by $b+1$ is
+\[
+                        H_{N+1}=\sum_{i=1}^{N+1}\frac1i .
+\]
+The price applies even when only one verified witness is wanted. The successive possible locations of the first error can lead to disjoint computations with very different verification times. No number of saved states avoids reading those tails in the opaque worst case. With no cap at all even a single logarithmic multiplier fails to give one uniform guarantee at every length. Section~\ref{sec:open} gives the precise summability condition. With a cap, there is a second benefit. Theorem~\ref{thm:protect} shows how to cover all other traces at $3/2$ of their uniform price without increasing the harmonic multiplier.
+
+\paragraph{What one searcher can guarantee.}
+Take a fixed predictor, let $j$ count its errors, and let $L$ be the position of its last error, indexing choices from one. Put $V_j(L)=\sum_{i=0}^j\binom Li$. For $j>0$ set
+\[
+ F(L)=a(1+\lfloor\log_2 a\rfloor)^2,\quad a=1+\lfloor\log_2 L\rfloor,\qquad
+ D=\min\{2^b,(j+1)^3V_j(L)F(L)\}.
+\]
+Put $D=1$ when $j=0$. One deterministic searcher, given none of $p,b,j,L,t$, finds some verified witness in fewer than
+\[
+                       16\,2^{|p|}t D
+\]
+VM and verifier transitions for every successful trace. All later correct choices remain charged in $t$. Section~\ref{sec:open} gives the segment bound with $k$ slots using the positions of mistakes inside the computation. This is a bound relative to a specified predictor. A predictor must have a fixed effective rule, and the count excludes its own computation.
+
+\paragraph{Scope.}
+The upper bound searches over prefix programs. The sharp lower bounds are for opaque computations, where a terminal flag must be visited to learn its value. They give no lower bound against a different short program that can compute an ordinary witness directly. We make no claim of historical priority.
+
+\newpage
+\section{A criterion for charging branch choices}\label{sec:phase}
+
+Use one active configuration, a free reset to the program entry, and $k$ slots for saved configurations. A save copies the active state, a restore keeps its source, and a slot may be released. Only a forward transition, reset or restore can create an active configuration. Arity, acceptance and past routing information are visible. Success requires visiting an accepting node. Count every forward transition, including replays. As in the NLUS segment theorem~\cite{nlus}, the count excludes transfers and controller operations.
+
+At a binary fork a deterministic rule predicts a bit using past information. Following its guess contributes error bit $0$ and following the other branch contributes $1$. A unary or verifier transition contributes no bit. The rule is fixed before search, invariant under replay and independent of unvisited flags. The error word $s$ uniquely routes from the root until the next fork or halt, since each fork permutes the two labels. Incomparable nodes always have incomparable error words.
+
+Let $0\le g(s)\le1$ be a computable rational weight nonincreasing under extension. Zero excludes all extensions. Weights may even sum to more than the parent weight at a fork. Define
+\[
+ \capA(g)=\sup_{E\ {\rm finite,\ prefix\mbox{-}free}}\sum_{s\in E}g(s),
+ \qquad
+ \cost(v)=\min_{\substack{0=t_0<\dots<t_m=t\\m\le k+1}}
+ \max_{1\le a\le m}\frac{t_a-t_{a-1}}{g(s_{t_a})}.
+\]
+Here $s_i$ is the error word after transition $i$ and division by zero costs infinity. The root score is zero. Uniform $g(s)=2^{-|s|}$ gives the original segment score. In particular $P_0^g=t/g(s_t)$.
+
+\begin{theorem}[Sharp phase constant]\label{thm:phase}
+For an integer $B\ge1$ a deterministic online phase visits exactly the nodes of score at most $B$ on a rejecting tree, using at most
+\[
+                       (k+1)B\,\capA(g)
+\]
+forward transitions. It can stop on acceptance. Over opaque unary/binary trees and thresholds, the coefficient $(k+1)\capA(g)$ is the least uniform coefficient, possibly infinite, for a deterministic phase guaranteed to find any single mark of score at most $B$. The lower bound already holds for the zero predictor and permits advance knowledge of the unmarked topology and unlimited snapshots.
+\end{theorem}
+
+\paragraph{Greedy feasibility.}
+From the current segment entry, extend along a route as long as the distance including the next edge is at most $B$ times the next weight. A failed extension ends the segment. The edge can begin a fresh segment if it passes at distance one and a slot remains. Since weights never increase, no longer continuation repairs a failure. Starting later can only shorten the distance to a fixed endpoint. Induction on segment number therefore puts each greedy endpoint at least as far as the corresponding feasible endpoint, unless the target is already reached. This gives exact admission.
+
+\newpage
+\section*{Proof of Theorem~\ref{thm:phase} continued}
+
+\paragraph{The asymmetric fork.}
+A fork can have one edge that fits and another that needs a fresh segment. Charging a new traversal to the parent each time this happens would invalidate the usual prefix-free accounting. Instead, while the parent is active, save it, process the fresh segment \emph{forced to begin with the failing edge}, restore the parent, and release that slot. Do this once for each eligible failing edge. Then continue on a fitting edge if one exists. If both edges fit, defer one by remembering its route from the current segment entry. The entry is already available by reset or in a slot. Replay the deferred route without redispatching its already processed side branches. The next segment can itself make such calls, using at most $k$ saved configurations in total.
+
+\paragraph{Counting.}
+Each segment call enumerates the maximal local routes in the tree of fitting edges. Except at the initial root its first edge is forced. One traversal from the entry suffices per maximal route, including replays. A call with no fitting edge has zero local cost. Recursive excursions are counted at their own segment indices. Each nonempty local traversal ending at $u$ costs at most $B g(s_u)$.
+
+At a fixed index the endpoints within one call are incomparable. Across calls of the same index their subtrees below the forced first edges are disjoint. Indeed a failing edge leaves the previous local tree, and no descendant can leave it a second time at the same index. The endpoint words thus form a prefix-free set of total weight at most $\capA(g)$. Summing over indices proves the upper bound. Termination of a rejecting phase follows from finite branching and the depth bound $(k+1)B$, even on an infinite computation tree.
+
+\paragraph{Sharpness.}
+Choose any finite prefix-free $E$ of positive-weight strings. Build its binary trie, giving missing alternatives immediate rejecting leaves so each choice still consumes one bit. Use the zero predictor. For $s\in E$ set $h_s=\lfloor B g(s)\rfloor$ and take $B$ large enough that $h_s>|s|$. Extend the tip by $(k+1)h_s-|s|$ unary transitions, with the flag at the end. Cutting at multiples of $h_s$ proves admission, since every prefix has weight at least $g(s)$. All those unary tails are disjoint.
+
+On an all-reject transcript every designated tip must eventually be inspected to guarantee discovery under every single-mark placement. Choose the last new one as the mark. Its discovery costs at least
+\[
+                    \sum_{s\in E} ((k+1)\lfloor B g(s)\rfloor-|s|).
+\]
+Divide by $B$, let $B$ grow for fixed $E$, then take the supremum over $E$. This also handles infinite capacity. \hfill$\square$
+
+The coefficient grows with $k$ because the score itself admits longer paths when more cuts are allowed. For a benchmark based on raw runtime $t/g(s_t)$ use $k=0$ for the score. The same lower bound with one long tail per tip applies to algorithms with arbitrary storage.
+
+\paragraph{Many opaque programs.}
+Give each program $p$ in a prefix language a phase budget $B2^{-|p|}$, skipping budgets below one. The same argument makes the sharp coefficient relative to $B$ equal to $(k+1)\capA(g)\sum_p 2^{-|p|}$ for a nonempty language and common weight rule. The upper bound sums separate phases. For the lower bound take any finite subfamily, put the trie above under each program using its own budget, and hide the single mark last across the forest. The disjoint tails still add even with arbitrary interleaving. Let $B$ grow before enlarging the subfamily.
+
+\newpage
+\section{Exact cost of adapting to the observed errors}
+
+For integers $0\le R\le N$, consider error words of length at most $N$ with at most $R$ errors. A path of $n$ choices with $j$ errors gets the price $V_j(n)=\sum_{a=0}^j\binom na$ according to the \emph{actual} error count. Thus $g(s)=1/V_j(n)$ on this domain, zero outside. This weight decreases under extension. The finite cap prices a perfect trace by one even if $R>0$.
+
+\begin{theorem}\label{thm:finite}
+For $1\le R\le N$, the exact coefficient in Theorem~\ref{thm:phase} divided by $k+1$ is
+\[
+ A_{N,R}=
+ \sum_{n=R}^{N}\frac{\binom{n-1}{R-1}}{V_R(n)}
+   +\sum_{j=0}^{R-1}\frac{\binom Nj}{V_j(N)}.
+\]
+In particular $A_{N,1}=H_{N+1}$, and $A_{N,R}=R\ln N+O_R(1)$ for fixed $R\ge1$. For $R=0$ the coefficient divided by $k+1$ is one.
+\end{theorem}
+
+\begin{proof}
+At length $n<N$ and $j<R$ put $a=V_j(n)$, $b=V_{j-1}(n)$ and $c=V_{j+1}(n)$, taking $V_{-1}=0$ and extending partial sums by zero binomial terms above $n$. Then $a^2\ge bc$. Indeed $a^2-bc=a\binom nj-b\binom n{j+1}$, which is nonnegative by summing $\binom n{i+1}\binom nj\ge\binom ni\binom n{j+1}$ for $0\le i<j$, using decreasing adjacent binomial ratios. The boundary $j=0$ is immediate. Consequently
+\[
+          \frac1{a+b}+\frac1{a+c}\ \ge\ \frac1a.
+\]
+The left side is the sum of the child weights. Replacing a selected word by both children cannot hurt before error $R$. After error $R$ only zero extensions remain and they form a chain of nonincreasing weights. Thus an optimal prefix-free set stops at the $R$th error or at length $N$, whichever comes first. Its two types of endpoints give the sums above. Equivalently, at each internal node compare its own weight with the sum of its children's optimal values.
+
+For $R=1$ the all-zero word contributes one and first errors at $n$ contribute $1/(n+1)$. In general the first summand at $n$ is $R/n+O_R(n^{-2})$ by the leading binomial terms. The second sum is at most $R$. When $R=0$ all positive words are comparable.
+\end{proof}
+
+If every eligible trace instead pays the less favorable $V_R(n)$, the first sum stays unchanged and the second becomes $V_{R-1}(N)/V_R(N)$. Both children then have the same weight and $V_R(n+1)\le2V_R(n)$. Thus adapting to the realized error count costs at most $R$ more in the phase coefficient for zero slots. In either version the cap is an upper bound. If the exact length $N$ is known and the price is $V_R(N)$ for every eligible leaf, direct enumeration has unit multiplier.
+
+
+\newpage
+\section{How much uniform protection comes for free?}
+
+For $R=1$ the restricted policy ignores a second error. To keep every trace searchable, give each prefix the larger of its restricted weight and $\lambda 2^{-n}$, for rational $0<\lambda\le1$. Call this weight $g_\lambda$. On the restricted prefixes nothing changes. On all other prefixes the price is $2^n/\lambda$. We can quantify exactly how much protection is possible with the original coefficient.
+
+\begin{theorem}[One error with a fallback]\label{thm:protect}
+For $N\ge2$ put $h_\lambda(n)=1/(n+1)-\lambda 2^{-n}$. Then
+\[
+ \capA(g_\lambda)= H_{N+1}+
+   \sum_{n=1}^N\left(\max_{n\le m\le N}h_\lambda(m)-h_\lambda(n)\right).
+\]
+In particular the phase coefficient remains $(k+1)H_{N+1}$ exactly for $\lambda\le2/3$. For $\lambda=1$ and $N\ge4$ it rises to $(k+1)(H_{N+1}+49/240)$.
+\end{theorem}
+
+\begin{proof}
+All-zero prefixes have weight one through $N$. Continuing on the zero child preserves that weight and permits a positive contribution on its sibling. At depth $N$ the node dominates any selection of its descendants, since those use only the discounted uniform mass.
+
+Consider the subtree starting with the first mistake at $n$. Until the second error it is a chain with a side subtree at every step. Once there are two errors, every prefix has exactly the discounted uniform weight, so the root of any such side subtree realizes its full capacity by itself. At depth $N$ it suffices to stop, for the same reason as on the perfect path. If the chain stops at depth $m$, collecting all available side subtrees gives
+\[
+             \frac1{m+1}+\lambda\sum_{i=n+1}^{m}2^{-i}
+             =\lambda 2^{-n}+h_\lambda(m).
+\]
+The choice $m=n$ contributes $1/(n+1)$. Maximizing separately over the disjoint first-error subtrees and adding the perfect path gives the formula.
+
+The difference $h_\lambda(n+1)-h_\lambda(n)$ is
+$\lambda 2^{-(n+1)}-1/((n+1)(n+2))$. Thus all differences are nonpositive precisely up to $\lambda=2/3$, since $2^{n+1}/((n+1)(n+2))$ attains its minimum at $n=1,2$ and then increases. For $\lambda=1$ the maximum occurs at $4$, and summing the three positive corrections gives $49/240$.
+\end{proof}
+
+Hence the original sharp sparse coefficient accommodates every other path at $3/2$ of its uniform price. The factor is optimal for simultaneous pointwise protection of this kind, since any weight meeting both targets dominates $g_\lambda$. This compares phase budgets. The actual order in which the first witness appears can still change.
+
+\paragraph{A finite instance.}
+Take $N=10$, $B=27{,}720$ and the zero predictor. Fork along a ten-step all-zero path. After the first one at position $n$, continue by unary steps to total depth $B/(n+1)$. Extend the all-zero path to depth $B$ in the same manner. With zero slots, discovering the last of eleven possible marks costs exactly $BH_{11}=83{,}711$ steps because every leaf requires a fresh traversal. With unlimited storage, visiting every edge once costs $83{,}666$. The only repeated edges saved lie on the zero path, with multiplicities in excess of one summing to $9+8+\cdots+1=45$.
+
+\newpage
+\section{Unknown length, unknown program}\label{sec:open}
+
+\begin{theorem}[When a length penalty suffices]\label{thm:series}
+Fix $R\ge1$ and a nondecreasing computable rational $f(n)\ge1$ for $n\ge1$. Give a perfect trace weight one. For $1\le j\le R$ errors at length $n$ use $g=1/(V_j(n)f(n))$, and set $g=0$ beyond $R$ errors. A uniform finite phase coefficient exists exactly when
+\[
+                          \sum_{n\ge1}\frac1{n f(n)}<\infty.
+\]
+The same condition holds if $n$ in the price is replaced by the position of the last error.
+\end{theorem}
+\begin{proof}
+The error words $0^{n-1}1$ are prefix-free and have weights $1/((n+1)f(n))$. Conversely, within a prefix-free set, words with $j$ errors whose last error is at $n$ have distinct prefixes through that error. Only zeros can follow. There are at most $\binom{n-1}{j-1}$ such prefixes. Since $\binom{n-1}{j-1}/V_j(n)\le j/n$, the total is at most $1+\sum_{j=1}^R j\sum_{n\ge1}1/(nf(n))$. Apply Theorem~\ref{thm:phase}.
+\end{proof}
+
+In particular $f(n)=1+\lfloor\log_2 n\rfloor$ fails. This necessity concerns a simultaneous guarantee over lengths and arbitrary verification times in the opaque model. A deterministic always-running searcher with a uniform bound would also meet the corresponding phase deadline, by placing the single mark last. It does not follow that every instance incurs a logarithmic loss.
+
+\paragraph{Removing both caps.}
+For $F$ on the first page we have $\sum_{n\ge1}1/(nF(n))\le2$. Grouping by $a=1+\lfloor\log_2 n\rfloor$ first bounds the sum by $\sum_{a\ge1}1/[a(1+\lfloor\log_2 a\rfloor)^2]$. Repeating the grouping bounds this by $\sum_{u\ge1}1/u^2\le2$. Use the first-page price $D$ at every prefix and put $g_*=1/D$. This weight is nonincreasing, including at a new error. The uniform part has capacity one. The perfect-prediction chain adds at most one, and all positive error counts together add at most $2\sum_{j\ge1}j/(j+1)^3\le2$. The maximum of weights is bounded by their sum, hence $\capA(g_*)\le4$.
+
+\paragraph{Universal allocation.}
+At stage $s\ge0$ enumerate a fixed effective prefix language through length $s$. For each such $p$ run one phase with $B=2^{s-|p|}$. By Kraft's inequality the whole stage costs at most $(k+1)\capA(g)2^s$. For any accepting trace $v$ of positive finite score, summing through $\lceil\log_2(2^{|p|}\cost(v))\rceil$ gives
+\[
+       W < 4(k+1)\capA(g)\,2^{|p|}\cost(v).
+\]
+Take the minimum over accepting descriptions. Using $g_*$ gives the first-page claim and the original uniform score up to a factor four in the bound at every $k$. The comparison is between worst-case guarantees. With finite caps one may use $\max(g,2^{-n})$ for completeness, paying capacity at most $A_{N,R}+1$.
+
+
+\newpage
+\section{What this means for the original NLUS score}
+
+For a fixed input and verifier, let $D(v)$ be the uncapped choice price on an accepting computation. In the original score, replace the choice length $b$ by $\lceil\log_2 D(v)\rceil$ to obtain
+\[
+ \mathcal L_{\rm pred}(x)=\min_{(p,\pi)\ {\rm accepting}}
+       \bigl(|p|+\lceil\log_2 D(v_{p,\pi})\rceil+\lceil\log_2 t\rceil\bigr).
+\]
+This is never larger than the original score for the same language and verifier. Section~\ref{sec:open} gives $W<16\cdot2^{\mathcal L_{\rm pred}(x)}$ for zero slots whenever this score is finite. At fixed positive $j$ the branch term is at most $j\log_2 L+O_j(\log\log(L+2))$. Correct choices beyond the last error do not increase this upper estimate, although they can increase the uniform part of the minimum.
+
+\paragraph{Charging the predictor.}
+If the predictor itself must be found, take a prefix-coded effective family of total prediction rules $q$. Enumerate pairs $(p,q)$ and give them budgets $2^{s-|p|-|q|}$ when $|p|+|q|\le s$. The two Kraft sums multiply. This adds $|q|$ to the score, with the errors recomputed for that rule. We need a family guaranteed to terminate on each query. The transition count still excludes evaluation of the predictor, so a physically expensive rule can erase a gain.
+
+\paragraph{Can a deterministic program encode the same information?}
+Yes, for the sparse part, in a description model with a fixed interpreter. Use a tag bit for a perfect trace. Otherwise, for $j\ge1$ put $a$ equal to the bit length of $L$ and $d$ equal to the bit length of $a$. After the opposite tag write Elias gamma codes for $j$ and $d$, the lower $d-1$ bits of $a$, the lower $a-1$ bits of $L$ and a fixed-width rank for the other $j-1$ error positions among $L-1$. The interpreter flips the predictor exactly at the listed positions and follows it thereafter. The code is prefix-free without transmitting $b$. For its bit length $\ell$,
+\[
+        2^\ell \le 16 j^2 L F(L)\binom{L-1}{j-1}
+              \le 16(j+1)^3 F(L)V_j(L).
+\]
+Indeed the gamma lengths are $2\lfloor\log_2 j\rfloor+1$ and $2\lfloor\log_2 d\rfloor+1$, while rounding the rank length costs less than a factor two. The inequality uses $L\binom{L-1}{j-1}=j\binom Lj$. This explains why charging predictable choices alone gives no separation from deterministic descriptions. Runtime overhead for decoding and interpreting such a description depends on the machine.
+
+\paragraph{What a saved configuration changes.}
+Use the capped one-error price with $N\ge b\ge2$. Take $b^2$ transitions containing $b-1$ correct choices, then a mistaken choice followed by $b-1$ verification steps. Here $P_0^g=(b^2+b)(b+1)$ and $P_1^g=b(b+1)$. Cut immediately before the mistake. Any earlier cut leaves a final segment of length at least $b$, and any later one already pays the high price on the long prefix. This gives a factor $b+1$ in the path score, with no claim that every search order realizes that ratio.
+
+\newpage
+\section{First verified hits on the NLUS virtual machine}
+
+The study in \texttt{guided\_study.py} varies the price only. The prefix language contains a loop ($0$) and two programs ($10,11$) that write zero 32 times after moving left, echo ten binary choices, then emit their own final bit and halt. An equality verifier checks length and bits. Each fresh run tries codes in that order when they fit, through at most stage 22. The predictor always guesses zero. The scheduler receives neither the winning code nor its tape. The equality input does reveal the desired output to a general solver.
+
+\paragraph{Design.}
+The 22 sparse targets use the all-zero mask and each single-one mask, with both final bits. The four other targets use \texttt{0101010101} and \texttt{1111111111} with both final bits. These are deliberately selected groups. We count all VM and verifier transitions through the first success, including discarded phases and replays. Transfers, program enumeration, price arithmetic and routing metadata are excluded.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{22 sparse targets} & \multicolumn{3}{c}{4 other targets}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Price rule & $k=0$ & $k=1$ & $k=2$ & $k=0$ & $k=1$ & $k=2$\\
+\midrule
+Uniform & 17,038,163 & 8,776,117 & 6,586,582 & 3,269,972 & 1,691,598 & 1,262,030\\
+Laplace mix & 1,826,955 & 1,789,239 & 1,343,405 & 1,484,476 & 761,125 & 1,069,484\\
+Uncapped & 8,542,157 & 4,442,217 & 3,634,873 & 3,272,968 & 1,693,742 & 1,263,692\\
+Known caps mix & 252,416 & 224,405 & 200,379 & 5,387,336 & 2,759,506 & 2,066,408\\
+Caps, $\lambda=1$ & 157,508 & 145,121 & 110,745 & 3,291,564 & 1,712,174 & 1,280,952\\
+Caps, $\lambda=2/3$ & 153,304 & 139,030 & 103,313 & 4,322,016 & 2,156,998 & 2,121,020\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both mixtures average whole path laws equally with the fair law. Laplace assigns $1/((b+1)\binom bj)$ to a prefix. The known-caps law chooses uniformly among the eleven eligible ten-bit tapes and continues fairly thereafter. It receives the same limits $N=10,R=1$ as the two rules with unnormalized weights. A threshold can buy different amounts of work for different rows.
+
+\paragraph{Where the difference comes from.}
+For two slots, the full-fallback capped rule spent 110,745 transitions on the sparse group versus 200,379 for the known-caps mixture. The loop alone consumes $(k+1)(2^s-1)$ transitions through successful stage $s$, since every stage from one through $s$ runs it first for $k+1$ full segments. Removing those terms leaves 54,747 versus 65,277. Earlier stopping of the loop explains $88\%$ of the gap. Uniform search still spends 2,261,272 after the same adjustment. For zero slots the adjusted comparison reverses, with 74,586 for the capped rule and 72,214 for the mixture.
+
+\paragraph{Where guidance loses.}
+On the other four targets the full-fallback rule used about $1.5\%$ more transitions than uniform with two slots. Discounting uniform weight to $2/3$ cost $68.1\%$ more than uniform here. The $3/2$ factor limits a path price. Actual work can jump by a larger factor across doubling stages. The Laplace mixture beat the uncapped rule on both groups at every slot count. At one slot the uncapped rule took 12,614 steps when only the first choice was wrong and 375,054 when only the tenth was wrong, both with final bit zero. This is a small controlled example of sensitivity to position. The experiment establishes neither a wall-time speedup nor typical performance on an external task.
+
+\newpage
+\section{Precedents and the question for review}
+
+\paragraph{What is already known?}
+Harvey and Ginsberg~\cite{lds} count departures from a heuristic and search in increasing discrepancy order. In particular the fixed-depth combinatorics of one or two mistakes are explicit there. Orseau et al.~\cite[Theorem 3 and Section 6]{lts} bound expansions by depth over path probability and explain protection by mixing with the uniform policy. Rerooted Levin tree search~\cite[Theorem 4]{reroot} competes with a subtask decomposition using conditional probabilities and virtual searches. Here the endpoint weight always refers to the entire prefix from the program entry. The work count includes every replay under a fixed number of runnable states.
+
+\paragraph{Normalization is a familiar issue.}
+At one depth, summing desired weights is the normalization calculation behind the classical Shtarkov sum for maximum likelihood~\cite[Proposition 2.3]{sht}. Hutter~\cite[Section 3]{hutter} studies how to convert horizon-specific assignments into online ones. Our weights need not be likelihoods. On a finite binary tree the least dominating nonnegative semimeasure is obtained by
+\[
+           M(s)=\max\{g(s),M(s0)+M(s1)\},
+\]
+with missing children worth zero. Induction shows $M(\epsilon)=\capA(g)$ on that tree. Normalizing by this number when positive gives a conventional protection argument. The recurrence is elementary. It does not by itself count the transitions needed to revisit a fork with one qualifying child.
+
+\paragraph{What remains to check?}
+The candidate contribution is the sharp operational interpretation for bounded replay, including the asymmetric fork, the exact stopping calculation and the uniform protection threshold. An earlier result implying these under the same operations would narrow that contribution. The deterministic encoding on the preceding pages and the established discrepancy and policy search results are essential controls. Independent proof review and a wider priority search remain open.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{nlus} E. Francis.
+\href{https://github.com/EF-Code/non-deterministic-levin-search/blob/58c7a2f0e7bb875b434f54c527bd6f313d453b9a/manuscript.pdf}{Non-deterministic Levin Universal Search. Finding Hidden Witnesses with a Fixed Snapshot Budget}. Working manuscript, 21 December 2026, Sections 5--7.
+\bibitem{lds} W. D. Harvey and M. L. Ginsberg.
+\href{https://www.ijcai.org/proceedings/1995/0080.pdf}{Limited Discrepancy Search}. IJCAI, 1995.
+\bibitem{lts} L. Orseau, L. H. S. Lelis, T. Lattimore and T. Weber.
+\href{https://arxiv.org/abs/1811.10928v2}{Single-Agent Policy Tree Search With Guarantees}. 2018.
+\bibitem{reroot} L. Orseau, M. Hutter and L. H. S. Lelis.
+\href{https://arxiv.org/abs/2612.27053v1}{Search-and-Learn Faster by Rerooting Levin Tree Search}. 2026.
+\bibitem{sht} Z. Liu, I. Attias and D. M. Roy.
+\href{https://arxiv.org/abs/2410.03849v1}{Sequential Probability Assignment with Contexts. Minimax Regret, Contextual Shtarkov Sums, and Contextual Normalized Maximum Likelihood}. 2024.
+\bibitem{hutter} M. Hutter. \href{https://arxiv.org/abs/1407.3334v1}{Offline to Online Conversion}. 2014.
+\end{thebibliography}
+\endgroup
+\end{document}
