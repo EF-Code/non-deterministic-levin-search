@@ -1,0 +1,244 @@
+{
+  "small": {
+    "phases": 32952,
+    "marks": 54032,
+    "extra": 26
+  },
+  "diagrams": {
+    "trees": 56,
+    "admissible_vectors": 66495
+  },
+  "strict": [
+    {
+      "budget": 1,
+      "forks": 1,
+      "common_b": 2,
+      "best_horizon": 2,
+      "ordered_pairs": 1
+    },
+    {
+      "budget": 4,
+      "forks": 2,
+      "common_b": 8,
+      "best_horizon": 9,
+      "ordered_pairs": 8
+    },
+    {
+      "budget": 9,
+      "forks": 3,
+      "common_b": 18,
+      "best_horizon": 22,
+      "ordered_pairs": 23
+    },
+    {
+      "budget": 16,
+      "forks": 4,
+      "common_b": 32,
+      "best_horizon": 43,
+      "ordered_pairs": 50
+    },
+    {
+      "budget": 64,
+      "forks": 8,
+      "common_b": 128,
+      "best_horizon": 208,
+      "ordered_pairs": 280
+    },
+    {
+      "budget": 256,
+      "forks": 16,
+      "common_b": 512,
+      "best_horizon": 997,
+      "ordered_pairs": 1466
+    },
+    {
+      "budget": 512,
+      "forks": 22,
+      "common_b": 1024,
+      "best_horizon": 2163,
+      "ordered_pairs": 3280
+    }
+  ],
+  "loops": [
+    {
+      "loop_arity": 1,
+      "budget": 3,
+      "hit": false,
+      "work": 5
+    },
+    {
+      "loop_arity": 1,
+      "budget": 4,
+      "hit": true,
+      "work": 6
+    },
+    {
+      "loop_arity": 2,
+      "budget": 3,
+      "hit": false,
+      "work": 5
+    },
+    {
+      "loop_arity": 2,
+      "budget": 4,
+      "hit": true,
+      "work": 6
+    }
+  ],
+  "vm": {
+    "budget": 384,
+    "tested": 385,
+    "max_common_hits": 5,
+    "runs": [
+      {
+        "name": "unbounded",
+        "horizons": [
+          null
+        ],
+        "ignored": 0,
+        "hits": [],
+        "steps": 2522,
+        "written": 321,
+        "read": 321
+      },
+      {
+        "name": "unbounded",
+        "horizons": [
+          null
+        ],
+        "ignored": 1,
+        "hits": [],
+        "steps": 3674,
+        "written": 654,
+        "read": 654
+      },
+      {
+        "name": "unbounded",
+        "horizons": [
+          null
+        ],
+        "ignored": 2,
+        "hits": [
+          3
+        ],
+        "steps": 4276,
+        "written": 1005,
+        "read": 947
+      },
+      {
+        "name": "unbounded",
+        "horizons": [
+          null
+        ],
+        "ignored": 3,
+        "hits": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "steps": 4338,
+        "written": 1965,
+        "read": 1580
+      },
+      {
+        "name": "fixed",
+        "horizons": [
+          32
+        ],
+        "ignored": 0,
+        "hits": [
+          4,
+          5
+        ],
+        "steps": 804,
+        "written": 2493,
+        "read": 2368
+      },
+      {
+        "name": "fixed",
+        "horizons": [
+          48
+        ],
+        "ignored": 0,
+        "hits": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "steps": 1089,
+        "written": 2289,
+        "read": 1962
+      },
+      {
+        "name": "fixed",
+        "horizons": [
+          64
+        ],
+        "ignored": 0,
+        "hits": [
+          4,
+          5,
+          6
+        ],
+        "steps": 1349,
+        "written": 1947,
+        "read": 1758
+      },
+      {
+        "name": "fixed",
+        "horizons": [
+          128
+        ],
+        "ignored": 0,
+        "hits": [
+          3
+        ],
+        "steps": 2320,
+        "written": 1005,
+        "read": 947
+      },
+      {
+        "name": "best",
+        "horizons": [
+          null
+        ],
+        "ignored": 0,
+        "hits": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "steps": 4314,
+        "written": 1965,
+        "read": 1580
+      },
+      {
+        "name": "tuned_pair",
+        "horizons": [
+          48,
+          128
+        ],
+        "ignored": 0,
+        "hits": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "steps": 1456,
+        "written": 2455,
+        "read": 2070
+      }
+    ]
+  }
+}
