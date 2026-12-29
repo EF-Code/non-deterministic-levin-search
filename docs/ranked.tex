@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{07565C}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={NLUS: When do predictable choices escape the harmonic penalty?}}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Programs, choices and verification}}
+\fancyhead[R]{\small Working note}
+\fancyfoot[L]{\small 29 December 2026 \quad / \quad AI-assisted draft for independent review}
+\fancyfoot[R]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newcommand{\HH}{H}
+\newcommand{\Price}{P}
+\newcommand{\phasecost}{\mathcal W}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\noindent{\LARGE\bfseries When do predictable choices escape\\[3pt] the harmonic penalty?\par}
+\medskip
+\noindent{\large Non-deterministic Levin Universal Search with paid predictions\par}
+\bigskip
+
+\noindent
+How much deterministic work suffices to find a verified witness when both the program and its nondeterministic choices are unknown? Uniform NLUS~\cite{nlus} charges on the scale of $2^{|p|}2^b t$ for a program $p$ taking $t$ steps and making $b$ binary choices. A predictor suggests a different order. First follow every guess. Then disagree only at choice one, only at choice two, and so on. This order needs no advance knowledge of the stopping length.
+
+\paragraph{The problem.}
+With at most $N$ choices there are $K=N+1$ such probes. Charge the perfect probe rank $1$, and a sole error at position $j$ rank $j+1$. The earlier note~\cite{guided} gives a harmonic obstruction. Different probes can have disjoint verification tails with lengths proportional to $1/i$ at rank $i$. The last hit can cost $\HH_K B$ in a phase intended to reach any witness with $iT_i\le B$. Here $T_i$ counts the time through verification, including prediction, and $\HH_n=\sum_{i=1}^n 1/i$, with $\HH_0=0$.
+
+\paragraph{A sharp conditional answer.}
+Suppose that, before the winning rank $r$, all but at most $d$ probes would finish in at most $R T_r$ steps. The $d$ exceptions may even run forever. The searcher knows $d$ and $R\ge1$, but need not know the exceptional ranks, $r$, $T_r$ or $K$. It pays for every timeout. For a phase that must find a qualifying mark whenever $rT_r\le B$, the optimal uniform multiplier on $B$ over all list lengths in the opaque model is
+\[
+                 \boxed{\HH_d+1+\ln R.}
+\]
+With $d=0$ and $R=1$ a unit coefficient suffices. Allowing one arbitrary stall raises it to two. For $K=11$ and $R=2$, the finite coefficient is $1.646$ without exceptions and $2.464$ with one, compared with $3.020$ for unrestricted times. Section~\ref{sec:hard} gives exact values.
+
+\paragraph{When no ratio is supplied.}
+A second result characterizes the cost of simultaneous protection for continuous, monotone, homogeneous prices. A single logarithm in the ratio fails. A slightly larger penalty suffices. The proof gives an exact finite formula that matches a scheduler learning only from the amounts it has actually spent.
+
+\paragraph{Scope.}
+The upper bounds use one active computation and no saved runnable state. Sharpness concerns a worst-case phase required to visit a marked terminal on an opaque tree. Ordinary programs might compute the same witness by another route. The note makes no claim of priority, complexity-class separation or wall-clock improvement.
+
+\newpage
+\section{From ranked probes to universal search}\label{sec:program}
+
+A probe is a deterministic execution from the entry of a fixed program on a fixed input. Its choices follow a specified causal predictor with discrepancies at specified positions. The predictor is fixed before search and repeatable after reset. Time is an integer number of metered steps, including the predictor, program and verifier. All three can be interrupted. A probe that never finishes has duration $T_i=\infty$. A terminal flag becomes known on its final step. Success requires observing acceptance.
+
+\paragraph{Rank.}
+The theorem applies to any fixed effective order. For the one-error order on page one, an unrequested discrepancy just repeats the perfect trace. A trace with $b$ choices and one error has rank $r\le b+1$. Several errors can also be handled. If exactly $j\ge1$ error positions are $e_1<\cdots<e_j$, list $j$-subsets by their largest differing element, the subset containing that element coming later. Its one-based rank is
+\[
+             r=1+\sum_{\ell=1}^j\binom{e_\ell-1}{\ell}
+                \ \le\ \binom{e_j}{j}.
+\]
+Counting all subsets with smaller last element and then recursing on the earlier positions proves the formula. One can code the choice of list alongside the program. The duration condition is always relative to the chosen order.
+
+\paragraph{A success guarantee.}
+Let $M_i$ be the $(d+1)$st largest of $T_1,\ldots,T_{i-1}$, padding missing entries with zeros. It counts multiplicities. A phase of threshold $B\ge1$ should discover some verified witness whenever one has rank $r$ satisfying
+\[
+     r\,\Price(T_r,M_r)\le B,\qquad
+     \Price(t,m)=\max(t,m/R).
+\]
+Thus if $M_r\le RT_r$ the score is simply $rT_r$. Both times in the score are counterfactual full durations on this input. A searcher cannot generally compute them. The phase may also accept other witnesses it encounters. The worst-case work bound must hold even when all probes reject or loop.
+
+\paragraph{Program allocation and completeness.}
+Assume a prefix-free language effectively enumerable through each length. At stage $s=0,1,\ldots$ run a ranked phase for each $|p|\le s$ with $B=2^{s-|p|}$. Also run an ordinary zero-slot uniform NLUS phase for the same program at the same threshold, using at most $B$ transitions~\cite[Section 7]{nlus}. It needs no predictor. If the ranked phase costs at most $CB$, Kraft's inequality bounds stage work by $(C+1)2^s$. Summing through the first sufficient stage gives
+\[
+ W<4(C+1)\min_p 2^{|p|}
+ \min\left\{\min_{r\ {\rm accepting}}r\,\Price(T_r,M_r),\
+             \min_{v\ {\rm accepting}}2^{b(v)}t(v)\right\}.
+\]
+Empty minima are infinite. Here $t(v)$ excludes predictions. One can instead enumerate prefix-coded pairs of programs and predictors, charging both code lengths. As in the main paper, enumeration, controller arithmetic, initialization and reset are excluded. Separately charged one-time preprocessing must be added to the bound. The phase optimality results do not establish optimality of doubling or of this combination.
+
+\newpage
+\section{A known ratio and arbitrary stalls}\label{sec:hard}
+
+At rank $i$ let $m_i$ be the $(d+1)$st largest amount actually spent on an earlier probe, with zero padding. Stop the phase if $i>B$ or $i m_i> RB$. Otherwise start probe $i$ from scratch, allow $\lfloor B/i\rfloor$ steps and record its actual use $c_i$, including a timeout. Stop on verified acceptance. For unvisited ranks set $c_i=0$. Only the $d+1$ largest durations need be retained. None of these integers is a runnable state.
+
+\begin{theorem}\label{thm:hard}
+For rational $R\ge1$, integer $d\ge0$ and $K\ge1$ ranks, the least constant multiplying $B$ uniformly over integer thresholds in the opaque model is
+\[
+       C_{K,d}(R)=\sum_{i=1}^{\min(d,K)}\frac1i+
+                   \sum_{i=d+1}^{K}\min\left(\frac1i,\frac{R}{K}\right).
+\]
+The same coefficient holds if the guarantee is required only for $rT_r\le B$ with $M_r\le RT_r$. The supremum over $K$ is $\HH_d+1+\ln R$.
+\end{theorem}
+
+\begin{proof}
+Since $m_i\le M_i$ and the observed statistic is nondecreasing, any eligible rank passes the stopping condition, as does every earlier rank. Its allowance suffices.
+
+Let $n$ be the last attempted rank. Each $c_i\le B/i$. All but at most $d$ earlier amounts are at most $RB/n$, and the last amount also satisfies this limit. Removing the limit yields the greatest excess at the earliest ranks. Thus total work is at most $BC_{n,d}(R)$.
+
+To see monotonicity in the list length, put $a=\lfloor n/R\rfloor$. Then
+$C_{n,0}=Ra/n+\HH_n-\HH_a$. If the floor stays fixed at $n+1$, the increment is $(1-Ra/n)/(n+1)$. If it increases, the increment is $(n-a)(R/n-1/(a+1))/(n+1)$. Both are nonnegative. Adding $\sum_{i=1}^{d}\max(0,1/i-R/n)$ preserves monotonicity and gives $C_{n,d}$. Taking $n$ to infinity gives the stated supremum.
+
+For sharpness, choose $B$ a large common multiple making each summand times $B$ integral and use those products as $T_i$. Give each probe its own terminal. Earlier ranks beyond the first $d$ have times at most $RB/K$. If $T_i=B/i$ then $R T_i\ge RB/K$. Otherwise $T_i=RB/K$. Thus all $K$ ranks qualify even for the restricted promise.
+
+Realize the probes on one binary tree. The perfect path takes $K-1$ zero choices. Rank $i\ge2$ takes $i-2$ zeros then a one. After the indicated choices append unary tails to reach the specified total times. A constant-cost predictor can be included by shortening the tails. For fixed $K$, the tails are nonnegative for large enough $B$ and disjoint, of total length $BC_{K,d}(R)-O(K^2)$. On an all-reject transcript a correct deterministic searcher must visit each potential mark. Mark the last new terminal. Even with the topology known and unlimited snapshots the tails must be traversed. Divide by $B$ and let it grow.
+\end{proof}
+
+\paragraph{Why the logarithm moved.}
+When $d=0$ and $R\ge K$, the whole harmonic profile $B/i$ is eligible. For fixed $R$, the extremal durations flatten to $RB/K$ over the first $\lfloor K/R\rfloor$ ranks. Only the remaining harmonic tail contributes a logarithm, and the ratio of its endpoints tends to $R$. The $d$ exceptions restore the largest harmonic terms.
+
+\newpage
+\section{The exact cost of adapting to unknown times}\label{sec:adapt}
+
+More generally, suppose the price $\Price(t,m)$ for $t>0$, $m\ge0$ is continuous, positively homogeneous of degree one and nondecreasing in each argument, with $\Price(t,m)=t$ for $m\le t$. Thus $t\le \Price(t,m)\le\max(t,m)$. Use the monotone limit at $m=\infty$ and infinite price for $t=\infty$. Assume effective comparisons to rational thresholds for finite integer arguments.
+
+At rank $i$ grant the largest integer $t\ge1$ satisfying $i\Price(t,m_i)\le B$, or stop the phase if none exists. For $i\le r$ with $r$ eligible, $m_i\le M_r$ implies $i\Price(T_r,m_i)\le r\Price(T_r,M_r)\le B$. Thus the phase reaches $r$ with enough allowance unless it has already succeeded. This rule uses neither the eventual duration of a timeout nor the hidden verification flags.
+
+\begin{theorem}[Exact finite budget]\label{thm:integer}
+In a list of $K$ separate opaque computations, where each paid step advances only one probe, the least worst-case work at fixed integer $B$ is
+\[
+\begin{split}
+ \phasecost(B,K,d)=\max_{0\le M\le\lfloor B/(d+1)\rfloor}\ \bigg\{&
+ \sum_{h=1}^{M}\min\left(K,\left\lfloor\frac B{\Price(h,M)}\right\rfloor\right)\\
+ &+\sum_{h=M+1}^{B}\min\left(K,d,\left\lfloor B/h\right\rfloor\right)\bigg\}.
+\end{split}
+\]
+The maximum ranges over integers. Free resumption, arbitrary inspection order and prior knowledge of the durations cannot improve this worst case. The formula remains an upper bound with shared prefixes.
+\end{theorem}
+
+\begin{proof}
+Let $M$ be the $(d+1)$st largest final amount $c_i$, padded with zeros. When $M>0$, let $j$ be the rank where the $(d+1)$st amount of at least $M$ first occurs. Then $jM\le B$, so $M\le B/(d+1)$. For $i\le j$ with $c_i>0$,
+\[
+         i\Price(c_i,M)\le i\max(c_i,M)\le B.
+\]
+For $i>j$ the running statistic already equals $M$, so the same inequality follows from the allowance. Consequently the number of amounts reaching any height $h\le M$ is at most $\min(K,\lfloor B/\Price(h,M)\rfloor)$. For $h>M$ at most $d$ amounts reach $h$, each with $ih\le B$. Summing these counts measures work exactly. This also covers $M=0$.
+
+Conversely, for any allowed $M$ take the displayed counts as row widths at successive heights. They are nonincreasing, including at the join since $\Price(M,M)=M$ when $M>0$. Left-align the rows. Use the positive column heights as the durations, and fill any remaining ranks with durations above $B$. At most $d$ positive columns exceed $M$, so at every positive column the earlier statistic is at most $M$. Columns of height $h\le M$ satisfy $i\Price(h,M)\le B$ by construction. Taller ones satisfy $ih\le B$ and pay just $h$. Hence all positive columns are eligible. Marking the last one visited forces their full sum on separate probes.
+\end{proof}
+
+\noindent\begin{minipage}{.31\linewidth}
+\centering\small
+\newcommand{\cellunit}{\textcolor{ink}{\rule{9pt}{5pt}}}
+\begin{tabular}{r@{\hspace{6pt}}ccccc}
+Height & 1&2&3&4&5\\
+\midrule
+$4$--$9$ & $\times 6$ &&&&\\
+$3$ &\cellunit&\cellunit&\cellunit&&\\
+$2$ &\cellunit&\cellunit&\cellunit&\cellunit&\\
+$1$ &\cellunit&\cellunit&\cellunit&\cellunit&\cellunit\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{.64\linewidth}\small
+\textbf{Five columns at $B=9$, $R=2$, $d=1$.}
+For $M=0,1,2,3,4$ the formula gives totals $9,13,16,18,18$. At $M=3$ the five columns have heights $9,3,3,2,1$. The first three rows contribute $5+4+3$ steps and the first column alone contributes six more. Each terminal qualifies. Hiding the mark last costs 18 steps.
+\end{minipage}
+
+\newpage
+\section{A necessary and sufficient integral}\label{sec:integral}
+
+Define $F(u)=\Price(1,u)$ for $u\ge1$. If a target takes time $t$ and the earlier statistic is $m$, its price is $t F(\max(1,m/t))$. Thus $F$ measures how much extra the score charges for slow predecessors. It is nondecreasing, $F(1)=1$, and $G(u)=u/F(u)$ is nondecreasing by monotonicity in $t$.
+
+\begin{theorem}\label{thm:integral}
+The sharp phase coefficient over all list lengths and thresholds is
+\[
+ \boxed{\displaystyle C_d(F)=\HH_d+\int_1^\infty\frac{du}{uF(u)}.}
+\]
+It holds on opaque unary/binary trees as well as separate lists. A finite linear phase bound exists exactly when this integral converges.
+\end{theorem}
+
+\begin{proof}
+Above the height $M$ in Theorem~\ref{thm:integer}, at most the first $d$ columns in the aligned diagram contribute, with total at most $B\HH_d$. For $M>0$, below and including $M$ the total divided by $B$ is at most
+\[
+       \sum_{h=1}^M\frac1{\Price(h,M)}
+       =\frac1M\sum_{h=1}^M\frac1{\Price(h/M,1)}
+       \le \int_0^1\frac{dx}{\Price(x,1)}
+       =\int_1^\infty\frac{du}{uF(u)} .
+\]
+This is a right-endpoint sum for a nonincreasing function, followed by $u=1/x$.
+
+For the reverse inequality fix $M\ge1$ and take $B$ arbitrarily large, $K=B$. Below and including $M$, rounding down loses at most $M/B$ in the normalized sum. Above $M$ the sum is $\sum_{i=1}^d(\lfloor B/i\rfloor-M)$ for sufficiently large $B$. Its ratio to $B$ tends to $\HH_d$. Next let $M$ grow. The right sums converge to the integral, also in the divergent case by restricting first to $x\ge\epsilon>0$.
+
+For any fixed finite diagram, scale all durations and $B$ by the same large integer. Eligibility is preserved by homogeneity. Use the tree from Theorem~\ref{thm:hard} on its positive columns. Shared routing costs vanish after normalization as the scale tends to infinity. This step transfers the coefficient, without asserting exact finite equality for trees with shared prefixes.
+\end{proof}
+
+\paragraph{Consequences.}
+The hard rule has $F(u)=\max(1,u/R)$, giving $1+\ln R$ before the exception term. This is the largest admissible $F$ agreeing with one through $R$, since $u/F(u)$ cannot decrease. Improving the price strictly anywhere beyond $R$ while retaining that agreement strictly increases the coefficient by continuity. Also $F(u)=1+\ln u$ diverges in the integral. Even with exact durations available to the searcher, no algorithm can achieve that simultaneous guarantee with a fixed multiplier. A matching bound on the trace of an always-running deterministic searcher would imply the same phase deadline.
+
+\newpage
+\section{One implementable rule without a ratio cap}
+
+The integral gives a direct way to design allowances. Choose a distribution on caps $R\ge1$ with finite $\mathbb E[\ln R]$ and define
+\[
+       G(u)=\mathbb E[\min(u,R)],\qquad F(u)=\frac{u}{G(u)}
+       \quad (u\ge1).
+\]
+This is a deterministic rule. It averages the functions, with no sampling. Both $G$ and $F$ are nondecreasing, the latter since $G(u)/u$ is nonincreasing. The price $tF(\max(1,m/t))$ meets the assumptions of Section~\ref{sec:adapt}, subject to effective comparison. Interchanging the nonnegative integral and expectation gives
+\[
+      C_d(F)=\HH_d+\mathbb E\left[\int_1^\infty
+        \frac{\min(u,R)}{u^2}\,du\right]
+       =\HH_d+1+\mathbb E[\ln R].
+\]
+This mixes scale-dependent allowances inside one probe schedule. A single search implements this rule.
+
+\paragraph{Exact rational implementation.}
+Let $R_0=1$, $R_j=2^{2^{j-1}}$ for $j\ge1$. Put mass $s_j-s_{j+1}$ at $R_j$, where $s_0=1$ and
+\[
+              s_j=\frac8{3\cdot2^j j(j+1)}\quad(j\ge1).
+\]
+The masses telescope to one. The mean logarithm in bits is
+\[
+      \mathbb E[\log_2 R]=s_1+\sum_{j\ge2}2^{j-2}s_j
+                =\frac23+\frac23\sum_{j\ge2}\frac1{j(j+1)}=1.
+\]
+Thus the sharp coefficient is $\HH_d+1+\ln 2$, the same as for the fixed cap two. The two scores differ. For example $F(2)=6/5$ here, while the cap-two rule charges one. At large ratios this rule charges much less. For $R_{j-1}<u\le R_j$ we have $G(u)\ge s_j u$, so
+\[
+                F(u)=O\bigl(\log u\,(\log\log u)^2\bigr)
+                 \qquad (u\longrightarrow\infty).
+\]
+On that interval $G(u)=a_j+s_j u$, with $a_j=\sum_{\ell<j}(s_\ell-s_{\ell+1})R_\ell$. When $im>B$, find the first interval whose right endpoint satisfies $G(R_j)\ge im/B$. The largest integer allowance is $\lfloor ms_j/(im/B-a_j)\rfloor$. Stop with zero if $G(m)<im/B$. When $im\le B$, grant $\lfloor B/i\rfloor$. These calculations use rational arithmetic.
+
+\paragraph{Finite audit.}
+For each $B=1,\ldots,9$ we enumerated all $(B+1)^5$ five-probe duration lists over $1,\ldots,B+1$. Values above $B$ produce identical observations, and increasing them can only remove eligible targets. We used $d=0,1,2$, fixed caps $1,2,4$ and the adaptive rule. Across 2,649,888 list and policy cases all 4,122,624 eligible rank occurrences finished within their allowances. All 108 observed maxima agreed with Theorem~\ref{thm:integer}. The oracle evaluates the expectation by summing point masses separately from the scheduler's inversion. This is an internal finite check.
+
+\newpage
+\section{Two first-hit experiments}
+
+\paragraph{Unknown program and stopping length.}
+In the binary VM, code $0$ loops. Codes $10,11$ emit their choices up through the first one or eight choices, then append a zero or one respectively. The perfect path is either short, delayed by 256 writes, or trapped in a loop before the suffix. For each case the target puts the one at position 1, 3, 6 or 8 and uses both suffixes. A fourth case runs an eight-choice echo program with ones at $i,i+4$ for $1\le i\le4$. The equality input reveals the target. This is a scheduling control.
+
+Codes are tried in that order as soon as they fit. The ranked phase pays one step per zero prediction and uses the one-error order. An ordinary uniform phase follows each unsuccessful ranked phase. Uniform alone is the baseline. Totals below include every discarded stage, both program and verifier transitions, and predictor steps across eight targets per row. The last column counts paired wins over uniform for the adaptive rule with $d=1$.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Case & Uniform & $R=2,d=0$ & Adaptive $d=0$ & Adaptive $d=1$ & Wins\\
+\midrule
+Short & 155,599 & 21,900 & 21,647 & 23,257 & 4/8\\
+Delayed & 155,686 & 70,617 & 70,764 & 26,847 & 4/8\\
+Loop & 155,686 & 437,334 & 438,274 & 27,486 & 4/8\\
+Two errors & 818,226 & 1,389,322 & 1,388,314 & 1,389,350 & 0/8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ignoring the longest duration for allocation restored ranked hits on all eight loop targets. The large total saving came from late errors. For two errors the uniform phase supplied every answer and the ranked phase added overhead.
+
+\paragraph{Prediction costs on planted SAT.}
+We used all 30 archived planted 3SAT instances with 8, 12 or 16 variables. A supplied program generates all bits before verification. The verifier reads every literal of a visited clause and stops at the first false clause. Thus the winning duration dominates earlier durations within each policy, giving $R=1,d=0$. Assignment lengths are known. Discrepancy order lists error sets by size, then lexicographically. Majority predicts the more frequent literal sign for each variable, with ties going to zero. Each choice, literal update, sign lookup and verifier literal read costs one. Caching pays for one tally per input and a lookup per choice. The free control waives both prediction costs.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Policy & Total work & Median work & Median hit rank\\
+\midrule
+Binary enumeration, staged & 17,012,587 & 134,988 & 1,234\\
+Zero guess, discrepancy order & 11,626,611 & 35,217.5 & 274\\
+Majority, free control & 2,887,927 & 7,631.5 & 61.5\\
+Majority, recomputed & 13,731,904 & 30,134.5 & 61.5\\
+Majority, cached & 3,638,338 & 9,626 & 61.5\\
+Majority, cached and adaptive & 5,678,736 & 14,527.5 & 61.5\\
+Majority, cached direct scan & 1,448,894 & 3,022 & 61.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cached majority beat the zero guess on 25 cases. Recomputing it won on 17 but cost more in total. One case, \texttt{planted\_3sat-16-8}, contributed 9,978,613 recomputation units. Omitting it reverses that aggregate comparison. The table includes it. Direct scan beat cached staged search on all 30 because all assignments terminate and it can avoid restarts. SAT units differ from VM steps. These results give no comparison to industrial solvers or wall time.
+
+\newpage
+\section{Relation to earlier work and points for review}
+
+\paragraph{Search order and time accounting.}
+Harvey and Ginsberg~\cite{lds} search by discrepancy count. The order of small error sets is established. The NLUS manuscript~\cite{nlus} gives a program allocation and zero-slot uniform guarantee. The guided extension~\cite{guided} gives a harmonic obstruction for variable lengths. The first-error position used here gives at least as favorable a rank as total choice count plus one. The hard tree makes those quantities agree on each one-error path.
+
+Schmidhuber et al.~\cite[Definition 1.1 and Algorithm 1]{bonus} allocate work by a probability bias and include time for program generation, execution and verification. Charging for prediction is therefore an important baseline. A fixed normalized rank prior cannot give every positive integer rank weight proportional to $1/i$. Here the allowance depends on previous measured work, and the score itself changes with earlier runtimes.
+
+\paragraph{Restarts and advice.}
+Luby, Sinclair and Zuckerman~\cite{lsz} study expected completion time under independent restarts of a randomized algorithm. Scaman~\cite[Theorem 3]{scaman} gives an integrability condition for combining quantile-dependent strategies, with related iterated logarithms. Our rank is deterministic, the runs can be unrelated, and the target is a worst-case verified hit. Contract scheduling with predictions~\cite{contract} studies advice about interruption. The prediction here concerns choices within the computation.
+
+\paragraph{What would narrow the contribution?}
+The main question for priority review is whether an earlier scheduling theorem already implies the exact finite formula with the $(d+1)$st earlier duration, and hence the integral coefficient, for arbitrary deterministic lists. A review should also check the transfer to a shared tree by scaling, the use of timeouts as lower estimates, and the difference between a fixed-input rank order and a learned order that changes during search. All experiments here use a fixed order per instance. The proofs assume repeatable probes. Unknown controller costs and the overhead of computing a ranking can outweigh a transition saving.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{nlus} E. Francis.
+\href{https://github.com/EF-Code/non-deterministic-levin-search/blob/9f89e1ccf6368c9e33373ab5e5044c889f9e245d/manuscript.pdf}{Non-deterministic Levin Universal Search. Finding Hidden Witnesses with a Fixed Snapshot Budget}. Working manuscript, Sections 5--7, 2026.
+\bibitem{guided} NLUS project.
+\href{https://github.com/EF-Code/non-deterministic-levin-search/blob/9f89e1ccf6368c9e33373ab5e5044c889f9e245d/docs/guided-search.pdf}{The price of an unknown number of choices}. Working note, 26 December 2026.
+\bibitem{lds} W. D. Harvey and M. L. Ginsberg.
+\href{https://www.ijcai.org/proceedings/1995/0080.pdf}{Limited Discrepancy Search}. IJCAI, 1995.
+\bibitem{bonus} J. Schmidhuber et al.
+\href{https://arxiv.org/abs/2612.37003v1}{Bias-Optimal Neural Universal Search With Large Language Models}. 2026.
+\bibitem{lsz} M. Luby, A. Sinclair and D. Zuckerman.
+\href{https://www.cs.utexas.edu/~diz/pubs/speedup.pdf}{Optimal Speedup of Las Vegas Algorithms}. 1993.
+\bibitem{scaman} K. Scaman.
+\href{https://arxiv.org/abs/2304.11017v2}{Black-box Acceleration of Las Vegas Algorithms and Algorithmic Reverse Jensen's Inequalities}. 2023.
+\bibitem{contract} S. Angelopoulos and S. Kamali.
+\href{https://arxiv.org/abs/2011.12439v1}{Contract Scheduling With Predictions}. 2020.
+\end{thebibliography}
+\endgroup
+\end{document}
