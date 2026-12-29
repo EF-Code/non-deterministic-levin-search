@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{07565C}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={NLUS: A snapshot threshold for ranked discrepancy search}}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Programs, choices and verification}}
+\fancyhead[R]{\small Working note}
+\fancyfoot[L]{\small 29 December 2026 \quad / \quad AI-assisted draft for independent review}
+\fancyfoot[R]{\thepage}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\noindent{\LARGE\bfseries A snapshot threshold for ranked discrepancy search\par}
+\medskip
+\noindent{\large Non-deterministic Levin Universal Search with shared computation\par}
+\bigskip
+
+\noindent
+A searcher runs a program that requests binary choices, with a prediction at each fork. A discrepancy is a choice opposite to that prediction. How many saved configurations suffice to avoid repeating long computations shared by candidates with at most $h$ discrepancies?
+
+\paragraph{The change of score.}
+The ranked search of~\cite{ranked} starts every probe at the program entry. Its worst case has disjoint verification tails, so adding snapshots alone cannot lower its sharp coefficient. Here each new discrepancy starts a run at the fork where it occurs. We rank the runs separately for each discrepancy count. A long shared prefix is charged once. An earlier stall at one level need not delay a run at another.
+
+\paragraph{Result.}
+Fix a discrepancy cap $h$, a budget of $s$ saved configurations and a runtime price with finite coefficient $C$ from~\cite{ranked}. Section~\ref{model} defines a path score $D$ independent of the searcher's storage. For deterministic search in the opaque forward model, the least worst-case work to discover a verified goal of score at most $B$ has the following order as $B$ grows.
+\[
+ \boxed{\displaystyle
+ W_s(B)=
+ \begin{cases}
+    \Theta(B^{\,1+1/(s+1)}) & 0\le s<h,\\
+    (1+hC)B+o(B) & s\ge h .
+ \end{cases}}
+\]
+The second line admits an exact finite recurrence. With $h$ slots the phase executes each visited edge once. The lower bound in the first line holds even for a single mark with advance knowledge of the unmarked topology. Constants may depend on the fixed parameters.
+
+\paragraph{A one-error example.}
+Take $B$ binary forks in sequence. A zero continues along the predicted path. A one goes directly to a terminal. All $B+1$ terminals qualify even with the strict price $P(t,m)=\max(t,m)$. The perfect run has length $B$ and each alternative costs one step from its fork. With no snapshot, a last mark can require $B+\sum_{i=1}^B i$ forward steps. With one snapshot the exact worst case is $2B$. This example allows free predictions by fixed edge labels. Charged prediction steps are included in the VM study.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(370,54)
+\color{ink}\linethickness{1pt}
+\put(10,40){\line(1,0){200}}
+\multiput(10,40)(50,0){4}{\circle*{5}\line(0,-1){29}}
+\multiput(10,11)(50,0){4}{\circle*{6}}
+\put(210,40){\circle*{6}}
+\put(228,37){\small $B=4$ \quad 5 possible marks}
+\put(228,21){\small No slot \quad 14 steps}
+\put(228,5){\small One slot \quad 8 steps}
+\end{picture}
+\end{center}
+
+\paragraph{A second result.}
+Letting each witness choose the most favorable time cutoff raises the one-error, one-slot cost to $\tfrac12 B\ln B+O(B)$. Under the strict price without exceptions the exact excess over $B$ counts integer pairs $1\le i\le j$ with $ij\le B$ (Theorem~\ref{thm:pairs}).
+
+\paragraph{Limits.}
+The threshold concerns a particular ranked score and an opaque goal. In ordinary NLUS another program may find a witness cheaply. Infinite earlier subtrees can make a later run's rank infinite. A uniform fallback covers every finite accepting trace. The claims are proposed for independent review. No historical priority or wall-clock speedup is asserted.
+
+\newpage
+\section{The path score}\label{model}
+
+Fix the input and program. Unroll the computation as a unary/binary tree. One forward transition follows an edge at cost one. An active state can be copied into any of $s$ slots. Restore keeps the copy, and reset to the root is free. Only forward steps, reset and restore supply an active state. Branch directions and counters are free metadata. Success requires observing an accepting terminal. Code enumeration, arithmetic, transfer traffic and host initialization are outside the forward count. The predictor is deterministic and invariant under replay. Its metered work can be inserted as unary steps leading to each fork. Name the predicted child zero and the other child one.
+
+\paragraph{Lists fixed by the tree.}
+The level-zero run follows zeros and unary edges to termination or forever. At each fork on that run, in order, start a level-one run with the opposite edge and then follow predictions. Continue recursively. A level-$j$ run starts with its forced edge, then follows predictions, and has full length $T$ through verification, possibly infinite. At each level order the runs by parent order, then by fork position along that parent. Equivalently, order tuples of discrepancy positions lexicographically. At positive levels, let $r$ be one plus the number of earlier runs at that level. Infinite predecessor sets give infinite rank.
+
+\paragraph{Runtime price.}
+For rank $r$ let $M_r$ be the $(d+1)$st largest full duration at earlier ranks of that level, padded with zeros. The exception count $d\ge0$ is independent of $h$ and $s$. The price $P(t,m)$ is continuous, positively homogeneous, nondecreasing in both arguments, and equals $t$ for $m\le t$. Assume effective integer threshold comparisons and extend monotonically to $m=\infty$. Write
+\[
+ F(u)=P(1,u),\qquad C=H_d+\int_1^\infty\frac{du}{u F(u)}<\infty,
+ \qquad H_d=\sum_{a=1}^d 1/a .
+\]
+For $P(t,m)=\max(t,m/R)$, $R\ge1$, this is $H_d+1+\ln R$. The adaptive example in~\cite[Section 5]{ranked} has $C=H_d+1+\ln 2$ and a different price.
+
+\paragraph{The cost of an accepting path.}
+A path with $a\le h$ discrepancies uses one run at each level $0,\ldots,a$. Set $x_a$ to the terminal run's full length. At a nonfinal level $j$, let $x_j$ be the one-based position of the next fork's outgoing step within that run. This counts the predicted edge which would be available there. The alternative edge is step one of the child run. The two tests concern distinct edges. If two discrepancies are consecutive, the second fork's outgoing step is at position two in the first discrepancy's run. Define
+\[
+       D(v)=\max\left\{x_0,\ \max_{1\le j\le a} r_j P(x_j,M_{r_j})\right\}.
+\]
+An empty inner maximum is zero. Excess discrepancies or an infinite rank give infinite score. We take nonempty computations. In the one-discrepancy case this score is at most the earlier whole-probe score. The new rank omits the perfect probe and the durations omit shared prefixes, so both the rank and the earlier order statistic can only decrease.
+
+\newpage
+\section{The online phase}\label{phase}
+
+Run the predicted path with allowance $B$, a positive integer. Before executing each allowed predicted edge at a fork, explore the opposite edge and its continuation if the next level is permitted and has allowance. Return to the fork and resume. Stop on acceptance. With $h$ slots, save the fork for the duration of its alternative. The active path needs at most one such slot per nested discrepancy.
+
+\paragraph{One clock per level.}
+At each positive level, pool the runs across \emph{all} parents. At the $i$th attempted run let $m_i$ be the $(d+1)$st largest number of steps actually spent on an earlier run at that level, with zero padding. Grant the greatest integer $t\ge1$ with $iP(t,m_i)\le B$. If there is none the level is closed. The initial opposite edge uses one step of the allowance. Count only the run's own edges. Suspend its clock during every excursion. Record the actual amount $c_i$ at completion or timeout. Deeper levels have their own counters, so a run finishes before the next run of its own level starts.
+
+\paragraph{Coverage.}
+For any level, the attempted runs are a subsequence of the full list in its specified order. Consider a path with $D\le B$. The first required fork or terminal is reached on the root run unless a witness is found sooner. When its required level-$j$ run is offered, the attempted index $i$ is at most $r_j$. Each earlier observed amount is at most the corresponding full duration, and skipped runs only lower the order statistic. Hence $m_i\le M_{r_j}$ and
+\[
+                   iP(x_j,m_i)\le r_jP(x_j,M_{r_j})\le B .
+\]
+The same inequality precludes an earlier closure of that level. Induct down the path. The phase terminates even on an infinite tree, since each positive level starts at most $B$ runs and each run takes at most $B$ local steps. Additional terminals above threshold may also be seen.
+
+\paragraph{Accounting.}
+The single-list bound of~\cite[Theorem 3]{ranked} applies to each level, including any prefix of a stream. To see the charge directly, let $M$ be the $(d+1)$st largest final amount, padded by zeros. For $M>0$ take the first index $j$ at which $d+1$ observed amounts reach $M$. Then $jM\le B$. For $i\le j$, $iP(c_i,M)\le i\max(c_i,M)\le B$. Later the running statistic equals $M$. For $M=0$ the inequality follows from $ic_i\le B$. Count only positive amounts. At height $z\le M$, at most $B/P(z,M)$ amounts reach $z$. Summing these bounds and using a right-endpoint sum gives
+\[
+         \sum_{z=1}^M \frac{B}{P(z,M)}
+          \le B\int_0^1\frac{dx}{P(x,1)}
+          =B\int_1^\infty\frac{du}{uF(u)}
+\]
+for $M>0$. At most $d$ amounts extend higher, with combined excess at most $BH_d$. Each level thus costs at most $BC$. Including the root run gives $(1+hC)B$ logical forward steps. Every such edge is distinct. With fewer slots this is the virtual walk to be simulated.
+
+\newpage
+\section{Exact finite work with enough snapshots}\label{exact}
+
+Let $S_B(m)$ be the largest total allowed for exactly $m$ positive runs at one positive level. Set $S_B(0)=0$. For $1\le m\le B$ and integer $0\le M\le\lfloor B/(d+1)\rfloor$, define row widths
+\[
+ b_z=\begin{cases}
+     \min(m,\lfloor B/P(z,M)\rfloor),&1\le z\le M,\\
+     \min(m,d,\lfloor B/z\rfloor),&M<z\le B.
+ \end{cases}
+ \qquad
+ S_B(m)=\max_{M:\,b_1=m}\sum_{z=1}^B b_z .
+\]
+The first row must accommodate all $m$ runs. The choice set is nonempty since $m$ unit runs are possible. The counting proof on page 3 gives the upper bound. Conversely the widths are nonincreasing, including across the join. Align the rows on the left. The heights of the $m$ columns give actual run lengths, each qualifying at its rank. Indeed at most $d$ exceed $M$. A column of height $z\le M$ has $iP(z,M)\le B$, and a taller column has $iz\le B$ with earlier statistic at most $M$. This is the diagram argument of~\cite[Theorem 2]{ranked} with an exact number of positive columns.
+
+\begin{theorem}\label{thm:dp}
+For $s\ge h$, let $A_0(n)=0$ and set
+\[
+ A_{a+1}(n)=\max_{0\le m\le\min(n,B)}
+              \bigl\{ S_B(m)+ A_a(S_B(m)-m)\bigr\}.
+ \qquad W_s(B)=B+A_h(B).
+\]
+The equality holds at every integer threshold in the unit-edge model.
+\end{theorem}
+\begin{proof}
+The root offers at most $B$ positions for an opposite edge. Each positive-level run spends its first step on the forced edge. A level spending $w$ on $m$ runs can offer at most $w-m$ positions to the next level. Larger capacity never hurts. Thus one can upper bound both the current work and the next capacity by taking $w=S_B(m)$. This argument applies to partial traversals too, by completing a rejecting transcript with the same tree.
+
+For the reverse direction take a length-$B$ root run. At each level attach the maximizing columns, in order, to distinct available positions of their parents. Each chosen position becomes a fork with a predicted continuation and a forced first step of the child. All other continuation steps are unary. Exactly $S_B(m)-m$ positions can be used next. All runs qualify in full, so every terminal has score at most $B$. Each edge leads to a terminal. On a rejecting transcript mark the last new terminal. Its discovery requires every edge, even with full knowledge of the unmarked tree and unlimited slots.
+\end{proof}
+
+For example at $B=2$, $P(t,m)=\max(t,m/2)$, $d=0$, and $h=2$, the maximum is seven. The level totals can be $2,3,2$. A first level of lengths two and one leaves a single position for the second level. Simply adding the separate level maxima would give eight.
+
+\newpage
+\section{Where the linear bound ends}\label{asymptotic}
+
+\paragraph{Sharp leading coefficient.}
+Fix a finite diagram in the previous section that approaches the one-list coefficient $C$ as closely as desired. Such diagrams exist by~\cite[Theorem 3]{ranked}. For completeness, hold $M>0$ fixed, use the row bounds without clipping to a prescribed $m$ and take $B$ large. Divide the total by $B$. The first $M$ rows approach $\sum_{z=1}^M1/P(z,M)$ and the remaining rows approach $H_d$. As $M$ grows the first sum converges to the integral on page 3. Take the positive columns only.
+
+For a fixed such diagram with threshold $B_0$, multiply all its lengths by $\lfloor B/B_0\rfloor$. Homogeneity preserves eligibility. At large $B$ each copy has enough continuation positions for the same finite number of columns at the next level. The root has enough as well. Attach $h$ copies in succession as in Theorem~\ref{thm:dp}. The lower limit of $W_s(B)/B$ is at least $1+hC$ by taking arbitrarily good initial diagrams. Page 3 supplies the matching upper bound for $s\ge h$.
+
+\paragraph{A family for fewer slots.}
+For $s<h$, set $a=s+1$. For integer $m\ge2$ form $G_a(m)$ from a unary stem of $m^a$ steps followed by $m$ consecutive binary forks along the predicted path. Its final predicted continuation terminates. Each opposite edge ends at a designated leaf if $a=1$, or enters its own copy of $G_{a-1}(m)$ otherwise. Only the $m^a$ deepest deviation leaves need be possible marks.
+
+At level $0<j<a$ there are $m^j$ runs of length $1+m^{a-j}+m$. At level $a$ all lengths are one. The root length is $m^a+m$. Since $P(t,m')\le\max(t,m')$, every designated leaf has score at most $3m^a$ for every allowed price and exception count. The number of discrepancies is $a\le h$.
+
+\paragraph{Cost even for arbitrary inspection order.}
+With $a-1$ slots, reaching $J$ distinct designated leaves requires at least $mJ$ forward steps. This adapts the capture argument of~\cite[Section 1]{nlus}. For $a=1$ every new terminal requires crossing the whole stem. Otherwise call a child copy captured if the active configuration and all $a-1$ occupied slots are ever inside it together. Between successive first captures, including the initial descent, all $m^a$ top stem steps are necessary. At capture the only external source remaining is root reset. Each captured copy contains at most $m^{a-1}$ designated leaves.
+
+In a copy never captured, at most $a-2$ saved states can be inside, since saving the last one would capture it. Project its internal operations to a local search with free reset at entry. Induction charges $m$ internal steps per designated leaf there. These charges are disjoint from the top stems. Putting the mark last forces $m^{a+1}$ steps. Choosing $m=\lfloor(B/3)^{1/a}\rfloor$ proves the lower exponent. A uniform mark also gives expected work at least $m(m^a+1)/2$ for any fixed inspection order, hence the same worst-case exponent for always-correct randomized search.
+
+\newpage
+\section{Simulating the search below the threshold}\label{replay}
+
+Follow the virtual depth-first traversal from page 3. Each forward edge and each individual parent move counts as one virtual move. There are at most $L=2(1+hC)B$ moves and depth is at most $N=(h+1)B$. Record the path as directions. After an excursion only the final parent at the return depth needs to be inspected. Intermediate virtual parents require no active configuration.
+
+\paragraph{Lazy reconstruction.}
+Take $q=\max(2,\lceil N^{1/(s+1)}\rceil)$. For $j=1,\ldots,s$ use one slot for aligned blocks of $q^j$ virtual moves. A block starts at a multiple of its length and excludes the next multiple. At a return at time $t$ to depth $D$, let $r_j=q^j-(t\bmod q^j)$. At the first return needing reconstruction in this block, designate the ancestor at depth $\max(0,D-r_j)$. A zero depth uses free reset. Otherwise make the copy while reconstructing this return. Retain the designation to the end of the block. No later requested node in that block can have branched above this ancestor, since fewer than $r_j$ moves remain.
+
+The blocks nest. A valid outer designation lies at or above a new inner designation, since its distance from the current depth is at least the remaining outer block length unless it is the root. Expiration of an outer block also expires all inner ones. Start the return at the deepest surviving anchor or the root. Install new copies from outer to inner while following the recorded directions. This never requires more forward steps than resetting to the root for the same return.
+
+\paragraph{Amortized work.}
+If the innermost block already has a designation, the return costs at most $2q$ steps. Otherwise take the largest index $j$ needing a new designation. A valid designation one level farther out is at distance at most $2q^{j+1}$, or the permanent root has distance at most $N\le q^{s+1}$ when $j=s$. Each block of size $q^j$ incurs this charge at most once. The total forward work is at most
+\[
+       L+2qL+\sum_{j=1}^s 2q^{j+1}\bigl(1+L/q^j\bigr)
+             =O_{h,s,C}\bigl(B^{1+1/(s+1)}\bigr).
+\]
+For $s=0$ reset every time. A vacant slot can also hold a pending fork temporarily. A direct restore ends that return without reconstruction. Any needed block copy evicts such a temporary image. The proof applies to the remaining returns. This implements a familiar pointer-simulation idea~\cite{backing,synopses} and does not optimize transfer fees.
+
+\paragraph{Unknown program and threshold.}
+Write $\alpha=1$ for $s\ge h$ and $1+1/(s+1)$ otherwise. At stage $n$, each prefix program $p$ of length at most $n$ gets threshold $\lfloor(2^{n-|p|})^{1/\alpha}\rfloor$ and a separate uniform zero-slot phase of threshold $2^{n-|p|}$~\cite[Section 7]{nlus}. Kraft's inequality bounds stage work by $O(2^n)$. Summing through the first sufficient stage gives $O(2^{|p|}\min\{D(v)^\alpha,2^b t\})$ for every accepting trace $v$, with $t$ the raw runtime through verification and $b$ the number of choices. Here integer rounding of $D$ changes only the constant, and $h,s,C$ are fixed. The replay exponent affects the path term alone.
+
+\newpage
+\section{An infinite list before a finite witness}\label{cap}
+
+One catch in the score is its use of full predecessor lists. A run on an earlier parent can expose infinitely many forks. A later level-two run then has infinite rank even though the accepting path is finite. An earlier unary loop can instead make a runtime statistic infinite. The uniform fallback remains available in either case.
+
+\paragraph{A separate ranked guarantee.}
+For $U\ge1$ truncate the unrolled computation tree at absolute depth $U$. Keep verified flags on the boundary. Treat unfinished nodes there as exhausted for this search only. Apply the same definitions to the truncated tree, obtaining a score $D_U$. The cutoff measures elapsed steps along a single path. The program cannot obtain credit for an unfinished verification.
+
+Every level-$j$ run can be specified by the $j$ step positions where it disagrees, so its rank is at most $\binom Uj$. All predecessor durations are at most $U$. For a verified path of charged length $t_*\le U$ with $a\le h$ discrepancies,
+\[
+               D_U(v)\le U\max_{0\le j\le a}\binom Uj .
+\]
+This coarse estimate is finite, even when every discarded continuation loops.
+
+If no horizon is supplied, pair $p$ with an Elias gamma code for $z+1$ and run the ranked phase with $U=2^z$. The code uses $2\lfloor\log_2(z+1)\rfloor+1$ bits. Kraft allocation as on page 6, plus the original uniform phase scheduled separately over programs, gives the additional bound
+\[
+        O_{h,s,C}\left(2^{|p|}
+        \min_{z\ge0:\ 2^z\ge t_*}(z+1)^2\,D_{2^z}(v)^\alpha\right).
+\]
+For $z=\lceil\log_2 t_*\rceil$ the horizon is less than twice the charged length. The implementation exposes the single-horizon phase. The coded portfolio is a theoretical consequence and was excluded from the VM measurements.
+
+\paragraph{A larger horizon can delay discovery.}
+Use a zero predictor and free labels. At the root a one enters an infinite binary tree with no terminal. On the other side $00$ and $010$ reject, and $011$ accepts. With no cut, the first level-one run does not terminate and infinitely many level-two runs precede the accepting one. Use $h=2,d=0,R=1$. At a horizon $U\ge3$, the required first-level rank is two with preceding length $U$. The second-level rank is $U$ and the longest preceding length is $U-1$. Thus $D_U=\max(2U,U(U-1))$.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Horizon & Threshold & Score & Ranked hit & Steps with two slots\\
+\midrule
+Unbounded & 8 & $\infty$ & No & 18\\
+2 & 8 & Incomplete & No & 6\\
+3 & 8 & 6 & Yes & 9\\
+4 & 8 & 12 & No & 13\\
+4 & 12 & 12 & Yes & 13\\
+\bottomrule
+\end{tabular}
+\end{center}
+The threshold is a score cutoff. Actual steps include exploration of unsuccessful alternatives.
+\newpage
+\section{The cost of the best horizon}\label{best}
+
+Consider one discrepancy and at least one slot. Instead of choosing $U$ beforehand, require a hit whenever \emph{some} horizon admits a verified mark. Write $D_*(v)=\min_{U\ge t_*(v)}D_U(v)$ and $W_*(B)$ for the corresponding optimal worst-case phase work. A separate cutoff may justify each mark. This changes the promise even though the machine, input and threshold stay fixed.
+
+\paragraph{The earliest cutoff suffices.}
+Number the forks of the perfect run in order. Let $k_i$ be the step at fork $i$, and $T_i$ the full length of its opposite run. A finite run ending there after $t=T_i$ steps needs $U\ge k_i+t-1$. At that earliest horizon all $i-1$ preceding forks are already present. Their durations are $\min(T_j,k_i-k_j+t)$ for $j<i$. Increasing $U$ only increases these durations weakly, so the earliest cutoff minimizes the score. The perfect path needs just its own length.
+
+Write $Q_d$ for the padded $(d+1)$st largest value. For a positive integer vector $c=(c_1,\ldots,c_n)$ put
+\[
+ L_i(t)=Q_d\bigl(\min(c_j,i-j+t):1\le j<i\bigr).
+\]
+\begin{theorem}\label{thm:best}
+In the unit-edge model with $h=1$ and $s\ge1$,
+\[
+ W_*(B)=B+\max\left\{\sum_{i=1}^n c_i:
+   0\le n\le B,\quad i P(c_i,L_i(c_i))\le B\text{ for every }i\right\}.
+\]
+\end{theorem}
+\begin{proof}
+Follow the perfect run for up to $B$ steps. At each fork save it, try the opposite run, then restore and continue. Given previous observed durations $c_j$, grant the greatest integer $t\ge1$ with
+\[
+             iP\bigl(t,Q_d(\min(c_j,k_i-k_j+t):j<i)\bigr)\le B .
+\]
+If one step fails, skip all subsequent alternatives. Indeed even at one step the rank increases and the clipped earlier amounts cannot decrease. Since $c_j\le T_j$, the earliest-cutoff test guarantees coverage. The test is monotone in $t$, so actual amounts also pass. Compressing fork positions to $k_i=i$ only decreases differences. Thus the observed vector is feasible above.
+
+Conversely build a perfect run of length $B$ with forks on its first $n$ steps, each leading to a separate opposite run of length $c_i$. Each of these terminals qualifies at horizon $i+c_i-1$. The perfect terminal qualifies at $B$. Mark the last new terminal on the rejecting transcript. Its discovery forces all the edges, regardless of available storage.
+\end{proof}
+
+\paragraph{Implementation.}
+Store each $k_j$ and the prefix statistic $m_j=Q_d(c_1,\ldots,c_j)$. At cutoff $u$ the clipped statistic equals $\max_{j<i}\min(m_j,u-k_j+1)$, with empty maximum zero. Each prefix certifies its term. Conversely take the last of $d+1$ entries witnessing any positive attained level. Its prefix certifies at least that level. Binary search at the crossing of the two monotone sequences suffices. The controller uses $O(B)$ integer pairs and one runnable snapshot.
+
+\newpage
+\section{An exact count of integer pairs}\label{pairs}
+
+\begin{theorem}\label{thm:pairs}
+With one discrepancy, at least one slot, $d=0$ and $P(t,m)=\max(t,m)$, write $q=\lfloor\sqrt B\rfloor$. Then
+\[
+ \boxed{W_*(B)= B+\#\{(i,j)\in\mathbb Z_{>0}^2:i\le j,\ ij\le B\}
+                = B+\sum_{i=1}^q(\lfloor B/i\rfloor-i+1).}
+\]
+For any fixed $d$ and price satisfying Section~\ref{model}, $W_*(B)=\tfrac12 B\ln B+O_{P,d}(B)$.
+\end{theorem}
+\begin{proof}
+For the lower bound take $q$ forks and $c_i=\lfloor B/i\rfloor-i+1$. Each terminal has absolute depth $\lfloor B/i\rfloor$. At that horizon all earlier clipped lengths are at most this depth. Thus the vector is feasible for every allowed price since $P(t,m)\le\max(t,m)$. Its sum counts the indicated pairs one row at a time.
+
+For the strict upper bound take any nonempty feasible vector from Theorem~\ref{thm:best}. Let $r$ be the longest prefix with every entry at most $\lfloor B/r\rfloor$. Such a prefix exists and costs at most $B$, the first row of the count. If $r<n$, then $c_{r+1}\le\lfloor B/(r+1)\rfloor$ implies some $j\le r$ has $c_j>\lfloor B/(r+1)\rfloor$. For every $i=r+k>r$ this entry exceeds $\lfloor B/i\rfloor$. Hence its clipped length can pass only if $i-j+c_i\le\lfloor B/i\rfloor$. Therefore
+\[
+ c_{r+k}\le\lfloor B/(r+k)\rfloor-k
+          \le\lfloor B/(1+k)\rfloor-k .
+\]
+The last quantity is the size of row $1+k$. Positive entries require positive rows. This proves equality.
+
+For the general upper bound each $c_i\le B/i$. If at most $d$ of the first $q$ entries reach $q$, those first entries cost at most $q^2+BH_d$, and the rest cost at most $B(H_B-H_q)$. Otherwise charge the first $2q$ entries at most $BH_{2q}$, using only entries present. For $i>2q$ the $d+1$ long entries still reach $q$ after clipping, and $c_i\le q$. Thus $iP(c_i,q)\le B$. Counting rows of heights $1$ through $q$ as on page 3 bounds the tail by $B\int_1^\infty du/(uF(u))$. Both cases give $\tfrac12 B\ln B+O_{P,d}(B)$. The lower construction sums to $BH_q-O(B)$.
+\end{proof}
+
+\paragraph{Consequences.}
+At $B=16$ the opposite lengths $16,7,3,1$ qualify at horizons $16,8,5,4$. The best-horizon promise costs 43 steps. Any \emph{one} fixed horizon costs at most 32 under the strict price. For unknown programs, give each raw budget $A=2^{n-|p|}$ the largest $B$ with $B(1+\lfloor\log_2 B\rfloor)\le A$. Page 6 then gives $O_{P,d}(2^{|p|}\min\{D_*\log(2+D_*),2^bt\})$ with the uniform fallback. The logarithmic cost concerns the phase promise. The argument leaves open the optimal cost of the union over horizons for $h>1$.
+
+
+\newpage
+\section{Finite checks and execution measurements}
+
+\paragraph{Independent enumeration of the score.}
+The audit enumerated all 1,373 ordered unary/binary shapes with two through ten vertices. It derived full durations and ranks from root-to-leaf words, separately from the scheduler. Four budgets, three price and exception settings, caps $h=1,2,3$ and all $0\le s\le h$ produced 148,284 rejecting phases. All 267,675 eligible terminal occurrences were visited. The traversal also reached 639 above-threshold terminal occurrences. Truncation and skipping can make the observed history more favorable. All 15,288 eligible single marks tested on shapes of up to seven vertices were found. All 624 maximizing trees constructed from the recurrence were traversed in the claimed work and all their 19,622 terminals qualified.
+
+\paragraph{Known-tree comparison.}
+On $G_3(16)$, with $B=12{,}288$, $h=3$ and $P(t,m)=\max(t,m)$ with $d=0$, the entire tree is admitted. The repository's offline solver~\cite{replay} is given the complete tree. Both methods cover all leaves with free transfers. The online upper rate does not imply a good finite constant.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Saved states & 0 & 1 & 2 & 3\\
+\midrule
+Online phase & 19,196,568 & 1,496,770 & 607,605 & 21,024\\
+Offline optimum from solver & 19,196,568 & 176,649 & 80,424 & 21,024\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Unknown-program VM.}
+Code $0$ loops. Codes $10,11$ emit choices and a fixed final bit. In the first group they stop branching at the first one or after eight choices. The all-zero route is short, delayed, or loops. These 24 targets repeat the one-error cases of~\cite{ranked}. The next group uses all 28 pairs of errors in eight choices with both suffix bits. Four additional targets have three or eight errors. We used the adaptive price, $d=1,h=2$, with one charged zero prediction per fork and the uniform fallback. The equality verifier sees the supplied target.
+
+The table holds the ranked thresholds at $2^{n-|p|}$ across slot counts. Entries are total steps through verification, including earlier phases. This isolates replay under identical admissions.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Targets & 0 slots & 1 slot & 2 slots\\
+\midrule
+24 one-error & 40,768 & 30,160 & 30,160\\
+56 two-error & 648,617 & 569,112 & 470,253\\
+4 beyond cap & 790,200 & 769,960 & 739,096\\
+\midrule
+All 84 & 1,479,585 & 1,369,232 & 1,239,509\\
+Checkpoint bytes written plus read & 0 & 1,090,982 & 1,733,620\\
+\bottomrule
+\end{tabular}
+\end{center}
+Keeping one slot exclusively for block reconstruction cost 1,476,453 steps. Temporary fork saves reduced this to 1,369,232. Using the exponent-adjusted thresholds on page 6 raised total work to 6,661,424 and 4,555,011 for zero and one slot. This allocation protects a worst-case bound while sometimes delaying a ranked hit. No wall time or total memory guarantee follows.
+
+\newpage
+\section{Which claims need review?}
+
+\paragraph{What is inherited.}
+Limited discrepancy search~\cite{lds,caz} provides the idea of restricting deviations from a preferred action. The standard recursive search also explains why trying the alternative first lets us hold only the pending forks. The simulation exponent below the threshold follows the one-way pointer methods of Ben-Amram and Petersen~\cite{backing} and Matias and Porat~\cite{synopses}. The nested lower bound uses the same capture argument as the main manuscript~\cite{nlus}, with sequential forks replacing balanced binary forks. The integral constant and finite column calculation within a single level come from the preceding working note~\cite{ranked}.
+
+\paragraph{What is being proposed.}
+Ranking runs globally within each discrepancy level permits a linear allowance for the whole level, even when different parents expose different numbers of choices. The exact finite coupling is through the number of predicted positions $w-m$ that remain after $m$ forced edges. The matching construction and storage threshold pertain to this particular score. A prior theorem covering the same admission and replay model would narrow the contribution.
+
+\paragraph{Checks worth repeating.}
+First, independently verify the subsequence argument when a parent times out during a long predicted run. Second, try to violate the finite recurrence by varying the positions of forks or by interleaving excursions. Third, check the lower bound with arbitrary snapshot reuse across groups. Fourth, compare to a scheduler optimized for nonzero transfers. A copy of a large state can cost more than replay, especially on a short branch.
+
+\paragraph{Best-horizon checks.}
+Separately, the audit rebuilt each truncated list from complete terminal words on the same small shapes. All 54,032 eligible marks were found. Exhaustive feasible vectors through $B=14$ gave 56 maximizing trees across four settings. Strict-price constructions through $B=512$ matched the pair count. Independent review and historical priority remain open.
+
+\paragraph{A separate VM test.}
+One program loops on its first two alternatives and delays the third by 96 writes. At $B=384$, six targets require alternatives three through eight. The strict one-error, one-slot phase with $d=0$ found at most five using any one common horizon. We tested $1$ through $385$. Beyond that, the first loop consumes its full allowance and closes the list. The best-horizon phase found all six in 4,314 total steps. Retrying failures at horizon 128 after 48 found all six in 1,456 steps. This pair was tuned on these very cases. The guarantee costs work even when a cheap schedule exists.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{nlus} E. Francis.
+\href{https://github.com/EF-Code/non-deterministic-levin-search/blob/2ceee53d309f437ab1edfb32ce75e4eee123e92d/manuscript.pdf}{Non-deterministic Levin Universal Search. Finding Hidden Witnesses with a Fixed Snapshot Budget}. Working manuscript, Sections 1 and 7, 2026.
+\bibitem{ranked} NLUS project.
+\href{https://github.com/EF-Code/non-deterministic-levin-search/blob/2ceee53d309f437ab1edfb32ce75e4eee123e92d/docs/ranked.pdf}{When do predictable choices escape the harmonic penalty?} Working note, 29 December 2026.
+\bibitem{replay} NLUS project. \href{https://github.com/EF-Code/non-deterministic-levin-search/tree/2ceee53d309f437ab1edfb32ce75e4eee123e92d/replay}{Offline replay with equal-size checkpoints}. Working note and solver, 2026.
+\bibitem{lds} W. D. Harvey and M. L. Ginsberg.
+\href{https://www.ijcai.org/proceedings/1995/0080.pdf}{Limited Discrepancy Search}. IJCAI, 1995.
+\bibitem{caz} T. Cazenave. \href{https://arxiv.org/abs/2210.00216v1}{Nested Search versus Limited Discrepancy Search}. Algorithm 1, 2022.
+\bibitem{backing} A. M. Ben-Amram and H. Petersen. \href{https://doi.org/10.1145/1162349.1162353}{Backing up in Singly Linked Lists}. Journal of the ACM 53(4), 681--705, 2006.
+\bibitem{synopses} Y. Matias and E. Porat. \href{https://arxiv.org/abs/cs/0306104}{Efficient Pebbling for List Traversal Synopses}. Sections 5 and 7, 2003.
+\end{thebibliography}
+\endgroup
+\end{document}

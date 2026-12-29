@@ -1,0 +1,786 @@
+{
+  "exhaustive": {
+    "shapes": 1373,
+    "phases": 148284,
+    "eligible": 267675,
+    "hits": 15288,
+    "replays": 105064,
+    "extra": 639
+  },
+  "extremal": {
+    "trees": 624,
+    "eligible_leaves": 19622
+  },
+  "endless": [
+    {
+      "variant": "exit",
+      "slots": 0,
+      "horizon": null,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 45,
+      "edges": [
+        2,
+        8,
+        7
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 0,
+      "horizon": 2,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 8,
+      "edges": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 0,
+      "horizon": 3,
+      "budget": 8,
+      "score": 6,
+      "hit": true,
+      "work": 11,
+      "edges": [
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 0,
+      "horizon": 4,
+      "budget": 8,
+      "score": 8,
+      "hit": true,
+      "work": 16,
+      "edges": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 0,
+      "horizon": 4,
+      "budget": 12,
+      "score": 8,
+      "hit": true,
+      "work": 16,
+      "edges": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 1,
+      "horizon": null,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 17,
+      "edges": [
+        2,
+        8,
+        7
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 1,
+      "horizon": 2,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 6,
+      "edges": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 1,
+      "horizon": 3,
+      "budget": 8,
+      "score": 6,
+      "hit": true,
+      "work": 8,
+      "edges": [
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 1,
+      "horizon": 4,
+      "budget": 8,
+      "score": 8,
+      "hit": true,
+      "work": 10,
+      "edges": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 1,
+      "horizon": 4,
+      "budget": 12,
+      "score": 8,
+      "hit": true,
+      "work": 10,
+      "edges": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 2,
+      "horizon": null,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 17,
+      "edges": [
+        2,
+        8,
+        7
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 2,
+      "horizon": 2,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 6,
+      "edges": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 2,
+      "horizon": 3,
+      "budget": 8,
+      "score": 6,
+      "hit": true,
+      "work": 8,
+      "edges": [
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 2,
+      "horizon": 4,
+      "budget": 8,
+      "score": 8,
+      "hit": true,
+      "work": 10,
+      "edges": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "variant": "exit",
+      "slots": 2,
+      "horizon": 4,
+      "budget": 12,
+      "score": 8,
+      "hit": true,
+      "work": 10,
+      "edges": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 0,
+      "horizon": null,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 19,
+      "edges": [
+        2,
+        8,
+        8
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 0,
+      "horizon": 2,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 8,
+      "edges": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 0,
+      "horizon": 3,
+      "budget": 8,
+      "score": 6,
+      "hit": true,
+      "work": 12,
+      "edges": [
+        1,
+        4,
+        4
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 0,
+      "horizon": 4,
+      "budget": 8,
+      "score": 12,
+      "hit": false,
+      "work": 17,
+      "edges": [
+        2,
+        6,
+        5
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 0,
+      "horizon": 4,
+      "budget": 12,
+      "score": 12,
+      "hit": true,
+      "work": 19,
+      "edges": [
+        1,
+        5,
+        7
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 1,
+      "horizon": null,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 18,
+      "edges": [
+        2,
+        8,
+        8
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 1,
+      "horizon": 2,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 6,
+      "edges": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 1,
+      "horizon": 3,
+      "budget": 8,
+      "score": 6,
+      "hit": true,
+      "work": 9,
+      "edges": [
+        1,
+        4,
+        4
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 1,
+      "horizon": 4,
+      "budget": 8,
+      "score": 12,
+      "hit": false,
+      "work": 13,
+      "edges": [
+        2,
+        6,
+        5
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 1,
+      "horizon": 4,
+      "budget": 12,
+      "score": 12,
+      "hit": true,
+      "work": 13,
+      "edges": [
+        1,
+        5,
+        7
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 2,
+      "horizon": null,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 18,
+      "edges": [
+        2,
+        8,
+        8
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 2,
+      "horizon": 2,
+      "budget": 8,
+      "score": null,
+      "hit": false,
+      "work": 6,
+      "edges": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 2,
+      "horizon": 3,
+      "budget": 8,
+      "score": 6,
+      "hit": true,
+      "work": 9,
+      "edges": [
+        1,
+        4,
+        4
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 2,
+      "horizon": 4,
+      "budget": 8,
+      "score": 12,
+      "hit": false,
+      "work": 13,
+      "edges": [
+        2,
+        6,
+        5
+      ]
+    },
+    {
+      "variant": "both_loop",
+      "slots": 2,
+      "horizon": 4,
+      "budget": 12,
+      "score": 12,
+      "hit": true,
+      "work": 13,
+      "edges": [
+        1,
+        5,
+        7
+      ]
+    }
+  ],
+  "scaling": [
+    {
+      "levels": 1,
+      "m": 2,
+      "budget": 6,
+      "edges": 6,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 11,
+          "online": 11,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 6,
+          "online": 6,
+          "saves": 2,
+          "restores": 2
+        }
+      ]
+    },
+    {
+      "levels": 1,
+      "m": 4,
+      "budget": 12,
+      "edges": 12,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 34,
+          "online": 34,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 12,
+          "online": 12,
+          "saves": 4,
+          "restores": 4
+        }
+      ]
+    },
+    {
+      "levels": 1,
+      "m": 8,
+      "budget": 24,
+      "edges": 24,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 116,
+          "online": 116,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 24,
+          "online": 24,
+          "saves": 8,
+          "restores": 8
+        }
+      ]
+    },
+    {
+      "levels": 1,
+      "m": 16,
+      "budget": 48,
+      "edges": 48,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 424,
+          "online": 424,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 48,
+          "online": 48,
+          "saves": 16,
+          "restores": 16
+        }
+      ]
+    },
+    {
+      "levels": 2,
+      "m": 2,
+      "budget": 12,
+      "edges": 20,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 61,
+          "online": 61,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 24,
+          "online": 59,
+          "saves": 6,
+          "restores": 1
+        },
+        {
+          "slots": 2,
+          "offline": 20,
+          "online": 20,
+          "saves": 6,
+          "restores": 6
+        }
+      ]
+    },
+    {
+      "levels": 2,
+      "m": 4,
+      "budget": 48,
+      "edges": 72,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 526,
+          "online": 526,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 123,
+          "online": 200,
+          "saves": 19,
+          "restores": 15
+        },
+        {
+          "slots": 2,
+          "offline": 72,
+          "online": 72,
+          "saves": 20,
+          "restores": 20
+        }
+      ]
+    },
+    {
+      "levels": 2,
+      "m": 8,
+      "budget": 192,
+      "edges": 272,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 5932,
+          "online": 5932,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 741,
+          "online": 2456,
+          "saves": 31,
+          "restores": 58
+        },
+        {
+          "slots": 2,
+          "offline": 272,
+          "online": 272,
+          "saves": 72,
+          "restores": 72
+        }
+      ]
+    },
+    {
+      "levels": 2,
+      "m": 16,
+      "budget": 768,
+      "edges": 1056,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 79000,
+          "online": 79000,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 5001,
+          "online": 8642,
+          "saves": 219,
+          "restores": 255
+        },
+        {
+          "slots": 2,
+          "offline": 1056,
+          "online": 1056,
+          "saves": 272,
+          "restores": 272
+        }
+      ]
+    },
+    {
+      "levels": 3,
+      "m": 2,
+      "budget": 24,
+      "edges": 52,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 265,
+          "online": 265,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 74,
+          "online": 206,
+          "saves": 11,
+          "restores": 6
+        },
+        {
+          "slots": 2,
+          "offline": 57,
+          "online": 171,
+          "saves": 16,
+          "restores": 7
+        },
+        {
+          "slots": 3,
+          "offline": 52,
+          "online": 52,
+          "saves": 14,
+          "restores": 14
+        }
+      ]
+    },
+    {
+      "levels": 3,
+      "m": 4,
+      "budget": 192,
+      "edges": 360,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 7758,
+          "online": 7758,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 867,
+          "online": 3537,
+          "saves": 34,
+          "restores": 63
+        },
+        {
+          "slots": 2,
+          "offline": 522,
+          "online": 1989,
+          "saves": 80,
+          "restores": 66
+        },
+        {
+          "slots": 3,
+          "offline": 360,
+          "online": 360,
+          "saves": 84,
+          "restores": 84
+        }
+      ]
+    },
+    {
+      "levels": 3,
+      "m": 8,
+      "budget": 1536,
+      "edges": 2704,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 349612,
+          "online": 349612,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 11909,
+          "online": 68782,
+          "saves": 126,
+          "restores": 529
+        },
+        {
+          "slots": 2,
+          "offline": 6036,
+          "online": 31666,
+          "saves": 484,
+          "restores": 574
+        },
+        {
+          "slots": 3,
+          "offline": 2704,
+          "online": 2704,
+          "saves": 584,
+          "restores": 584
+        }
+      ]
+    },
+    {
+      "levels": 3,
+      "m": 16,
+      "budget": 12288,
+      "edges": 21024,
+      "schedules": [
+        {
+          "slots": 0,
+          "offline": 19196568,
+          "online": 19196568,
+          "saves": 0,
+          "restores": 0
+        },
+        {
+          "slots": 1,
+          "offline": 176649,
+          "online": 1496770,
+          "saves": 405,
+          "restores": 4223
+        },
+        {
+          "slots": 2,
+          "offline": 80424,
+          "online": 607605,
+          "saves": 3044,
+          "restores": 4346
+        },
+        {
+          "slots": 3,
+          "offline": 21024,
+          "online": 21024,
+          "saves": 4368,
+          "restores": 4368
+        }
+      ]
+    }
+  ]
+}
