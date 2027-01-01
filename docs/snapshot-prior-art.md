@@ -301,7 +301,7 @@ python -m unittest discover -s tests -p test_sixteen.py
 
 ### How advice grows with depth
 
-Theorems 21 and 22 of the [working paper](../manuscript.pdf) use complete binary trees with two fixed hidden marks. The binary depth is $d$. Unary paths give each level a prescribed traversal cost. Entering a block is so expensive that the searcher can inspect all the leaves of that block before it can afford a second entrance. A message may describe the path lengths. Neither party knows where the marks are.
+Theorems 21 and 22 of the [working paper](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf) use complete binary trees with two fixed hidden marks. The binary depth is $d$. Unary paths give each level a prescribed traversal cost. Entering a block is so expensive that the searcher can inspect all the leaves of that block before it can afford a second entrance. A message may describe the path lengths. Neither party knows where the marks are.
 
 The benchmark knows both the tree and the deadline and maximizes the minimum hit probability over placements. A single policy must achieve the stated fraction of that optimum at **every** deadline. For example, if the optimum is 20%, the 80% requirement means at least 16% success. The order of first inspections must be drawn before the traversal. Execution can use measured costs to decide where to save a configuration.
 
@@ -334,7 +334,7 @@ python -m unittest discover -s tests -p test_scale.py
 
 ### The finite advantage and shared randomness
 
-Theorems 23 and 24 in the [manuscript](../manuscript.pdf) resolve the fixed-message question for the two-mark family above. Throughout this comparison the searcher commits to a distribution on orders before seeing the tree. The executor can still use the observed arities to decide which configurations to save. An advice message depends only on the block size and allowed coins. The adversary fixes the marks before the coins are drawn.
+Theorems 23 and 24 in the [manuscript](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf) resolve the fixed-message question for the two-mark family above. Throughout this comparison the searcher commits to a distribution on orders before seeing the tree. The executor can still use the observed arities to decide which configurations to save. An advice message depends only on the block size and allowed coins. The adversary fixes the marks before the coins are drawn.
 
 **Zero advice suffices to reach the threshold.** The guarantee exceeds 75% at every finite depth. Its excess tends to zero. With $m$ distributions selected deterministically, $1\le m\le d$, the optimum excess is $2^{-\Theta(d/m)}$. The constants in the exponent need not agree. For a target of $3/4+\epsilon$ up to 80%, this gives the bit count to within an additive constant.
 
@@ -368,7 +368,7 @@ The [exact checks](../audit/verify_threshold.py) cover the finite constants, the
 
 ### The cost of sharing a random seed
 
-[Theorem 25](../manuscript.pdf) counts a second resource in the one-bit advice problem. The sender knows the block size, the receiver precommits to an order, and they have a common sequence of independent fair bits. The two marks are fixed before the coins. Only the single message bit carries information from the sender. Each party can also flip private coins for free.
+[Theorem 25](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf) counts a second resource in the one-bit advice problem. The sender knows the block size, the receiver precommits to an order, and they have a common sequence of independent fair bits. The two marks are fixed before the coins. Only the single message bit carries information from the sender. Each party can also flip private coins for free.
 
 **What carries over from dynamic dictionaries?** [Yingchareonthawornchai and Zuzic, *Constant-Time Dynamic Dictionaries Need Randomness*](https://arxiv.org/abs/2612.15100v1) prove in Theorem 1.1 that a deterministic membership dictionary with linear space and twice the rounded-up binary logarithm of capacity as word length needs at least order $N\log\log\log N$ cell probes on some sequence of at most $2N$ operations. NLUS counts forward transitions and allows free bookkeeping. A deterministic program can carry out many dictionary operations without changing its active configuration. The dictionary bound therefore does not give a lower bound on NLUS transitions.
 
@@ -407,7 +407,7 @@ The dictionary authors describe their Lean verification process in Appendix B. T
 
 ### Compressed histories and the value of one word
 
-[Theorem 26 through Proposition 29](../manuscript.pdf) examine what happens when a searcher can save an arbitrary encoding of past states. The model and costs change from Theorem 1. The topology is public, the $s$-word root vector is zero, and each edge overwrites a single coordinate in cyclic order with a fixed hidden word. A child request returns the overwritten coordinate's new value. Testing a leaf is a separate request. Every request needs the full correct input vector, and failed attempts count. A searcher also pays for each persistent data word it changes.
+[Theorem 26 through Proposition 29](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf) examine what happens when a searcher can save an arbitrary encoding of past states. The model and costs change from Theorem 1. The topology is public, the $s$-word root vector is zero, and each edge overwrites a single coordinate in cyclic order with a fixed hidden word. A child request returns the overwritten coordinate's new value. Testing a leaf is a separate request. Every request needs the full correct input vector, and failed attempts count. A searcher also pays for each persistent data word it changes.
 
 The budget consists of $ps+b$ data words with $0\le b<s$, including the active vector, plus a specified logarithmic number of control bits for fixed $p$. Local computation is free. The lower bound even lets a searcher propose a vector computed on demand from arbitrary stored data. The proof takes a worst case over hidden labels and a single hidden mark. It would be inappropriate to interpret this as a guarantee about compression of predictable program states.
 
@@ -527,9 +527,11 @@ These small widths allow an executable comparison below the theorem's sufficient
 
 ### Scheduling programs by the positions of choices
 
+**V3 update, 1 January 2027.** [Appendix A](../manuscript.pdf) proves the constant-one bound for positive atomic costs and separates admission from full traversal. The theorem numbers and earlier factor-two argument below refer to the [December manuscript](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf).
+
 **Follow-up, 22 December 2026.** The [NLUS–Nodus study](nlus-nodus.md) proposes replacing the factor two in the converse below with one. It also compares the smallest sufficient threshold with total forward work on known profiles. The original manuscript statement remains below for reference.
 
-Theorem 37 of the working paper uses the entire branching profile of a path. For a candidate that takes $t$ transitions let $w_i=2^{-b_i}$, where $b_i$ counts the choices consumed through transition $i$. Divide the path into at most $k+1$ successive nonempty segments. Charge each segment its length divided by $w_i$ at its last transition. Let $P_k$ be the minimum possible maximum charge. With zero slots this is just $t2^{b_t}$.
+Theorem 37 of the December manuscript uses the entire branching profile of a path. For a candidate that takes $t$ transitions let $w_i=2^{-b_i}$, where $b_i$ counts the choices consumed through transition $i$. Divide the path into at most $k+1$ successive nonempty segments. Charge each segment its length divided by $w_i$ at its last transition. Let $P_k$ be the minimum possible maximum charge. With zero slots this is just $t2^{b_t}$.
 
 At budget $B$ the [scheduler](../snapshot_segments.py) takes the longest segment that fits, saves the current configuration if a further segment is possible, and continues. On a replay it increments just the consumed choice prefix. No prior branch count is supplied. A longer first segment leaves less distance to traverse to any given later endpoint. This proves greedy feasibility. The endpoints at a common segment index form an antichain, so one phase costs at most $(k+1)B$ forward steps.
 

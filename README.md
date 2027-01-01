@@ -1,20 +1,30 @@
 # Non-deterministic Levin Universal Search (NLUS)
 
-**[Zenodo preprint](https://doi.org/10.5281/zenodo.25407331)** · [Version 1, 19 December 2026](https://doi.org/10.5281/zenodo.25407332) · [Latest working PDF](manuscript.pdf) · Maintained by [EF-Code](https://github.com/EF-Code)
+**[Read v3 on GitHub](manuscript.pdf)** · [Source and revision notes](paper/README.md) · [Zenodo v2](https://doi.org/10.5281/zenodo.25516620) · [Archived versions](https://doi.org/10.5281/zenodo.25407331)
 
-**How much work must a deterministic searcher repeat when it can save only a few states?** NLUS studies that question for programs that make nondeterministic choices. The searcher can replay a prefix from the root or restore a checkpoint. Timing the checkpoints matters because the same number of choices can occur before or after a long computation.
+**How much work does it take to find a verified witness when the searcher has to choose both a branch and a time cutoff?** NLUS schedules prefix programs and supplies their nondeterministic choices as they run. A predictor suggests one direction at each fork. The searcher can save a limited number of configurations or reconstruct a path by replaying it.
+
+The [v3 working manuscript](manuscript.pdf) studies ranked search. At threshold 16 with one prediction error and one snapshot, a supplied cutoff needs at most 32 forward steps. Covering every witness admitted by some cutoff takes exactly 43 in the worst case. With two errors, later branches can begin at shallower depths. Section 6 gives the proposed tight bounds. Appendix A strengthens the earlier replay converse.
 
 ## Start with one question
 
 | Goal | Read | Run from the repository root |
 | --- | --- | --- |
-| Find a verified witness when the program and choices are unknown | [Main paper](manuscript.pdf), Sections 1 and 7 | <code>python snapshot_segments.py</code> |
+| Find a verified witness when the program and choices are unknown | [Main paper](manuscript.pdf), Sections 2 and 7 | <code>python snapshot_segments.py</code> |
 | Measure how a predictor changes the cost of unknown choices | [Working note](docs/guided-search.pdf) and [468 VM runs](docs/guided-search.md) | <code>python guided_study.py &gt; guided-local.csv</code> |
 | Find a witness when earlier predictions lead to slow or looping runs | [Runtime bounds](docs/ranked.pdf) and [VM and SAT studies](docs/ranked.md) | <code>python ranked_vm.py &gt; ranked-vm-local.csv</code> |
 | Measure the cost of replay and of choosing a time cutoff | [Snapshot threshold and best-horizon bound](docs/ranked-snapshots.pdf) and [finite checks and VM study](docs/ranked-snapshots.md) | <code>python -m audit.best_horizon</code> |
 | Compare hyperbolic dovetailing with one-slot NLUS | [Fixed and adaptive product schedules](docs/hyperbolic.md) | <code>python -m audit.hyperbolic</code> |
 | Cover all time cutoffs with up to two prediction errors | [Proof](docs/two-errors.pdf) and [VM comparison](docs/two-errors.md) | <code>python -m audit.cutoff_frontier</code> |
 | Check which parts of the cutoff bound have precedents | [Hyperbolic dovetailing, ranked search and recent work from AI labs](docs/ranked-prior-art.md) | [Literature search record](docs/ranked-literature-search.md) |
+| Check the weighted replay converse | [Appendix A](manuscript.pdf) and [exact results](audit/v3-replay.json) | <code>python -m audit.v3_replay</code> |
+
+## Companion studies
+
+The offline planner receives a complete tree to cover. Nodus compares ways to evaluate a fixed menu of compression candidates. These are separate objectives from online first-witness search.
+
+| Goal | Read | Run from the repository root |
+| --- | --- | --- |
 | Run every branch of a known tree at minimum forward cost | [Six-page working note](replay/note.pdf) and [planner guide](replay/README.md) | <code>python -m replay replay/example.json --slots 1</code> |
 | Plan replay when saving and restoring cost time | [Five-page proof and counterexample](replay/charges.pdf) and [SQLite trial](replay/charges.md#sqlite-migration-test) | <code>python -m audit.order_gap</code> |
 | Bound the cost of preserving depth-first order | [Sharp ratio paper](replay/ratio.pdf) and [reproduction guide](replay/ratio.md) | <code>python -m audit.order_ratio</code> |
@@ -25,11 +35,11 @@
 
 The [SQLite benchmark](replay/charges.md#sqlite-migration-test) found that accounting for file copies helped automatic planning, though a fixed manual choice was slightly faster. In the [PNG trial](replay/README.md#lossless-png-trial), a cheap greedy control matched the best restricted output on all 24 images. These trials address execution costs and have different objectives from the order theorem.
 
-The replay notes are separate from the Zenodo preprint. The longer paper also investigates compressed state histories, hidden marks, deadlines and advice. [Prior-work audit](docs/snapshot-prior-art.md)
+The [earlier manuscript](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf) retains the detailed investigations of compressed state histories, hidden marks, deadlines and advice. [Prior-work audit](docs/snapshot-prior-art.md)
 
 ## Papers, code and earlier studies
 
-- [Working paper on fixed-snapshot witness search (PDF)](manuscript.pdf), [standalone source bundle](paper/nlus-source.tar.gz), and [arXiv submission fields and build instructions](paper/README.md)
+- [Ranked search with limited snapshots and unknown time cutoffs (v3 PDF)](manuscript.pdf), [standalone source bundle](paper/nlus-source.tar.gz), and [metadata and build instructions](paper/README.md)
 - [Scheduling programs by the positions of choices](docs/snapshot-prior-art.md#scheduling-programs-by-the-positions-of-choices), with a [working NLUS scheduler](snapshot_segments.py) and [small-tree audit](audit/verify_segments.py)
 - [Definitions and theoretical baseline](docs/research-note.md)
 - [Consumed paths and known computation-tree bounds](docs/semantic-paths.md), with [executable controls](tree_results/RESULTS.md)
@@ -94,13 +104,15 @@ The [computation-tree comparison](docs/semantic-paths.md) sharpens the theoretic
 
 The [checkpoint model](docs/checkpoints.md) specifies a restricted offline reconstruction workload, charging independent checkpoint construction, payload copies, edge execution, and identifiers. Storage reserves include temporary states and a declared fixed reserve for descriptions and control. `checkpoint_model.py` exhaustively selects the best feasible static checkpoint set, including the option to retain none. This is not a dynamic search scheduler or a verified memory cap for the VM.
 
-[Controls](checkpoint_results/RESULTS.md) show why both setup cost and restore size matter: one checkpoint increases modeled work from 14 to 18 for a single request, but reduces it from 140 to 54 for ten repeats. A deeper checkpoint can cost more to restore than a shallower one. These are abstract modeled costs, not measured speedups. Reproduce with `python checkpoint_validation.py`. The study checks 1,290 checkpoint sets on 104 inputs, with zero mismatches against a separate event walker. The full repository suite now has 48 tests.
+[Controls](checkpoint_results/RESULTS.md) show why both setup cost and restore size matter: one checkpoint increases modeled work from 14 to 18 for a single request, but reduces it from 140 to 54 for ten repeats. A deeper checkpoint can cost more to restore than a shallower one. These are abstract modeled costs, not measured speedups. Reproduce with `python checkpoint_validation.py`. The study checks 1,290 checkpoint sets on 104 inputs, with zero mismatches against a separate event walker. The v3 verification run passed 178 repository tests.
 
 The net-benefit objective has a standard submodular form and is not claimed novel. The [serialized VM experiment](checkpoint_results/VM-PROFILES.md) supplies measured payload lengths and replay counts for four workloads. Run `python vm_checkpoint_study.py` to reproduce the plans, outcomes and timings.
 
 The [first-witness experiment](checkpoint_results/FIRST-WITNESS.md) stops on verified acceptance and compares root replay, one saved prefix and ordinary DFS across every witness rank in a four-choice program. Reproduce with `python first_witness_study.py`.
 
-## Reproduce
+## Reproducing the earlier pilot
+
+For the manuscript, see [v3 build and verification](paper/README.md). The pilot below is a separate historical experiment.
 
 The [next research comparison](docs/storage-baseline.md) derives the conventional doubling-DFS bound (fewer than 4C admitted visits), states the configuration-size and reconstruction costs it excludes, and gives a counterexample to bounding DFS storage by the winning goal's depth. Its abstract checker covers 539 finite tree shapes and 8,952 goal/ordering cases: run `python storage_baseline_checks.py`. This is a research baseline, not a new storage-bounded VM implementation or a memory benchmark.
 
@@ -111,8 +123,6 @@ python experiment.py --cap 200000 --seeds 10
 python validate_accounting.py
 python -m pip install -r requirements-figures.txt
 python analyze.py
-pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
-pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
 ```
 
 The experiment uses Python's standard library. The figure script requires matplotlib (executed with Python version recorded in outputs/metadata.json and matplotlib 3.10.8). Re-running overwrites outputs. Logical operation counts are deterministic; wall time depends on the machine.
@@ -139,9 +149,9 @@ The results demonstrate repeated work from branch replay, the benefit of retaini
 
 ## Publication status
 
-Emmanuel Francis published [version 1](https://doi.org/10.5281/zenodo.25407332) on Zenodo on 19 December 2026. The [all-versions DOI](https://doi.org/10.5281/zenodo.25407331) tracks the preprint series. For a claim specific to an archived version, cite that version's DOI. For work available only on GitHub, cite the relevant commit.
+Emmanuel Francis released [v1](https://doi.org/10.5281/zenodo.25407332) on 19 December 2026 and [v2](https://doi.org/10.5281/zenodo.25516620) on 22 December 2026. [V3](manuscript.pdf) is the GitHub working revision of 1 January 2027. Its source archive and release notes are in [paper/](paper/README.md). Independent proof review and historical priority remain open.
 
-The 21 December working revision adds results on depth-dependent rollback in Section 4 and program search with a fixed snapshot budget in Section 7. Independent proof review and historical priority remain open. The [earlier publication review](audit/PUBLICATION-REVIEW.md) assesses the pilot and predates these results.
+The [earlier publication review](audit/PUBLICATION-REVIEW.md) assesses the pilot and predates these results.
 
 Artifacts: raw runs and witnesses (`outputs/runs.csv`), all inputs (`outputs/instances.json`), reproducibility hashes (`outputs/metadata.json`), censored-aware summaries, paired ratios, and PDF/PNG figures.
 

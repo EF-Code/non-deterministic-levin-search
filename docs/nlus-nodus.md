@@ -30,7 +30,7 @@ The study gives two proof proposals.
 
 ## Verify the record
 
-Run <code>python -m audit.verify_segments</code> from the NLUS root. The [unit-cost checker](../audit/verify_segments.py) enumerates 190 unary/binary tree shapes with two through nine vertices, 4,494 nonempty leaf-mask and slot combinations, and 3,575 phases. It now checks the stronger constant. The separate [Nodus audit][audit] records 23,091 threshold comparisons for weighted and unit costs. The proposed proofs still require independent review. The archived manuscript is unchanged.
+Run <code>python -m audit.verify_segments</code> from the NLUS root. The [unit-cost checker](../audit/verify_segments.py) enumerates 190 unary/binary tree shapes with two through nine vertices, 4,494 nonempty leaf-mask and slot combinations, and 3,575 phases. It now checks the stronger constant. The separate [Nodus audit][audit] records 23,091 threshold comparisons for weighted and unit costs. The proposed proofs still require independent review. The [GitHub v3 manuscript](../manuscript.pdf) includes the converse and the sharp greedy ratio in Appendix A, with a separate [weighted shortest-path check](../audit/v3_replay.py). The codec measurements remain here.
 
 The study inputs were [NLUS 8169c74][baseline] and [Nodus cce05c0][original]. The full record and integrated CLI are pinned to [Nodus 46b152d][release]. In a checkout of that revision, <code>python studies/nlus-nodus/report.py</code> reads the archived samples using only the standard library.
 
