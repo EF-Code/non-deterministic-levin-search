@@ -111,3 +111,33 @@ theorem transported (B delta root old added price newPrice : Nat)
 #print axioms need_iff
 #print axioms transported
 end NLUS
+
+namespace NLUS
+-- n i counts the distinct i-th ancestors of runs active at the old cutoff.
+-- Each of n i parents supplies at most width i children. The tree argument
+-- gives (width i) * n(i+1) <= C, with C = j * B for a j-level frontier.
+theorem frontier_power (n width : Nat → Nat) (C j : Nat)
+    (root : n 0 = 1)
+    (branching : ∀ i, i < j → n (i+1) ≤ n i * width i)
+    (window : ∀ i, i < j → width i * n (i+1) ≤ C) :
+    n j ^ (2^j) ≤ C ^ (2^j - 1) := by
+  induction j with
+  | zero => simp [root]
+  | succ k ih =>
+    have prev := ih (fun i hi => branching i (by omega)) (fun i hi => window i (by omega))
+    have square : n (k+1) ^ 2 ≤ n k * C := by
+      rw [Nat.pow_two]
+      apply Nat.le_trans (Nat.mul_le_mul_right _ (branching k (by omega)))
+      rw [Nat.mul_assoc]
+      exact Nat.mul_le_mul_left _ (window k (by omega))
+    have pos : 0 < 2^k := Nat.pow_pos (by decide)
+    have ex : 2^(k+1) - 1 = (2^k - 1) + 2^k := by
+      rw [Nat.pow_succ]
+      omega
+    rw [ex, Nat.pow_succ 2 k, Nat.mul_comm (2^k) 2, Nat.pow_mul, Nat.pow_add]
+    apply Nat.le_trans (Nat.pow_le_pow_left square (2^k))
+    rw [Nat.mul_pow]
+    exact Nat.mul_le_mul_right _ prev
+
+#print axioms frontier_power
+end NLUS
