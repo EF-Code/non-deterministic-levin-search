@@ -1,0 +1,1456 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "seed": 31003,
+  "totals": {
+    "adaptive": {
+      "hits": 18,
+      "steps": 39417,
+      "wall_ns": 68704144
+    },
+    "blind": {
+      "hits": 18,
+      "steps": 28398,
+      "wall_ns": 45218669
+    },
+    "double": {
+      "hits": 7,
+      "steps": 28311,
+      "wall_ns": 46898102
+    },
+    "labelled": {
+      "hits": 18,
+      "steps": 24885,
+      "wall_ns": 99112527
+    },
+    "strict": {
+      "hits": 0,
+      "steps": 24771,
+      "wall_ns": 97143443
+    }
+  },
+  "trials": [
+    {
+      "g": 1,
+      "n": 4,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 8,
+          "saves": 10,
+          "steps": 65
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 8,
+          "saves": 10,
+          "steps": 65
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 8,
+          "saves": 10,
+          "steps": 65
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 6,
+          "saves": 8,
+          "steps": 63
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 8,
+          "saves": 8,
+          "steps": 64
+        }
+      },
+      "threshold": 45,
+      "wall_ns": {
+        "adaptive": [
+          68689,
+          78283,
+          59665,
+          71269,
+          57033
+        ],
+        "blind": [
+          81135,
+          55159,
+          84739,
+          57156,
+          87999
+        ],
+        "double": [
+          73630,
+          60819,
+          56273,
+          56079,
+          55203
+        ],
+        "labelled": [
+          180699,
+          154279,
+          256975,
+          1733673,
+          178188
+        ],
+        "strict": [
+          223247,
+          361918,
+          134604,
+          143244,
+          148255
+        ]
+      }
+    },
+    {
+      "g": 2,
+      "n": 4,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 11,
+          "saves": 13,
+          "steps": 73
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 11,
+          "saves": 13,
+          "steps": 73
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 11,
+          "saves": 13,
+          "steps": 73
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 6,
+          "saves": 8,
+          "steps": 68
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 8,
+          "saves": 8,
+          "steps": 68
+        }
+      },
+      "threshold": 45,
+      "wall_ns": {
+        "adaptive": [
+          72697,
+          76339,
+          67607,
+          67856,
+          79989
+        ],
+        "blind": [
+          72177,
+          65265,
+          76041,
+          68393,
+          74734
+        ],
+        "double": [
+          78428,
+          71313,
+          68836,
+          78450,
+          73696
+        ],
+        "labelled": [
+          156751,
+          249468,
+          146846,
+          165047,
+          172754
+        ],
+        "strict": [
+          157004,
+          1187089,
+          135478,
+          196318,
+          134813
+        ]
+      }
+    },
+    {
+      "g": 4,
+      "n": 4,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 17,
+          "saves": 19,
+          "steps": 89
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 17,
+          "saves": 19,
+          "steps": 89
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 19,
+          "saves": 19,
+          "steps": 90
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 6,
+          "saves": 8,
+          "steps": 76
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 8,
+          "saves": 8,
+          "steps": 74
+        }
+      },
+      "threshold": 45,
+      "wall_ns": {
+        "adaptive": [
+          89835,
+          96693,
+          92214,
+          92995,
+          89884
+        ],
+        "blind": [
+          98175,
+          709777,
+          96476,
+          105313,
+          101411
+        ],
+        "double": [
+          102503,
+          108534,
+          108041,
+          95658,
+          96759
+        ],
+        "labelled": [
+          171037,
+          273393,
+          165679,
+          173490,
+          194093
+        ],
+        "strict": [
+          158956,
+          273586,
+          161001,
+          161527,
+          205334
+        ]
+      }
+    },
+    {
+      "g": 1,
+      "n": 8,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 16,
+          "saves": 18,
+          "steps": 243
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 16,
+          "saves": 18,
+          "steps": 243
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 16,
+          "saves": 18,
+          "steps": 243
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 10,
+          "saves": 12,
+          "steps": 237
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 12,
+          "saves": 12,
+          "steps": 238
+        }
+      },
+      "threshold": 153,
+      "wall_ns": {
+        "adaptive": [
+          159779,
+          160695,
+          169445,
+          177048,
+          303856
+        ],
+        "blind": [
+          173760,
+          179644,
+          159100,
+          171334,
+          162398
+        ],
+        "double": [
+          166573,
+          168983,
+          171898,
+          169932,
+          587253
+        ],
+        "labelled": [
+          678682,
+          3551877,
+          492575,
+          486864,
+          612309
+        ],
+        "strict": [
+          527171,
+          860477,
+          787013,
+          448243,
+          431993
+        ]
+      }
+    },
+    {
+      "g": 4,
+      "n": 8,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 37,
+          "saves": 39,
+          "steps": 291
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 37,
+          "saves": 39,
+          "steps": 291
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 39,
+          "saves": 39,
+          "steps": 292
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 10,
+          "saves": 12,
+          "steps": 262
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 12,
+          "saves": 12,
+          "steps": 260
+        }
+      },
+      "threshold": 153,
+      "wall_ns": {
+        "adaptive": [
+          265989,
+          246240,
+          243455,
+          306495,
+          355106
+        ],
+        "blind": [
+          264734,
+          434362,
+          279619,
+          269730,
+          254289
+        ],
+        "double": [
+          262091,
+          274974,
+          350456,
+          298144,
+          339986
+        ],
+        "labelled": [
+          700491,
+          726378,
+          622044,
+          609241,
+          1398324
+        ],
+        "strict": [
+          603450,
+          1427055,
+          881216,
+          2677070,
+          1681306
+        ]
+      }
+    },
+    {
+      "g": 8,
+      "n": 8,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 65,
+          "saves": 67,
+          "steps": 355
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 65,
+          "saves": 67,
+          "steps": 355
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 67,
+          "saves": 67,
+          "steps": 352
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 10,
+          "saves": 12,
+          "steps": 290
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 12,
+          "saves": 12,
+          "steps": 284
+        }
+      },
+      "threshold": 153,
+      "wall_ns": {
+        "adaptive": [
+          461128,
+          715313,
+          367659,
+          398301,
+          369325
+        ],
+        "blind": [
+          365011,
+          459540,
+          375289,
+          363637,
+          384113
+        ],
+        "double": [
+          385893,
+          2268806,
+          395680,
+          535180,
+          1199057
+        ],
+        "labelled": [
+          1245867,
+          931331,
+          743990,
+          766494,
+          1984106
+        ],
+        "strict": [
+          709600,
+          759285,
+          836409,
+          716364,
+          795405
+        ]
+      }
+    },
+    {
+      "g": 1,
+      "n": 12,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 24,
+          "saves": 26,
+          "steps": 533
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 24,
+          "saves": 26,
+          "steps": 533
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 24,
+          "saves": 26,
+          "steps": 533
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 14,
+          "saves": 16,
+          "steps": 523
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 16,
+          "saves": 16,
+          "steps": 524
+        }
+      },
+      "threshold": 325,
+      "wall_ns": {
+        "adaptive": [
+          392823,
+          659754,
+          688296,
+          3720517,
+          648517
+        ],
+        "blind": [
+          398197,
+          3234655,
+          639137,
+          958747,
+          871310
+        ],
+        "double": [
+          333652,
+          531794,
+          678945,
+          764164,
+          1027963
+        ],
+        "labelled": [
+          2657612,
+          2189523,
+          2691555,
+          2013134,
+          4309136
+        ],
+        "strict": [
+          1061412,
+          2687833,
+          6149896,
+          1775819,
+          1922072
+        ]
+      }
+    },
+    {
+      "g": 6,
+      "n": 12,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 79,
+          "saves": 81,
+          "steps": 653
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 79,
+          "saves": 81,
+          "steps": 653
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 81,
+          "saves": 81,
+          "steps": 652
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 14,
+          "saves": 16,
+          "steps": 582
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 16,
+          "saves": 16,
+          "steps": 578
+        }
+      },
+      "threshold": 325,
+      "wall_ns": {
+        "adaptive": [
+          613999,
+          616076,
+          597206,
+          769873,
+          600863
+        ],
+        "blind": [
+          588118,
+          789324,
+          993638,
+          1239180,
+          2399851
+        ],
+        "double": [
+          691443,
+          832697,
+          626350,
+          1299707,
+          695408
+        ],
+        "labelled": [
+          4496451,
+          2268205,
+          1375897,
+          1356121,
+          1482079
+        ],
+        "strict": [
+          1298107,
+          1608904,
+          1812328,
+          1517170,
+          1337713
+        ]
+      }
+    },
+    {
+      "g": 12,
+      "n": 12,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 1,
+          "restores": 292,
+          "saves": 294,
+          "steps": 1594
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 145,
+          "saves": 147,
+          "steps": 797
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 147,
+          "saves": 147,
+          "steps": 790
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 14,
+          "saves": 16,
+          "steps": 642
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 16,
+          "saves": 16,
+          "steps": 632
+        }
+      },
+      "threshold": 325,
+      "wall_ns": {
+        "adaptive": [
+          3120295,
+          3167863,
+          4971676,
+          1822243,
+          2046116
+        ],
+        "blind": [
+          2068726,
+          1234233,
+          985910,
+          1441072,
+          3074057
+        ],
+        "double": [
+          2008573,
+          1408471,
+          922037,
+          1021798,
+          1097615
+        ],
+        "labelled": [
+          3061949,
+          2715795,
+          1572467,
+          4688342,
+          3704892
+        ],
+        "strict": [
+          2633831,
+          2769687,
+          1479492,
+          1627864,
+          2253314
+        ]
+      }
+    },
+    {
+      "g": 1,
+      "n": 16,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 32,
+          "saves": 34,
+          "steps": 935
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 32,
+          "saves": 34,
+          "steps": 935
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 32,
+          "saves": 34,
+          "steps": 935
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 18,
+          "saves": 20,
+          "steps": 921
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 20,
+          "saves": 20,
+          "steps": 922
+        }
+      },
+      "threshold": 561,
+      "wall_ns": {
+        "adaptive": [
+          621403,
+          859114,
+          3337391,
+          3999902,
+          1392466
+        ],
+        "blind": [
+          766301,
+          683596,
+          586611,
+          674572,
+          790515
+        ],
+        "double": [
+          648483,
+          741308,
+          607992,
+          631249,
+          626296
+        ],
+        "labelled": [
+          2099410,
+          2148391,
+          2385322,
+          1950142,
+          2233142
+        ],
+        "strict": [
+          4854907,
+          2356684,
+          2511663,
+          1876041,
+          2130545
+        ]
+      }
+    },
+    {
+      "g": 8,
+      "n": 16,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 137,
+          "saves": 139,
+          "steps": 1159
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 137,
+          "saves": 139,
+          "steps": 1159
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 139,
+          "saves": 139,
+          "steps": 1156
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 18,
+          "saves": 20,
+          "steps": 1029
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 20,
+          "saves": 20,
+          "steps": 1023
+        }
+      },
+      "threshold": 561,
+      "wall_ns": {
+        "adaptive": [
+          1275432,
+          2542657,
+          3659291,
+          1356938,
+          2055012
+        ],
+        "blind": [
+          1292868,
+          1590058,
+          1326488,
+          1560075,
+          1444403
+        ],
+        "double": [
+          1378337,
+          1333509,
+          1228286,
+          1306037,
+          2633896
+        ],
+        "labelled": [
+          5041871,
+          3383579,
+          3788167,
+          4787045,
+          4801145
+        ],
+        "strict": [
+          2780805,
+          4123383,
+          3277686,
+          3960213,
+          2928602
+        ]
+      }
+    },
+    {
+      "g": 16,
+      "n": 16,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 1,
+          "restores": 516,
+          "saves": 518,
+          "steps": 2828
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 257,
+          "saves": 259,
+          "steps": 1415
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 259,
+          "saves": 259,
+          "steps": 1404
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 18,
+          "saves": 20,
+          "steps": 1132
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 20,
+          "saves": 20,
+          "steps": 1118
+        }
+      },
+      "threshold": 561,
+      "wall_ns": {
+        "adaptive": [
+          4978500,
+          5986303,
+          4930993,
+          6330092,
+          6573778
+        ],
+        "blind": [
+          2403922,
+          3432148,
+          1907504,
+          1972999,
+          2039249
+        ],
+        "double": [
+          2440381,
+          2894611,
+          3603856,
+          4007985,
+          2699033
+        ],
+        "labelled": [
+          4437933,
+          3781554,
+          3679280,
+          3920037,
+          4585989
+        ],
+        "strict": [
+          3553000,
+          4800280,
+          6339488,
+          3543979,
+          3929274
+        ]
+      }
+    },
+    {
+      "g": 1,
+      "n": 24,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 48,
+          "saves": 50,
+          "steps": 2075
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 48,
+          "saves": 50,
+          "steps": 2075
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 48,
+          "saves": 50,
+          "steps": 2075
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 26,
+          "saves": 28,
+          "steps": 2053
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 28,
+          "saves": 28,
+          "steps": 2054
+        }
+      },
+      "threshold": 1225,
+      "wall_ns": {
+        "adaptive": [
+          1485010,
+          1533889,
+          2323022,
+          1417042,
+          1469818
+        ],
+        "blind": [
+          2629720,
+          1662643,
+          1472996,
+          1789354,
+          1985334
+        ],
+        "double": [
+          1391930,
+          1363223,
+          1384106,
+          1716241,
+          1940235
+        ],
+        "labelled": [
+          6652130,
+          9961119,
+          6490058,
+          5168471,
+          7764837
+        ],
+        "strict": [
+          5732814,
+          4746806,
+          6555126,
+          5963226,
+          10016408
+        ]
+      }
+    },
+    {
+      "g": 12,
+      "n": 24,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 301,
+          "saves": 303,
+          "steps": 2603
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 301,
+          "saves": 303,
+          "steps": 2603
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 303,
+          "saves": 303,
+          "steps": 2596
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 26,
+          "saves": 28,
+          "steps": 2301
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 28,
+          "saves": 28,
+          "steps": 2291
+        }
+      },
+      "threshold": 1225,
+      "wall_ns": {
+        "adaptive": [
+          4365945,
+          2785795,
+          5030370,
+          3713005,
+          5139872
+        ],
+        "blind": [
+          3233208,
+          4010643,
+          3257296,
+          5254738,
+          2901199
+        ],
+        "double": [
+          4550200,
+          5709206,
+          3815037,
+          4791934,
+          6512959
+        ],
+        "labelled": [
+          8078291,
+          10080104,
+          11674254,
+          8180862,
+          6796727
+        ],
+        "strict": [
+          8000260,
+          6889410,
+          8450903,
+          7951722,
+          8799587
+        ]
+      }
+    },
+    {
+      "g": 24,
+      "n": 24,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 1,
+          "restores": 1156,
+          "saves": 1158,
+          "steps": 6352
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 577,
+          "saves": 579,
+          "steps": 3179
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 579,
+          "saves": 579,
+          "steps": 3160
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 26,
+          "saves": 28,
+          "steps": 2526
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 28,
+          "saves": 28,
+          "steps": 2504
+        }
+      },
+      "threshold": 1225,
+      "wall_ns": {
+        "adaptive": [
+          12879440,
+          14778192,
+          12461165,
+          13219795,
+          11983115
+        ],
+        "blind": [
+          5899226,
+          5982769,
+          8460352,
+          6220553,
+          5524563
+        ],
+        "double": [
+          5732487,
+          6299178,
+          7266200,
+          7185372,
+          7500463
+        ],
+        "labelled": [
+          11887531,
+          8964345,
+          10150780,
+          10699692,
+          12622299
+        ],
+        "strict": [
+          7739174,
+          11098166,
+          9961399,
+          10262678,
+          10184044
+        ]
+      }
+    },
+    {
+      "g": 1,
+      "n": 32,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 64,
+          "saves": 66,
+          "steps": 3663
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 64,
+          "saves": 66,
+          "steps": 3663
+        },
+        "double": {
+          "hit": true,
+          "resets": 0,
+          "restores": 64,
+          "saves": 66,
+          "steps": 3663
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 34,
+          "saves": 36,
+          "steps": 3633
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 36,
+          "saves": 36,
+          "steps": 3634
+        }
+      },
+      "threshold": 2145,
+      "wall_ns": {
+        "adaptive": [
+          3923249,
+          2769692,
+          4061938,
+          2768394,
+          2481677
+        ],
+        "blind": [
+          5920050,
+          2657855,
+          3160755,
+          4569367,
+          4473741
+        ],
+        "double": [
+          3322901,
+          3449130,
+          3822800,
+          3551839,
+          3099952
+        ],
+        "labelled": [
+          14648889,
+          10814151,
+          12335263,
+          13380437,
+          11831759
+        ],
+        "strict": [
+          12847056,
+          14210522,
+          13724597,
+          10350908,
+          14103154
+        ]
+      }
+    },
+    {
+      "g": 16,
+      "n": 32,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 0,
+          "restores": 529,
+          "saves": 531,
+          "steps": 4623
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 529,
+          "saves": 531,
+          "steps": 4623
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 531,
+          "saves": 531,
+          "steps": 4612
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 34,
+          "saves": 36,
+          "steps": 4077
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 36,
+          "saves": 36,
+          "steps": 4063
+        }
+      },
+      "threshold": 2145,
+      "wall_ns": {
+        "adaptive": [
+          6123848,
+          13495622,
+          11394551,
+          8343758,
+          5808711
+        ],
+        "blind": [
+          9644093,
+          13737442,
+          10953143,
+          7584039,
+          7186635
+        ],
+        "double": [
+          8499969,
+          9125234,
+          15738134,
+          7386451,
+          7224288
+        ],
+        "labelled": [
+          18311520,
+          20490491,
+          27617510,
+          19124550,
+          17158765
+        ],
+        "strict": [
+          17590958,
+          29676175,
+          20540485,
+          19137842,
+          17704973
+        ]
+      }
+    },
+    {
+      "g": 32,
+      "n": 32,
+      "stats": {
+        "adaptive": {
+          "hit": true,
+          "resets": 1,
+          "restores": 2052,
+          "saves": 2054,
+          "steps": 11283
+        },
+        "blind": {
+          "hit": true,
+          "resets": 0,
+          "restores": 1025,
+          "saves": 1027,
+          "steps": 5647
+        },
+        "double": {
+          "hit": false,
+          "resets": 0,
+          "restores": 1027,
+          "saves": 1027,
+          "steps": 5620
+        },
+        "labelled": {
+          "hit": true,
+          "resets": 0,
+          "restores": 34,
+          "saves": 36,
+          "steps": 4470
+        },
+        "strict": {
+          "hit": false,
+          "resets": 0,
+          "restores": 36,
+          "saves": 36,
+          "steps": 4440
+        }
+      },
+      "threshold": 2145,
+      "wall_ns": {
+        "adaptive": [
+          20039660,
+          24452591,
+          20213544,
+          24994389,
+          23965135
+        ],
+        "blind": [
+          11527072,
+          12239777,
+          10724540,
+          11968441,
+          10697772
+        ],
+        "double": [
+          11692891,
+          13012702,
+          11980917,
+          13700584,
+          13425004
+        ],
+        "labelled": [
+          19094402,
+          21476080,
+          21299550,
+          21117919,
+          21641142
+        ],
+        "strict": [
+          23874640,
+          17536145,
+          21696977,
+          19063702,
+          21876508
+        ]
+      }
+    }
+  ]
+}
