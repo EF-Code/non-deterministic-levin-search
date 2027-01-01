@@ -1,0 +1,70 @@
+{
+  "exhaustive": {
+    "trees": 1373,
+    "cases": 12825,
+    "marks": 24780,
+    "extra_terminals": 103,
+    "differing_visited_sets": 110
+  },
+  "tight": [
+    {
+      "budget": 1,
+      "fixed": 2,
+      "pivot": 2
+    },
+    {
+      "budget": 4,
+      "fixed": 12,
+      "pivot": 9
+    },
+    {
+      "budget": 16,
+      "fixed": 66,
+      "pivot": 43
+    },
+    {
+      "budget": 64,
+      "fixed": 344,
+      "pivot": 208
+    },
+    {
+      "budget": 128,
+      "fixed": 773,
+      "pivot": 456
+    },
+    {
+      "budget": 256,
+      "fixed": 1722,
+      "pivot": 997
+    }
+  ],
+  "order": [
+    {
+      "lengths": [
+        1,
+        1,
+        4,
+        1
+      ],
+      "fourth_score": 8
+    },
+    {
+      "lengths": [
+        1,
+        4,
+        1,
+        1
+      ],
+      "fourth_score": 12
+    },
+    {
+      "lengths": [
+        4,
+        1,
+        1,
+        1
+      ],
+      "fourth_score": 16
+    }
+  ]
+}

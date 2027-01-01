@@ -6,6 +6,8 @@
 
 **The strongest precedent is hyperbolic dovetailing.** Kirkpatrick introduced the scheduling idea in 2009. Two December 2026 preprints use it to study universal restarts. The integer pairs and their logarithmic growth have a long history. The specific question for NLUS is whether an earlier result forces the *triangular* count for witnesses on a shared path, with a single saved state and an unknown cutoff. The material checked here does not establish such an implication. A full comparison with Kirkpatrick's Theorems 4–7 remains the first priority.
 
+[Follow-up comparison](hyperbolic.md) gives exact costs for fixed and adaptive product allowances under the same operations, with a counter-based implementation of the strict guarantee.
+
 ## 1. The closest overlap
 
 Fix one program and input. A prediction at each fork identifies the main path. An alternative run starts at the first deviation and follows predictions thereafter. A *horizon* limits the absolute number of steps along a path, including verification. The *threshold* $B$ limits a score. The searcher may spend more than $B$ steps across paths.
