@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{07565C}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={The cost of hidden simulation boundaries in ranked search},pdfauthor={NLUS research project}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Hidden simulation boundaries}}
+\fancyhead[R]{\small Research extension}
+\fancyfoot[L]{\small AI-assisted working note \quad / \quad Independent review pending}
+\fancyfoot[R]{\thepage}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\noindent{\LARGE\bfseries The cost of hidden simulation boundaries\\[4pt] in ranked search\par}
+\bigskip
+\noindent{\large NLUS research project \quad / \quad 1 January 2027\par}
+
+\bigskip
+\noindent\textbf{Question.} A compiler implements each source step by one or two physical steps. It preserves decisions and verified answers, but hides where source steps end. Can a searcher still cover every witness promised by the source ranking at the original cost?
+
+\paragraph{Answer for two errors.}
+Let $B$ be the source score threshold and $\delta$ a bound on extra physical steps along the witness. With at least two saved states, the least worst-case work has order
+\[
+ \boxed{B^{5/4}+\sqrt B\min\{\delta^2,B\}.}
+\]
+A single extra step can increase the score from order $B$ to order $B^{3/2}$~\cite{score}. Yet the order of optimal work stays unchanged all the way through $\delta=O(B^{3/8})$. Beyond this point it increases, reaching order $B^{3/2}$ at $\delta$ of order $\sqrt B$. With zero or one saved state, replay already costs enough to absorb all the uncertainty.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Allowed padding & Two-slot work & Limiting factor\\
+\midrule
+$0$ or $1$ & $\Theta(B^{5/4})$ & Source coverage\\
+$\lfloor B^{3/8}\rfloor$ & $\Theta(B^{5/4})$ & Both terms comparable\\
+$\lfloor B^{7/16}\rfloor$ & $\Theta(B^{11/8})$ & Hidden timing\\
+$\lfloor\sqrt B\rfloor$ or larger & $\Theta(B^{3/2})$ & Maximum uncertainty\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What information costs.}
+On a family with many possible translations, recovering the known-boundary order requires $\Omega(B^{1/4})$ bits about the translation, even given the physical tree. The bound is attained on that family. No matching advice upper bound for general trees is claimed.
+
+\paragraph{Status.}
+The proofs use the forward-only model and two-error work bounds of NLUS v3~\cite{v3}. Lean verifies the visibility, admission, trimming and counting lemmas stated below under explicit arithmetic or list hypotheses. The asymptotic proof and its application to search remain paper arguments. The v3 manuscript is unchanged.
+
+\newpage
+\section{A promise about a hidden source}
+
+A rooted tree has unary steps, binary forks and terminals. At a fork the predicted edge is zero. Taking edge one is a discrepancy or error. Reaching a terminal reveals its acceptance flag. The searcher has one active state and $s$ saved runnable states. Reset to the root, save, drop and restore are free. Every forward transition, including verification steps and replay, costs one. The controller may store directions and counters. It cannot create a runnable state from them. All costs below exclude controller time.
+
+\paragraph{Source score.}
+The main run follows predictions. Each fork starts a first-error run called a parent, beginning with the opposite edge and then following predictions. Each subsequent fork on a parent starts a second-error run called a child. Order parents by main fork position and children first by parent then by fork position. For a witness verifying at depth $e$, clip the source tree at that depth. A run starting at step $a$ is visible if $a\le e$, with visible duration at most $e-a+1$ including its first edge.
+
+For each run on the path let $x_j$ be the one-based local position of the next discrepancy, or the full length of the final run. A discrepancy edge is counted at departure and again at child entry. Thus $e=\sum_{j=0}^l x_j-l$ for $l\le2$ errors. Write $r_j$ for the rank including the run itself and $M_j$ for the longest preceding visible duration at its level, zero if none. The strict v3 score is
+\[
+ D_*=\max\big\{x_0,\ \max_{1\le j\le l}r_j\max(x_j,M_j)\big\}.
+\]
+The verification depth minimizes the score over successful cutoffs since later clipping only increases the tests.
+
+\paragraph{Hidden boundaries.}
+Replace each edge by one or two physical edges. A fork decision remains on the first edge. Any intermediate state is silent and unary. No other observations or ordering change. A hidden origin is a source and such a subdivision yielding the observed physical tree. The searcher sees only physical states through the forward interface. Even an ordinary source unary state is indistinguishable from an intermediate one.
+
+Let $W_s(B,\delta)$ be the least worst-case work to find an accepted terminal whenever the actual source has one with $D_*\le B$, at most two errors and at most $\delta$ extra steps on its physical path. The phase knows the integer parameters $B\ge1,\delta\ge0$. Off-path edges may all double. Any accepted terminal suffices. A miss is inconclusive. For a fixed unmarked physical tree the rejecting transcript is the same across origins. Every terminal that could qualify in \emph{some} origin must therefore be inspected, since it could be the unique mark. The family is fixed before execution.
+
+\newpage
+\section{A phase that needs no boundary labels}
+
+\begin{theorem}\label{main}
+Uniformly in $\delta$, as $B$ grows,
+\[
+ W_s(B,\delta)=
+ \begin{cases}
+ \Theta(B^2\log B)&s=0,\\
+ \Theta(B^{3/2})&s=1,\\
+ \Theta(B^{5/4}+\sqrt B\min\{\delta^2,B\})&s\ge2 .
+ \end{cases}
+\]
+The same orders hold if the total padding in the entire tree is bounded by $\delta$.
+\end{theorem}
+
+Use depth-first traversal, trying the opposite edge before resuming the predicted direction. Count only admitted runs. The main run has rank one and the $i$th admitted parent has rank $i$. At any rank $r$ use the physical allowance
+\[
+           c(r)=f+\min(f,\delta),\qquad f=\lfloor B/r\rfloor .
+\]
+At a fork first require the current run's next step to fit, then test entry to the alternative. A positive-level run's initial forced edge never offers an additional fork. Stop each run when its next step fails. Acceptance stops the phase.
+
+\paragraph{Child ranks.}
+For an earlier child starting at physical step $a$ under a parent starting at physical step $k$, define
+\[
+                  \tau(k,a)=a+\min(\delta,a-k).
+\]
+Before a proposed child step at physical depth $u$ after the step, use one plus the number of earlier children on this parent plus the number on earlier parents with $\tau\le u$. Recompute this rank for each child step. A prefix count index suffices. The code stores earlier parents' keys separately from the current sibling count.
+
+\begin{lemma}[Visibility]\label{visible}
+On a qualifying path the rank used at every proposed step is at most the source rank at verification.
+\end{lemma}
+\begin{proof}
+Earlier parents and earlier siblings are visible by order. For an earlier parent's child, the prefix through physical depth $k-1$ is common to the witness. Let $x$ be the remaining source length of the witness and $y$ the source position of that child's start relative to the common prefix. Then $y\le a-k+1$, $u-k+1\le2x$ and $u-k+1\le x+\delta$. If $u\ge a+\delta$ the latter gives $x\ge y$. If $u\ge2a-k$ the former gives $x\ge a-k+1$ by integrality. At least one applies when $\tau\le u$. Omitted children only reduce the count.
+\end{proof}
+
+\newpage
+\section{Coverage and packing}
+
+If a source run needs $t$ steps at rank $R$, then $Rt\le B$. Its physical need is bounded by $\min(2t,t+\delta)$, also at a departure since the fork stays on the first edge. By Lemma~\ref{visible}, $r\le R$, so $c(r)$ suffices. Induct along the qualifying path. Excursions off it are finite since there are at most two errors and each run lasts at most $2B$ steps. Thus a required terminal cannot be pruned. A rejection traversal bounds the work up to any earlier hit.
+
+\paragraph{Preparing a packing estimate.}
+The main run has at most $2B$ steps. Parent $i$ lasts at most $2B/i$, so all parents cost $O(B\log(2B))$. Group children by dyadic length $[L,2L)$ and dyadic parent index $[m,2m)$, with $L\le2B$, $m\le B$. Put
+\[
+ N=\lfloor 2B/L\rfloor,\qquad
+ D=\min(\delta,\lfloor 2B/m\rfloor).
+\]
+A child reaching step $L$ has rank at most $N$. Each parent contributes at most $N$ children of this scale. Physical starts within a parent are distinct, and every key in the group is at most its start plus $D$.
+
+\begin{lemma}[Trimming]\label{trim}
+At each pair of scales we can retain a subsequence in which a child starting at $a$ has fewer than $2N$ predecessors starting by $a+\ell-1$, for $\ell\ge L/2$. For $L\ge2D$ retain everything. Otherwise remove at most $\min(D,N)$ children per parent.
+\end{lemma}
+\begin{proof}
+For $L\ge2D$, take $\ell=L-D$. Every such predecessor was counted at step $L$ since its key was at most $a+L-1$ or it was a sibling.
+
+For $L<2D$ take $\ell=L$. Within one parent, let $F(z)$ count all children of this scale pair on strictly earlier parents starting by $z$. Take $F(z)=0$ for $z\le0$. The actual test gives $F(a+L-1-D)<N$. Remove starts for which $F(a+L-1)\ge N$. If the first removed start is $a_0$, any removed start at least $a_0+D$ would contradict the actual test by monotonicity. There are at most $D$ distinct removed positions. The remaining starts see fewer than $N$ earlier-parent predecessors plus fewer than $N$ siblings. Further deletions preserve the condition.
+\end{proof}
+
+This is an analysis of the executed trace. The online scheduler never performs the deletion.
+\newpage
+\subsection{Cost of the retained children}
+
+We give the details to specify what survives of the v3 packing argument~\cite{v3}. At fixed $(L,m)$ cut the retained list into $g$ consecutive full blocks of $4N$ children and a remainder. Let $z_i$ be the $2N$th smallest start in block $i$. Every later child starts by $z_i-\ell$ since it would otherwise see $2N$ predecessors. In particular $z_i-z_{i+1}\ge\ell$.
+
+Suppose $g\ge2$. Parent indices are nondecreasing, and a parent's starts are within $2B/m$ of its main fork. Compare the first block with the first parent of the last full block. Every start in the first is at most that parent's main fork position plus $2B/m$, while every start in the last is at least that position. Therefore
+\[
+          (g-1)\ell\le z_1-z_g\le2B/m,\qquad 4gN\le mN.
+\]
+If $p_i$ parents occur in block $i\ge2$, at least $2N$ starts in the block lie in $[z_i,z_{i-1}-\ell]$. Each parent supplies at most one start per position. Each boundary between blocks splits at most one parent. Thus
+\[
+ 2N\le p_i(z_{i-1}-z_i),\qquad \sum_{i=2}^g p_i\le m+g .
+\]
+Cauchy--Schwarz gives $2N(g-1)^2\le(m+g)(z_1-z_g)=O(B)$. As $N\ge B/L$, the work at these scales is
+\[
+       O\!\left(B\left[1+\min\{m,B/(mL),\sqrt L\}\right]\right).
+\]
+
+The additive terms sum to $O(B\log^2(2B))$. When $L\ge\sqrt B$, summing the minimum over dyadic $m$ costs $O(\sqrt{B/L})$ by splitting at $m=\sqrt{B/L}$. When $L<\sqrt B$, split at $m=\sqrt L$ and $m=B/L^{3/2}$. The tails sum to $O(\sqrt L)$ and the middle costs $O(\sqrt L[1+\log(B/L^2)])$. Summing over dyadic $L$ gives $O(B^{1/4})$ in total, since $\sum_{j\ge0}(1+j)2^{-j/2}$ converges. Retained child work is $O(B^{5/4})$.
+
+\paragraph{Why trimming needs another argument.}
+Charging $D$ deletions to every parent loses a factor when $m$ is large. The common prefix in Lemma~\ref{visible} limits how far back the parents responsible for these deletions can lie.
+
+\newpage
+\subsection{Cost of discarded children and replay}
+
+For each nonempty scale pair let $K$ be the physical main fork position of the last represented parent. Any parent in the group starting at $k\le K-4B/m$ has all its child keys at most $k+4B/m\le K$. Those children are counted at step $L$ of the last represented child, so there are fewer than $N$ of them. Charging all their work again costs $O(B)$ per scale pair, already affordable.
+
+All remaining represented parents have distinct main fork positions in an interval of length $4B/m$. They number $O(\min(m,B/m))$. Lemma~\ref{trim} therefore bounds the remaining discarded work for each $m$ by a constant times
+\[
+ \min(m,B/m)\sum_{\substack{L\ {\rm dyadic}\\L<2D}}\min\{LD,B\}.
+\]
+For $\delta\le\sqrt B$ the sum is $O(D^2)$ by geometric summation. Summing $\min(m,B/m)$ over dyadic $m$ gives $O(\sqrt B)$. This yields $O(\sqrt B\,\delta^2)$.
+
+For arbitrary $\delta$, when $m>\sqrt B$ use $D\le2B/m$ and charge $O(B^3/m^3)$ per $m$, totaling $O(B^{3/2})$. For $m\le\sqrt B$, split the inner sum at $B/D$ when $D>0$. This costs $O(B[1+\log(B/m^2)])$, since $D^2/B\le4B/m^2$. Multiply by $m$ and sum geometrically to obtain $O(B^{3/2})$. The empty case $D=0$ costs nothing. This proves the stated two-slot upper bound.
+
+\paragraph{Replay.}
+With two saved states each edge is visited once. With one slot, for the first $\lfloor\sqrt B\rfloor$ parents save the inner fork during each child excursion. Reconstruct the main path once per parent for $O(B^{3/2})$ steps. Later save the outer fork and replay up to $2B/i$ steps per child, with at most $2B/i$ children in parent $i$. Thus the extra cost is $O(\sum_{i>\sqrt B}B^2/i^2)=O(B^{3/2})$. With no slots there are $O(B\log(2B))$ excursions, each needing $O(B)$ reconstruction steps. Replays change no ranks. The controller only replays recorded directions from a saved ancestor or the root.
+
+The established v3 lower-bound constructions~\cite{v3} use no padding and therefore apply for every $\delta$. They supply all three base terms. The next construction supplies the additional term even with unlimited storage.
+
+\newpage
+\section{Different origins of the same physical tree}\label{aligned}
+
+Take integers $1\le d\le m$, $A=6m+1$. Use $m$ consecutive main forks at steps $i=1,\ldots,m$. Each parent runs from its forced edge to $d$ consecutive forks at physical positions $A,\ldots,A+d-1$. End its predicted continuation after the last fork. Give each child a private tail of length $d$ including the forced edge. End the main prediction after its last fork. All intervening steps are unary.
+
+\paragraph{Possible origin $i$.}
+Shorten the unary stem in just parent $i$ by $2d$ steps. It has enough space to re-expand $2d$ remaining unary steps, since $A-i-1\ge5m\ge4d$. Re-expansion gives the identical physical tree. The last child of this shortened parent now finishes at source depth $A-2$, strictly before any earlier parent's child starts. Every child of the shortened parent has source rank at most $d$ and price at most $d$. Each first-level price is bounded by $7m$, and its rank is at most $m$. The main path and all predicted parent endings qualify as well when $B\ge8m^2$.
+
+\paragraph{Forced union.}
+Each physical child could be the unique mark under a suitable origin. The searcher on rejection must reach all $md$ child terminals. They force $md^2$ distinct child edges even with unlimited slots. The other leaves also qualify, so the entire physical tree is forced. For this family a two-slot depth-first search attains that exact edge count.
+
+Set $m=\lfloor\sqrt{B/8}\rfloor$ and $d=\min(m,\lfloor\delta/2\rfloor)$ when $\delta\ge2$. This gives $\Omega(\sqrt B\min(\delta^2,B))$. For $\delta<2$ the unpadded lower bound already dominates. The larger of the two lower bounds is at least half their sum. Each origin uses only $2d$ extra steps in the \emph{entire tree}. This completes the proof of Theorem~\ref{main}.
+
+\paragraph{Known boundaries.}
+When certified labels identify source boundaries, simulate the v3 scheduler there and pay at most twice the work. Unpadded instances give the converse. Thus the extra cost above is caused by missing information about the timing of different possible origins.
+
+\paragraph{Other prices.}
+The upper bound used only $r_jx_j\le B$, while the lower constructions satisfy the strict price. The result extends to any intermediate promise containing all strict witnesses and contained in the local rank-times-need promise.
+
+\newpage
+\section{Learning how much padding to allow}
+
+A bound on $\delta$ need not be supplied to obtain the same hit-cost guarantee. Fix $B$. Any qualifying path has source length at most $3B$ and thus at most $3B$ additional steps. With zero or one slot the upper bounds are independent of $\delta$, so use $3B$ once.
+
+With two slots begin at $d_0=\lceil B^{3/8}\rceil$. While the guess $d_i<\sqrt B$, run a fresh phase with that bound, doubling after a miss. End with an unrestricted phase at $3B$. Let $\delta_*$ be the smallest actual padding among source witnesses meeting the score bound. If one exists, work through the first hit is
+\[
+             O\!\left(B^{5/4}+\sqrt B\min\{\delta_*^2,B\}\right).
+\]
+Indeed the first cost bound is $O(B^{5/4})$. For every guess at least $d_0$, the base term is absorbed by $\sqrt B\,d_i^2$. The bounds therefore sum geometrically up to the first sufficient guess. If the last phase is needed and there was a preceding guess, $\delta_*$ exceeds that guess, which was at least $\sqrt B/2$. A complete miss costs $O(B^{3/2})$ with two slots. This argument concerns first discovery. Certifying a miss for the full promise needs the last phase.
+
+\paragraph{When advice can help.}
+Now supply a message about the origin, independent of acceptance flags. Fix the physical tree and promise family in Section~\ref{aligned}, with $B=8m^2$, $d=m$ and $m\ge8$. Let
+\[
+             C=m+\sum_{i=1}^m(A+d-i)
+\]
+count all main and parent edges. For positive integer $q$, allow at most $q$ possible messages. Measure the minimum worst-case rejection work for this known family with two or more slots.
+
+\begin{theorem}[Exactly one shortened parent]\label{one}
+The optimum is $C+m^2(8+\lceil(m-8)/q\rceil)$.
+\end{theorem}
+\begin{proof}
+An unshortened child sees all earlier children by its end. Its rank is its global index and its price is $m$. Thus the first eight parents' children qualify in every origin, together with all children of the shortened parent. Every message must pay $C+8m^2$ and each further possible shortened parent adds a disjoint block of $m^2$ edges. Some message must contain at least $\lceil(m-8)/q\rceil$ such parents. Partition them evenly and assign the first eight arbitrarily. Depth-first traversal of each union achieves the bound.
+\end{proof}
+\newpage
+\section{Several shortened parents}
+
+Allow any subset of parents to be shortened, each by $2d$, at $B=8m^2$. The parameters $m,d$ are known. For an integer path bound $\delta\ge2$ let $1\le d\le\min(m,\lfloor\delta/2\rfloor)$. The total number of subdivisions over the tree can now exceed $\delta$. An encoder knowing the subset sends $b$ bits before search. The message is independent of the marks. The decoder has at least two slots and knows the family.
+
+\begin{theorem}[Advice on the aligned family]\label{bits}
+The worst over allowed widths $d$ of the optimal worst-case work on this family is
+\[
+           \Theta\!\left(m^2+m\min\left\{\delta^2,\frac{m^2}{b+1}\right\}\right).
+\]
+\end{theorem}
+\begin{proof}
+All nonchild edges are always required and cost $\Theta(m^2)$. Every unshortened child sees all earlier children by its end. Each shortened child sees exactly the earlier shortened children. In either case the price is $d$. Thus the first $\lfloor B/d\rfloor$ global children suffice for the unshortened part. Additional eligible children occur in at most $\lceil B/d^2\rceil$ shortened parents, namely the first ones in parent order.
+
+For $b\ge1$, partition the $m$ parents into $b$ buckets of size at most $\lceil m/b\rceil$, permitting empty buckets. Send one bit for whether each bucket contains one of those shortened parents. Explore all children in flagged buckets in addition to the global prefix. Two-slot depth-first search costs at most
+\[
+             C+B+d^2\lceil B/d^2\rceil\lceil m/b\rceil
+             =O(m^2+m^3/b).
+\]
+Traversing everything always gives $O(m^2+md^2)$, including at $b=0$.
+
+For the lower bound assume $b<m$, since otherwise the nonchild edges suffice. Put $p=b+1$ and choose $d=\min(\lfloor\delta/2\rfloor,\lfloor m/\sqrt p\rfloor)$. Consider all $m^p$ ordered $p$-tuples of parent names with repetition. Shorten exactly the distinct named parents. Every child of each named parent qualifies because $pd^2\le m^2$. If a message is used on tuples whose names together range over at most $K$ parents, it can encode at most $K^p$ tuples. For the largest such union, $m^p\le2^bK^p$ gives $K\ge m/2$. The common rejecting transcript for that message must cover at least $Kd^2$ child edges. Rounding loses only a constant factor.
+\end{proof}
+
+\newpage
+\subsection{What the advice result implies}
+
+For unrestricted path padding take $\delta\ge2m$. Since $B=8m^2$, the family cost becomes
+\[
+               \Theta\left(B+\frac{B^{3/2}}{b+1}\right).
+\]
+Any searcher promising $O(B^{5/4})$ work for all hidden translations on the unrestricted model must therefore receive $\Omega(B^{1/4})$ mark-independent bits in the worst case. This conclusion holds even if the searcher knows the physical tree and has unlimited slots. For arbitrary large $B$, take $m=\lfloor\sqrt{B/8}\rfloor$ in the lower-bound argument. Increasing the threshold only preserves the forced obligations.
+
+On the aligned family $O(B^{1/4})$ bits suffice to achieve that order. On the one-shortened-parent subfamily, Theorem~\ref{one} needs only order $\log B$ bits. Extending the bucket scheme to arbitrary trees is open. An encoder that can see which leaf is marked is outside this model. Advice here is supplied for free. Computing, checking and communicating it would be additional costs.
+
+\paragraph{Concrete example.}
+At $m=16$, $d=16$, $B=2{,}048$ and exactly one shortened parent, the physical tree has 5,784 edges including 1,688 main and parent edges. In every origin, the first eight parents force another 2,048 child edges. A message identifying one of four groups leaves two more parents possible.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Bits & Messages & Extra parents in worst case & Exact work\\
+\midrule
+0&1&8&5,784\\
+1&2&4&4,760\\
+2&4&2&4,248\\
+3&8&1&3,992\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Finite reconstruction.}
+For $m=8,\ldots,16$ we formed every single-shift origin. Expanding the specified unary steps reproduced the same physical adjacency lists. We clipped each source at each candidate depth and rescored the terminal routes with the v3 checker. For each origin we took the union of paths to eligible leaves. Duplicate obligations and subsets of another obligation can share its message. A subset dynamic program then minimized the largest union over partitions of the remaining edge sets. All 108 message counts tested agreed with Theorem~\ref{one}. This computation uses literal edge sets and does not assume which parents are forced.
+
+\newpage
+\subsection{Exact costs from covering designs}
+
+The combinatorial core has a close precedent. Boyar, Favrholdt, Kudahl and Mikkelsen~\cite{asg} use covering designs for minimum asymmetric string guessing with unknown history. Each message specifies a superset of the positions that must be selected. Here the physical rejection transcript plays that role. The work charged for each additional parent is fixed by the tree construction. Approximate membership~\cite{membership} also allows extra positives, with a different objective involving per-query error probabilities. The counting and encoding principles themselves are established ideas.
+
+Let $\mathcal C(v,k,r)$ be the least number of $k$-subsets of a $v$-element universe whose union of contained $r$-subsets covers every $r$-subset. Consider the setting of Theorem~\ref{bits} at a fixed $d$ such that $t=B/d^2$ is integral and $t<m$. Set $v=m-t$ and $r=\min(t,v)$.
+
+\begin{theorem}[Exact family reduction]
+With $q\ge1$ possible messages, the minimum worst-case work equals
+\[
+ C+d^2(t+k_*),\qquad
+ k_*=\min\{k\in\{r,\ldots,v\}:\mathcal C(v,k,r)\le q\}.
+\]
+If $t\ge m$ all leaves are mandatory and the work is $C+md^2$.
+\end{theorem}
+\begin{proof}
+In every origin, the first $t$ parents' children qualify. Each additional obligation is a full block of $d$ children in one of the first $t$ shortened parents, by the rank calculation above and integrality. At most $r$ residual blocks are required. Every $r$-set of residual blocks can be forced by shortening exactly those parents.
+
+If each message costs at most $C+d^2(t+k)$, its rejecting traversal can fully cover at most $k$ residual blocks. Partial blocks cannot discharge a full obligation. Enlarging each covered set to size $k$ yields a covering design. Conversely, assign each origin a covering block containing its obligations, extending smaller sets to size $r$ first. Traversing the resulting union attains the cost.
+\end{proof}
+
+\paragraph{Example.}
+For $m=d=20$ we have $t=8$, $v=12$ and $C=2{,}630$. An eleven-set omits a single name. Eight such omissions fit in one eight-set, leaving that set uncovered. Nine distinct omissions suffice. A ten-set covers only 45 of the 495 required eight-sets, so nine ten-sets cannot suffice. The optimum drops from 10,630 steps at eight messages to 10,230 at nine. The checker enumerates all 495 obligations. This concerns the number of available messages, not a fractional-bit encoding.
+
+\newpage
+\section{Executable checks}
+
+\paragraph{Small trees.}
+Using all 215 ordered unary/binary shapes on 2--8 vertices, we tried all 20,378 subdivisions. For each source leaf with at most two errors we used its literal clipped score and actual path padding. This yielded 60,374 obligations, including 10,416 with two errors. We ran each as a unique mark with zero, one and two slots. All 181,122 known-bound trials and 181,122 adaptive trials hit. A further 60,374 two-slot rejection checks reached the corresponding target without repetition. The checker also exercises an infinite unfolding. The same schedules and tree utilities are reused across checks.
+
+\paragraph{The earlier score examples.}
+On the 18 padded separating examples from~\cite{score}, native strict v3 missed all 18 at the source threshold. A control using twice the threshold and local rank times duration, ignoring predecessor durations, hit seven. Both new policies hit all 18. At $B=2{,}145$ and one extra step, the new policy and doubled control each took 3,663 steps. A certified logical clock took 3,633. The original strict phase missed after 3,634.
+
+\paragraph{Aligned windows.}
+These are rejection traversals. The entries count child terminals reached out of $m^2$ for $d=m$ and two slots. Work counts every forward step. Each missed child can be the unique qualifying target for some hidden origin. The new bounded policy is given $\delta=2m$. The doubled control uses physical visibility and the enlarged local allowance only.
+
+\begin{center}\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$m$ & Native & Doubled & Bounded & Adaptive & Bounded work & Adaptive work\\
+\midrule
+8 &64&64&64&64&940&2,820\\
+16&128&256&256&256&5,784&17,352\\
+32&256&512&1,024&1,024&39,472&117,541\\
+64&512&1,024&4,096&4,096&288,864&826,176\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $m=64$, native and doubled phases spent 93,530 and 192,401 steps. Neither covered the source promise. The bounded phase visited every forced edge exactly once. The adaptive traversal paid for repeated work. These are designed tests of coverage and forward cost. They give no wall-time or general solver advantage.
+
+\paragraph{Multiple shifts.}
+The bucket encoder and decoder covered all obligations predicted by the rank formulas on 9,248 subsets at seven bit budgets, giving 64,736 tests. We also expanded and literally rescored 175 of the subsets. These finite data check the implementation. They cannot establish the general proof.
+
+\newpage
+\section{Verification boundaries and research questions}
+
+\paragraph{Mechanization.}
+The file \path{Hidden.lean} uses Lean 4.19.0 and Std. It proves the following implications without added axioms or proof placeholders.
+
+\begin{itemize}
+\item \texttt{visible} and \texttt{rank\_lower} show that delayed keys undercount visible entries given the common-prefix suffix inequalities. \texttt{admission} transfers an individual local quota.
+\item \texttt{trim} takes any nondecreasing earlier-parent count function and a strictly increasing list of admitted starts. It bounds the discarded list by the delay width and proves the ordinary test for each retained entry.
+\item \texttt{block\_minimum} derives the exact integer capacity condition for disjoint blocks. \texttt{half\_covered} deduces the half-population bound from a ledger of tuple counts subject to message capacities.
+\end{itemize}
+
+The connection to trees, ordering of the scheduler, packing estimates, replay construction, tuple interpretation and lower-bound indistinguishability are written proofs. Their hypotheses need independent review. The strongest claim here is the dependence on hidden timing information in this particular model. Priority is unestablished.
+
+\paragraph{Questions for review.}
+Could a general $O(B^{1/4})$-bit message recover $O(B^{5/4})$ work on arbitrary trees with two slots? What changes if boundaries are revealed only at selected checkpoints? Can an analogous trimming argument control higher error levels, where a parent may itself be invisible at the relevant cutoff? The larger score exponents in~\cite{score} alone cannot answer these work questions.
+
+\paragraph{Scope and provenance.}
+The earlier note discusses Cryptids, compressed execution and Newtonian output laws. Here the sole translation assumption is a pointwise, order-preserving simulation with bounded silent blocks. Equality of output distributions or halting semantics alone does not give that assumption. The results are conditional on the forward-only model. They provide neither a stopping rule for arbitrary programs nor a measurement of physical computational cost.
+
+\begin{thebibliography}{9}\small
+\bibitem{v3} E. Francis. \emph{Non-deterministic Levin Universal Search: Ranked Search with Limited Snapshots and Unknown Time Cutoffs}. \href{https://doi.org/10.5281/zenodo.25863022}{Zenodo, v3}. See the two-error packing, descending windows and replay sections.
+\bibitem{score} NLUS research project. \emph{When equivalent programs change the cost of ranked search}. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/55ed6910f9209bb8f26eb17cd7c3a7d4aa1faaa0/equivalence/note.pdf}{Working note on strict score distortion}, Sections 2--3.
+\bibitem{asg} J. Boyar, L. M. Favrholdt, C. Kudahl and J. W. Mikkelsen. \emph{Advice Complexity for a Class of Online Problems}. \href{https://doi.org/10.4230/LIPIcs.STACS.2015.116}{STACS 2015}, covering designs and Theorem 8. \href{https://arxiv.org/abs/1408.7033}{Extended version}.
+\bibitem{membership} R. Pagh, G. Segev and U. Wieder. \emph{How to Approximate A Set Without Knowing Its Size In Advance}. \href{https://arxiv.org/abs/1304.1188}{arXiv:1304.1188}.
+\end{thebibliography}
+\end{document}
