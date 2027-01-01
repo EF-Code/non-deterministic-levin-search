@@ -45,7 +45,7 @@ For the local product lower bound, take $B$ successive forks with disjoint alter
 
 For the middle row, a fixed scheduler commits to a local depth for each rank on a given main path. Unless it succeeds, it executes each row to its committed depth or to termination, whichever comes first. Depths may depend on the entire main path and $B$. They cannot depend on alternative outcomes. Allow any interleaving.
 
-Fix the same $B$-fork main path. For each $i$ separately, let all preceding alternatives reject in one step and put a mark at distance $f_i$ on alternative $i$. This satisfies the strict test. Each committed depth must therefore be at least $f_i$. Now use those commitments on the single all-reject tree of lengths $f_i$. They force the full table. The key distinction is that a cell can be forced on **some** input even when the an adaptive rule can avoid paying for the entire table on **every** input for $B\ge 2$.
+Fix the same $B$-fork main path. For each $i$ separately, let all preceding alternatives reject in one step and put a mark at distance $f_i$ on alternative $i$. This satisfies the strict test. Each committed depth must therefore be at least $f_i$. Now use those commitments on the single all-reject tree of lengths $f_i$. They force the full table. The key distinction is that a cell can be forced on **some** input even when an adaptive rule can avoid paying for the entire table on **every** input for $B\ge 2$.
 
 ## A single change of rule attains the triangle
 
