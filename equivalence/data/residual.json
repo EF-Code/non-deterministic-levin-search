@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "excluded": 172032,
+    "inconsistent": 1789952,
+    "open": 397312
+  },
+  "decisions": 2359296,
+  "graphs": 4096,
+  "weights": [
+    4,
+    2,
+    1,
+    1
+  ]
+}
