@@ -1,8 +1,9 @@
 """Verify archived outcomes, allocations and aggregates. Run from repo root."""
+import argparse
 import csv
 import json
 from pathlib import Path
-from .bench import POLICIES, tasks, truth, verify, summarize, menu, allocate
+from .bench import search, POLICIES, tasks, truth, verify, summarize, menu, allocate
 from .residual import audit as mass
 from .transport import audit as transport
 from .skew import check as skew
@@ -24,7 +25,7 @@ def records(file):
             yield row
 
 
-def check_rows(rows, policies, cap):
+def check_rows(rows, policies, cap, replay):
     problems = {(k,i): (data,truth(k,data)) for k,i,data in tasks()}
     found = set()
     for row in rows:
@@ -43,6 +44,16 @@ def check_rows(rows, policies, cap):
         allocation = list(map(int,row['allocations'].split('/')))
         assert len(allocation) == 4 and min(allocation) >= 0
         assert sum(allocation)+row["proof"] == row["steps"] <= cap
+        if replay and row["repeat"] == 0:
+            programs = menu(row["profile"])
+            if policy == "canonical":
+                reps = {p.mask:p for p,_ in allocate(programs,"pool")[0]}
+                programs = tuple(reps[p.mask] for p in programs)
+                policy = "logical"
+            actual = search(key[0], data, programs, policy, cap)
+            for field,value in actual.items():
+                if not field.endswith("_ns"):
+                    assert value == row[field], (trial, field, value, row[field])
         assert row["verify_ns"]+row["plan_ns"] <= row["wall_ns"]
     assert len(found) == len(problems)*3*len(policies)*3
     return summarize(rows)
@@ -51,6 +62,9 @@ def check_rows(rows, policies, cap):
 def main():
     if not __debug__:
         raise RuntimeError("checks require assertions")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--replay", action="store_true", help="rerun every distinct trial")
+    args = parser.parse_args()
     for profile in ("unique","balanced","skew"):
         programs = menu(profile)
         assert len(set(programs)) == len(programs)
@@ -65,10 +79,10 @@ def main():
                 assert w == (1 if mode=='equal' else sum(q.mask == p.mask for q in programs))
     for cap in (8192,32768):
         rows = list(records(f"trials-{cap}.csv"))
-        result = check_rows(rows, POLICIES, cap)
+        result = check_rows(rows, POLICIES, cap, args.replay)
         assert read(f"summary-{cap}.json")['summary'] == result
         extra = [r for r in records("controls.csv") if r['cap']==cap]
-        follow = check_rows(extra, ("logical","canonical","pool","equal"),cap)
+        follow = check_rows(extra, ("logical","canonical","pool","equal"),cap, args.replay)
         for group in result:
             for policy in ("logical","pool","equal"):
                 for k in ("solved","feasible","steps","checks"):

@@ -1,0 +1,567 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{07565C}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={When equivalent programs change the cost of ranked search},pdfauthor={NLUS research project}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\D}{D_*}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Equivalence and time cutoffs}}
+\fancyhead[R]{\small Research extension}
+\fancyfoot[L]{\small AI-assisted working note \quad / \quad Independent review pending}
+\fancyfoot[R]{\thepage}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\noindent{\LARGE\bfseries When equivalent programs change\\[4pt] the cost of ranked search\par}
+\bigskip
+\noindent{\large NLUS research project \quad / \quad 1 January 2027\par}
+\medskip
+\noindent Separate working note following Emmanuel Francis, \href{https://doi.org/10.5281/zenodo.25863022}{NLUS v3}. The published paper is unchanged.
+\bigskip
+
+\noindent\textbf{Question.} If two implementations have the same choices, the same verified outputs and nearly identical runtimes, can a ranked searcher safely replace one with the other at the same threshold?
+
+\paragraph{Main finding.}
+Under the strict unknown-cutoff score of v3, replacing each edge by one or two steps can increase the score of a two-error witness from at most $B$ to order $B^2$. Even one extra step on the entire winning path permits order $B^{3/2}$. Both orders are sharp in the model below. With at most one error the increase is at most a factor of two. More generally the worst score after subdivision has order $B^h$ for fixed error cap $h\ge1$. With a single extra step and $h\ge2$ it has order $B^{2-2^{-(h-1)}}$. If the searcher can observe certified boundaries between simulated steps, it can instead preserve the original scores and charge each physical step.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Same verified path & Source & One extra step\\
+\midrule
+Verification depth &1,024&1,025\\
+Rank at second error &2&33\\
+Strict score &2,145&33,792\\
+Native clock at threshold 2,145 &Hit&Miss\\
+Source clock, physical steps &3,632&3,633\\
+\bottomrule
+\end{tabular}
+\end{center}
+The score controls which witnesses a phase promises to cover. An increase in score does not force the same increase in the cost of every algorithm.
+
+\paragraph{Other results.}
+We give a conditional criterion for pooling budgets, an exact finite test for exclusions under implications and a controlled comparison on 36 bounded instances. We distinguish total mass of distinct descriptions from the number of independent facts. The main candidate for novelty is the sensitivity of the ranked cutoff to timing, particularly the single-step example and matching upper bound. The mass calculation itself is elementary.
+
+\newpage
+\section{Which equivalence is needed?}
+
+Fix an input and a verifier. Use the forward model of NLUS v3~\cite{v3}. A state can be obtained only by stepping, resetting to the root, or restoring a saved runnable state. A hit requires observing a verified terminal. Count every physical forward step, including replays. Separate charges may apply to initialization, verification, controller work and transfers.
+
+\begin{center}\small
+\begin{tabular}{p{0.22\linewidth}p{0.34\linewidth}p{0.32\linewidth}}
+\toprule
+Certificate & Scope of conclusion & Additional need\\
+\midrule
+Halting implication & A proposition forces a program to halt on the specified input. & Output relation to return a witness.\\[4pt]
+Witness transfer & A checked decoder maps successful outputs to accepted answers. & A deadline or trace bound to replace search work.\\[4pt]
+Costed simulation & Bounded target work covers each required source success. & Boundary states and copy costs for checkpoint reuse.\\[4pt]
+Equality of laws & Specified measurable outputs have equal probabilities. & An effective coupling or compiler for pointwise transfer.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{A costed translation.}
+Give a source machine a representation tag and prefix code $p$. A translation supplies an encoder of overhead $\ell$, a relation between source and target boundary states, a decoder and a verifier. Initial states must be related. Every requested source edge, including the selected fork direction, must have a deterministic target block reaching a related state, with no intermediate split, success or stall. Boundary tests agree. Require an inverse trace property for two-way equivalence. Save and restore must preserve the relation, including predictor and verifier state.
+
+\begin{proposition}[Logical clocks]\label{clock}
+If each certified block costs at most $d$ physical steps, a deterministic scheduler seeing only completed blocks has precisely the same logical transcript under translation. For $W$ source steps, $a$ saves and $r$ restores, a physical bound is
+\[
+ I+dW+aS+rR+V,
+\]
+with initialization $I$, maximum transfer charges $S,R$ and additional decoding and verification $V$. Charge resets separately if nonzero. State-dependent block costs can be summed along the actual repeated trace.
+\end{proposition}
+\begin{proof}
+Induct on the scheduler's actions. The initial relation establishes the empty history. A block supplies exactly the next observation and logical clock tick. A copy, restore or reset preserves the corresponding boundary relation. Thus each action, including timeout and retry, is chosen on identical histories. Sum the charges.
+\end{proof}
+
+Without pooling, $\ell$ extra bits reduce a Levin allocation by $2^\ell$. Sequential translations compose by adding length overheads, multiplying uniform dilations and carrying each fee through the subsequent cost bound. A checkpoint at a boundary is useful only if its size and restoration cost fit the target budget.
+
+\newpage
+\section{Sharp distortion for two errors}\label{bound}
+
+A binary prediction names edge zero. A deviation follows edge one. A level-zero run follows predictions and unary edges. A fork starts a child run with the forced opposite edge, then the child follows predictions. Order runs of each level by parent order and then by fork position. A run starting at absolute step $k$ has visible length $\min(T,e-k+1)$ at cutoff $e$ if $k\le e$ and is absent otherwise. $T$ includes the forced edge and any verification. The rank $r_j$ of the chosen level-$j$ run counts visible predecessors plus one. Let $M_j$ be their largest visible length, zero for an empty list.
+
+On a verified path with $l$ errors let $x_j$ be the outgoing step position of the next discrepancy in the level-$j$ run, or the last run's length if $j=l$. That outgoing step is also the child's first step. At actual verification depth $e$ define
+\[
+ e=\sum_{j=0}^l x_j-l,\qquad
+ \D=\max\{x_0,\ \max_{1\le j\le l}r_j\max(x_j,M_j)\}.
+\]
+Increasing the cutoff only adds predecessors or increases their visible lengths. Thus this is the minimum score over all cutoffs that finish verifying the witness.
+
+\paragraph{Subdivisions.}
+Replace each edge by one or two unit edges, retaining any fork decision on the first edge. Intermediate nodes are unary and silent. Predictions, order and terminal labels are fixed. Write primes for the resulting scores measured in native steps. Only the winning path has a bound $\delta$ on total extra steps. Other edges may independently double. For integers $B\ge1,\delta\ge0$, let $Q_h(B,\delta)$ be the supremum of $\D'$ under $\D\le B$ and at most $h$ errors, over such trees, paths and subdivisions.
+
+\begin{theorem}[Cutoff distortion]\label{dist}
+For zero or one error, $\D'\le2\D$. For two allowed errors, uniformly in integer $\delta\ge0$ as $B$ grows,
+\[
+ \boxed{Q_2(B,\delta)=\Theta\!\left(B\,[1+\min(B,\delta\sqrt B)]\right).}
+\]
+In particular the supremum grows linearly for zero extra steps, as $B^{3/2}$ for one and as $B^2$ once $\delta\ge\sqrt B$.
+\end{theorem}
+
+\paragraph{Why time changes rank.}
+Every earlier first-level parent begins along the same predicted path. Its start is still visible. Its second-level children, however, need not have started when the original witness finished. Adding even one step to the witness may expose one new child on each of many parents. Those children increase the price of an unrelated, already long predecessor.
+
+\newpage
+\subsection{Upper bound}
+
+Let $a=e'-e\le\delta$. A local need at a corresponding fork or terminal at most doubles. The first rank is unchanged. For every earlier first-level run beginning at $k$, the paths share the prefix through depth $k-1$. The remaining visibility window in the translated tree is at most $2(e-k+1)$ since the witness suffix from there at most doubles. The run itself also at most doubles, so its clipped length is at most twice the original. This proves the one-error assertion and bounds the first two terms of the two-error test by $2B$.
+
+Consider a two-error witness. Write $r=r_1$, $q=r_2$, $p=\max(x_2,M_2)$. Then $qp\le B$, $p\ge1$ and $e\le3B$. Some previously visible second runs might disappear. Count only newly visible predecessors. Within the selected first parent every earlier child was already visible. On an earlier parent a newly visible child must have started after $e$ in the original tree. Its parent must therefore have lasted through $e$.
+
+\paragraph{How many parents can contribute?}
+For each contributing parent the old visible length is $e-k+1\le B/r$. The main fork positions $k$ are distinct. Thus there are at most $\min(r-1,\lfloor B/r\rfloor)\le\lfloor\sqrt B\rfloor$ such parents. Along any one parent there are at most $a$ new children. Original starts cannot shift left and no two on that parent coincide.
+
+There is also a bound independent of $a$. Since the shared prefix is the same through $k-1$, the new window is at most $2(e-k+1)$. Each new child occurs strictly beyond the old window in local positions. Hence at most $e-k+1\le B/r$ new children come from that parent. Consequently the total number $m$ of new predecessors satisfies
+\[
+                   m\le\min(B,a\lfloor\sqrt B\rfloor).
+\]
+
+\paragraph{How long can visible runs be?}
+An old second run starting at $s$ that remains visible now has length at most $\min(2T,e-s+1+a)\le2\min(T,e-s+1)+a$. A newly visible one has length at most $a$. Thus the new local price $p'$ satisfies $p'\le2p+a$ and also $p'\le e'\le6B$. We obtain
+\[
+ r'_2p'\le(q+m)p'\le 2B+Ba+6B\min(B,a\lfloor\sqrt B\rfloor).
+\]
+Since $a\le3B$ this has the claimed order. The term $Ba$ is bounded by $B\delta\sqrt B$ for small $\delta$ and by $3B^2$ otherwise. The Lean lemma \texttt{transported} checks the final arithmetic implication. The tree argument establishing its hypotheses is a paper proof.
+
+\newpage
+\subsection{A matching construction}
+
+Take $n\ge4$, $e=n^2$, and $1\le g\le n$. Give the main path forks at step 1, then at every step $e-2n,\ldots,e-n-1$. End its predicted continuation there. There are $n+1$ first parents.
+\begin{enumerate}
+\item The first parent lasts two steps. At step 2 its sole child follows a private tail to absolute depth $e+g$.
+\item Each of the next $n-1$ parents follows a unary delay up to depth $e$ and then has forks at steps $e+1,\ldots,e+g$. Each opposite edge ends immediately. End each parent after its last fork.
+\item The last parent lasts two steps. Its single child starts at $e-n$ and verifies at $e$. Mark only its terminal.
+\end{enumerate}
+Subdivide just the first $g$ unary steps of the marked child's suffix. All other edges are unchanged. In both trees the first parent supplies the longest preceding second run.
+\[
+\begin{aligned}
+ \D &=\max\{(n+1)(2n+1),\,2(e-1)\}=(n+1)(2n+1),\\
+ \D'&=\max\{(n+1)(2n+1+g),\, [2+(n-1)g](e+g-1)\}.
+\end{aligned}
+\]
+At the old cutoff the middle parents contribute no second runs. At the new cutoff they contribute $(n-1)g$. The final local need $n+1+g$ does not exceed the longest predecessor. Taking $n=\lfloor\sqrt{B/4}\rfloor$ and $g=\min(n,\delta)$ for positive $\delta$ gives the lower order for all sufficiently large $B$. At $\delta=0$ a unary path of length $B$ suffices. This completes the proof of Theorem~\ref{dist}.
+
+\paragraph{Calibration.}
+The checker materializes both trees, cuts them literally at verification, and computes scores from complete leaf routes. It then runs the unchanged v3 scheduler on each and a boundary-preserving wrapper on the padded tree. At $n=32,g=1$ the second rank jumps from 2 to 33. The physical-clock phase misses and the logical-clock phase succeeds in all 18 pairs at the original threshold. Separately, all 20,378 one-or-two-step subdivisions of 215 ordered shapes of 2--8 vertices passed the bound on 60,374 leaf comparisons. None of these tiny cases even exceeded twice the source score. The extremal family exposes behavior that enumeration missed.
+
+\paragraph{Stable special case.}
+If every vertex of depth $j$ moves to a common depth $f(j)$ with increments in $\{1,2\}$ and $f(0)=0$, cutting at $f(e)$ preserves every list. Every visible interval at most doubles. Therefore $\D'\le2\D$ at \emph{any} error cap. This needs synchronized boundaries throughout the tree. A terminal-only runtime inequality does not suffice.
+\newpage
+\section{Arbitrary fixed error caps}
+
+\begin{theorem}\label{deeper}
+For every fixed $h\ge1$, under the same one-or-two-step subdivision, allowing arbitrary padding on the winning path gives
+\[
+                        Q_h(B,\infty)=\Theta_h(B^h).
+\]
+This concerns the distortion of v3's score. The growth rate of optimal search work at a given score for $h\ge3$ remains open here.
+\end{theorem}
+
+\begin{proof}
+The cases of zero or one actual error follow from Theorem~\ref{dist}. For a path with at least two errors the same first-parent argument bounds the translated second rank by $2B$. Indeed it used the final verification depth and the first two levels of the promise. No step required that the second run be final. Each run at the next level preceding or equal to the selected run belongs to a parent preceding or equal to the selected parent. Each such parent has at most $e'$ visible fork positions. Thus $r'_{j+1}\le e'r'_j$. Since $e'\le 2(h+1)B$ and each clipped price is at most $e'$, all terms are $O_h(B^h)$.
+
+For $h\ge2$, choose a large $e$ and write $L=e-h-1$. At the first fork, the alternative edge leads along a unary path to absolute depth $e$, followed by a complete binary tree of depth $L$. On the predicted side make the witness take $h$ consecutive deviations at absolute steps $2,\ldots,h+1$. At each such fork the predicted continuation ends immediately. Follow the last deviation with $L$ unary steps through verification. Mark just this terminal.
+
+At cutoff $e$ the earlier parent has visible duration $e$ and contributes no second runs. The chosen first rank is two. Each higher rank on the path is one. Therefore $\D=2e$. Double just the $L$ final unary edges of the witness. At depth $e'=e+L$ the whole earlier binary tree is visible. Choosing any $h-1$ of its $L$ levels at which to deviate specifies a distinct level-$h$ run preceding the marked one. The marked final run needs $e'-h$ steps. Consequently
+\[
+                   \D'\ge\left(1+\binom{L}{h-1}\right)(e'-h).
+\]
+Set $e=\lfloor B/2\rfloor$. This gives the lower order for fixed $h$. A unary tree gives the lower bound at $h=1$.
+\end{proof}
+
+\paragraph{Check and consequence.}
+Literal cutoff enumeration for $h=2,\ldots,6$ and $L=6,8,10,12$ verified the formulas in 20 cases. At $h=6,L=12$ the score changed from 38 to 19,825. A compiler with a constant step slowdown cannot generally advertise constant distortion of native cutoff scores. It can export logical boundaries or establish synchronization instead. This limitation persists even when acceptance and all fork choices are identical.
+
+\newpage
+\subsection{How many runs can cross the old cutoff?}
+
+We can sharpen Theorem~\ref{deeper} to all padding budgets. The key count is the number of earlier runs at a given level that are still in progress when the witness finishes. We count them in the \emph{source} tree.
+
+\begin{theorem}[Distortion at every padding budget]\label{all}
+Fix $h\ge2$. For $1\le t=\min(B,\delta)$, uniformly as $B$ grows,
+\[
+ Q_h(B,\delta)=\Theta_h\left(B\cdot
+ \begin{cases}
+ \displaystyle\max_{1\le j<h} B^{1-2^{-j}}t^{h-j}, &t\le\sqrt B,\\[3pt]
+ B t^{h-2},&t\ge\sqrt B.
+ \end{cases}\right)
+\]
+At zero padding $Q_h(B,0)=\Theta_h(B)$. In particular
+\[
+             \boxed{Q_h(B,1)=\Theta_h(B^{\,2-2^{-(h-1)}}).}
+\]
+\end{theorem}
+
+For three errors the successive orders are $B^{7/4}t$, $B^{3/2}t^2$ and $B^2t$, with transitions at $B^{1/4}$ and $B^{1/2}$. The maximum trades the number of runs reaching the old cutoff against the number of opportunities to branch afterwards.
+
+\paragraph{Counting lemma.}
+Fix a witness with score at most $B$, and a level $j$ below its final level. Take the earlier level-$j$ runs reaching depth $e$ and able to continue. If there are any, write $n_i$ for the number of distinct level-$i$ ancestors of those runs, including the runs themselves for $i=j$, and $n_0=1$. Then
+\[
+                      n_j^{2^j}\le(jB)^{2^j-1}.
+\]
+
+\begin{proof}
+The ancestor counts are nondecreasing. At level $i\ge1$ each such ancestor is earlier than or equal to the selected run in the order at cutoff $e$. Thus $n_i\le r_i$. For any earlier ancestor its segment up to depth $e$ or the next deviation, whichever comes first, has length at most $B/r_i$. For a selected ancestor the next deviation along the route under consideration is at or before the witness's next deviation by lexicographic order. Its segment is bounded by $x_i\le B/r_i$ as well.
+
+Hence from a level-$i$ start through depth $e$ there are at most $\sum_{k=i}^j B/n_k\le jB/n_i$ steps, counting any shared fork position only once. For each parent the possible starts in this suffix are distinct integers. Therefore $n_i\le n_{i-1}\lfloor jB/n_i\rfloor$. Raising $n_i^2\le jB n_{i-1}$ to the power $2^{i-1}$ and inducting proves the claim. Lean checks this recurrence in \texttt{frontier\_power}.
+\end{proof}
+
+\newpage
+\subsection{Proof of the upper estimate in Theorem~\ref{all}}
+
+Consider an actual witness with $l\le h$ deviations. At any level $2\le k\le l$ compare the old rank $r_k$ and price $p_k=\max(x_k,M_k)$ with the new ones. Write $a=e'-e$. As in Section~\ref{bound}, the new price is at most $2p_k+a$ and at most $2(h+1)B$. Old rank times new price therefore costs at most $2B+Ba$. At $a=0$ no new run can appear because all starts move weakly right. The other cases require counting the new predecessors.
+
+\paragraph{Where a new predecessor comes from.}
+A level-$k$ predecessor newly visible in the translated tree had its $k$th deviation strictly after source depth $e$. Its first deviation was no later than the first deviation of the witness. Thus its prefix to $e$ has $j$ deviations, $1\le j<k$. That prefix belongs to a strictly earlier level-$j$ run. Equality with the witness's $j$ deviations would make the next deviation later than the witness's, violating precedence.
+
+Each such run has one predicted continuation up to depth $e$. The remaining $k-j$ deviation positions must lie within the next $a$ source steps, since the translated start is no earlier than the source start. Their positions specify the rest of the run uniquely. The counting lemma gives at most
+\[
+              (jB)^{1-2^{-j}}\binom{a}{k-j}
+\]
+new predecessors of this type. At $t\le\sqrt B$ summing over $j$ costs at most a constant depending only on $h$ times the first maximum in the theorem. This maximum dominates $1+a$ for $a\le t$.
+
+\paragraph{A further restriction for large padding.}
+When $t\ge\sqrt B$, we have $a\le(h+1)t$. For $j\ge2$ the crude bound $n_j\le B$ gives $O_h(Bt^{h-2})$ new predecessors. For $j=1$ take an earlier first run starting at $s$. Its old suffix length through $e$ is $u=e-s+1\le B/r_1$. The common prefix before $s$ experiences the same padding as the witness. At most $2u$ translated steps remain from that fork, so the extra source positions beyond $e$ number at most $\min(a,u)$. Summed over parents, their contribution is at most
+\[
+ r_1\min(a,B/r_1)^{k-1}\le B a^{k-2} \quad(a>0).
+\]
+Thus the second expression in the theorem bounds the new count up to a constant. It also dominates $1+a$ up to a constant. Multiplying the new count by the absolute price bound and including the old terms proves the upper estimate.
+
+\newpage
+\subsection{Matching the count with trees}
+
+Put $e=\lfloor B/8\rfloor$, $a=\min(t,\lfloor e/8\rfloor)$, $R=\max(\lfloor\sqrt e\rfloor,a)$. Work at fixed $h$ and sufficiently large $B$. Choose $1\le j<h$ with $h-j\le a$. When $a>\lfloor\sqrt e\rfloor$ use only $j=1$. Set
+\[
+ w_1=\lfloor e/R\rfloor,\qquad w_i=\lfloor\sqrt{w_{i-1}}\rfloor\quad(2\le i\le j).
+\]
+One may cap $w_1$ at $\lfloor\sqrt e\rfloor$ as in the executable construction.
+
+\begin{enumerate}
+\item At step 1 start a competing path taking $h$ consecutive deviations, each predicted alternative after the first fork stopping immediately. Its final run lasts to depth $e+a$. This supplies a level-$h$ predecessor of visible length at least $e-h+1$.
+\item On the main run place $w_1$ consecutive forks starting at $e-3R$. Each alternative starts a level-one run. Recursively each such level-$(i-1)$ run has $w_i$ forks in the interval of steps beginning at $e-\sum_{k=i}^j w_k+1$, for $2\le i\le j$. End predicted continuations after the last fork at each nonfinal level. Use unary connections. The intervals fit since $\sum_{i=2}^j w_i<R$ for large $e$.
+\item Continue each of the $\prod_{i=1}^j w_i$ level-$j$ runs to $e$, then branch for $a$ steps, allowing up to $h-j$ further deviations. After exhausting them, only the predicted direction remains.
+\item Finally on the main run, starting at step $e-2R$, take $h$ consecutive deviations, ending the unused predicted sides immediately. Use a unary tail to the unique marked terminal at $e$. Subdivide $a$ edges of this tail. There are $2R+1-h\ge a$ available.
+\end{enumerate}
+
+The source rank at $i\le j$ is $2+\prod_{k=1}^i w_k$. Its price is at most $3R+1$ at level one and $\max(2,\sum_{k=i}^j w_k)$ thereafter. Thus each product of price and rank is at most $8e$ for sufficiently large $e$, using $w_1R\le e$ and $(\prod_{k=1}^i w_k)w_i\le e$. Higher ranks are two. At the new cutoff the final rank is exactly
+\[
+                2+\left(\prod_{i=1}^j w_i\right)\binom{a}{h-j}.
+\]
+The long predecessor makes its price at least $e-h+1$.
+
+\newpage
+\subsection{Choosing the most expensive level}
+
+For $a\le\lfloor\sqrt e\rfloor$ the product of the widths has order $B^{1-2^{-j}}$. The binomial coefficient has order $t^{h-j}$ for $a\ge h-j$ since $a=\Theta(t)$. Choose a maximizing $j$ in the first line of Theorem~\ref{all}. If $a<h$, then $t$ is bounded and for large $B$ the maximum occurs at $j=h-1$, which is available even at one step.
+
+For $a>\lfloor\sqrt e\rfloor$, taking $j=1$ yields order $(B/t)t^{h-1}=Bt^{h-2}$ new predecessors. This suffices also in the transition region $\sqrt e<t<\sqrt B$, where $t=\Theta(\sqrt B)$ and the first maximum has this same order. A unary path of length $B$ handles zero padding. This completes the proof.
+
+\paragraph{Finite checks.}
+\path{frontier.py} builds source and target trees. It clips them at the verification depth and enumerates runs in parent order without the width formulas. It checks every predicted rank, the final price and a bound on the source score for 98 parameter choices. On 53 pairs small enough for a second calculation, both scores were also checked by the original v3 leaf-route implementation. At $h=3$, $j=2$ and one extra step the following examples illustrate the effect.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$e$ & $w_1$ & $w_2$ & Final rank after & $\D$ & $\D'$\\
+\midrule
+64 & 8 & 2 & 18 & 250 & 1,134\\
+256 & 16 & 4 & 66 & 882 & 16,830\\
+1,024 & 32 & 5 & 162 & 3,298 & 165,726\\
+4,096 & 64 & 8 & 514 & 12,738 & 2,104,830\\
+16,384 & 128 & 11 & 1,410 & 50,050 & 23,100,030\\
+65,536 & 256 & 16 & 4,098 & 198,402 & 268,562,430\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source rank on the final level is always two. In the last row one step exposes a child on each of 4,096 waiting parents. The long prior run multiplies the change in rank. A simulation preserving logical boundaries can avoid this entire change. Whether one can retain this protection with only partial information about boundaries is open here.
+
+\paragraph{Interpretation.}
+These are extremal scores of a marked path. In particular the large tree tests above check scores only. The actual two-slot scheduler trials appear in Section~\ref{bound}. The general formula gives neither a matching lower bound on work for arbitrary schedulers nor a prediction of typical running time.
+
+\newpage
+\section{Allocating search across certified classes}\label{classes}
+
+\paragraph{Distinct descriptions and distinct obligations.}
+Let $p_i$ be a fixed prefix-free set of original source programs with weights $w_i=2^{-|p_i|}$. Group a finite menu by a checked relation, retaining any unproved equivalences as singletons. A class has scheduling weight $W_C=\sum_{i\in C}w_i$. Each source identifier belongs to only one class. Multiple proof paths, compiler variants generated during search and repeated evidence about one source never create new budget. One member's success can settle many equivalent obligations. It is a single observed fact.
+
+\paragraph{Quantitative substitution.}
+At nominal phase size $A$, source $i$ is promised service through $u_i=\lfloor Aw_i\rfloor$. Service may mean a prefix of an execution, or a phase covering all witnesses below a specified score. A directed certificate gives $f_{ji}(u_i)$ such that the nested guarantees of representative $j$ at this service level subsume $i$'s promise, including output transfer. In execution counts a bound can be $I_{ji}+d_{ji}u_i+V_{ji}$ with transfers added when relevant. A zero request needs no service. Unknown transfers cost infinity for positive requests.
+
+\begin{proposition}[One representative per class]\label{quota}
+For disjoint classes and separately paid phases, the least aggregate quota certifiable by these bounds alone using one representative per class is
+\[
+          L(A)=\sum_C\min_{j\in C}\max_{i\in C} f_{ji}(u_i).
+\]
+A class's pooled quota $\lfloor AW_C\rfloor$ suffices if it covers that class's minimum. If the test fails, the individual source schedules remain available.
+\end{proposition}
+\begin{proof}
+For a chosen representative one quota must meet every transmitted requirement. The maximum is necessary and sufficient for these inequalities. Minimize separately in each class, then sum. A smaller quota might work on the actual instance. That would need evidence outside these certificates.
+\end{proof}
+
+When $f_{ji}(u)=u$ on a common logical clock, pooling always passes since $\max_i\lfloor Aw_i\rfloor\le\lfloor AW_C\rfloor$. With integer dilation $d$ and no setup charge, $d\max_i w_i\le W_C$ suffices at every stage. This last criterion is necessary asymptotically for that fixed linear bound. If a representative has a one-time overhead, amortize it or keep the original schedule until the inequality holds. The criterion concerns phase coverage. It makes no guarantee about which early hits come first.
+
+\newpage
+\subsection{What allocation can and cannot guarantee}
+
+For a finite static menu, let the class checking cost be $J$. Suppose a representative has a monotone coverage guarantee at quota $u$ using at most $Ku$ work. Doubling $A=1,2,4,\ldots$ and starting fresh costs at most $K A$ per stage by Kraft's inequality. If a verified obligation is covered by quota $v\ge1$ of class $C$, cumulative work is less than
+\[
+                        J+4K v/W_C .
+\]
+This uses $v$ integral and the first power of two at least $v/W_C$. In v3's two-error, two-slot case one may use $v=\lceil\D^{5/4}\rceil$ with its logical clock, absorbing a uniform physical dilation into $K$. The uniform fallback remains part of the guarantee. With unrestricted prefix programs, apply finite verified substitutions only to available source quotas, leaving the remaining enumeration intact. Charge proof search or give it a separately bounded share. Existence of a proof is insufficient to discover it at negligible cost.
+
+\paragraph{A different objective.}
+Equalizing the shares of $m$ verified classes to $1/m$ prevents the deliberate addition of aliases from changing class weights. This changes the prior. For a source dominating its original class it can be worse than keeping the original allocation. In the experiment all original descriptions have equal weight and each class has a canonical member with no silent steps. Both the equal and pooled policies cover each original logical quota in that menu. Only pooling preserves the given code mass.
+
+\paragraph{Failure without a quantitative certificate.}
+Programs $p$ and $q$ may halt together with the same output while $q$ spends an arbitrary number of dummy steps before running $p$. No slowdown bound follows from their common halting semantics. Even bounded dilation is insufficient for the native clock by Theorem~\ref{dist}. A safe implementation keeps the old policy available unless it checks a coverage certificate. Two implementations sharing only a final Boolean answer cannot exchange intermediate checkpoints.
+
+\paragraph{Proof search.}
+Given a finite list of proof obligations, orient a checked implication from a proof to each conclusion obtainable by a verified transformation. A proof of one member can discharge its equivalence class after checking the maps and their costs. A failed bounded search discharges nothing. No experiment here times an automated theorem prover. Our executable certificates concern a finite language of choice programs.
+
+\paragraph{Prior work.}
+Hutter~\cite{hutter} already combines provable correctness, provable time bounds and allocation over competing solvers. Equality saturation~\cite{egg} and superoptimization~\cite{souper} separate semantic equivalence from choosing a low-cost representative. Levin tree search~\cite{lts} and BONUS~\cite{bonus} supply related prior-weighted search and backtracking. Proposition~\ref{quota} is a simple optimization of supplied guarantees. The difficult link here is the behavior of v3's score under an otherwise harmless change of clock.
+
+\newpage
+\section{Residual mass certificates}\label{mass}
+
+Fix \emph{one} prefix-free machine $U$, fixed oracle if any, and one fair binary tape space. For word $p$ its cylinder $[p]$ has measure $2^{-|p|}$. Let $E$ be the halting event and $\Omega_U=\mu(E)\le b$ a certified upper bound. Let $K$ be any measured known subset of $E$. Let $Q$ be a proposition implying $F\subseteq E$ for a specified measurable set $F$. Under $Q$,
+\[
+             b\ \ge\ \mu(E)\ \ge\ \mu(K)+\mu(F\setminus K).
+\]
+Thus a strict excess rules out $Q$. This requires only the forward implication. To conclude a particular program does not halt, its halting must in turn imply $Q$, or use that halting as the query. For disjoint, jointly prefix-free codes $H,P$ with $H$ verified and each member of $P$ halting iff $Q$, the familiar form is
+\[
+             b-\sum_{p\in H}2^{-|p|}<\sum_{p\in P}2^{-|p|}.
+\]
+Shared words and overlapping cylinders count once. Comparable distinct exact programs forced to belong to a prefix-free domain already contradict prefix-freeness. For alternate descriptions of the same measurable event use a union. Combining mass from two machines requires a common machine with disjoint tags and the tag lengths charged.
+
+\paragraph{Sharp boundary.}
+With only inclusion and a weak upper bound, equality permits $E=K\cup F$. For instance an ordinary machine halting just on $0,10$ has mass $3/4$. If $H=\{0\}$, $P=\{10\}$ and $b=3/4$, exclusion is false. With a certified strict upper bound $\Omega_U<b$, equality at $b$ excludes. The same applies if $Q$ forces positive additional mass outside the union. In particular a universal prefix-free machine cannot exhaust its infinite domain with a finite list of exact halting programs. For a finite jointly prefix-free forced list, equality against a weak cap suffices in that setting. This qualification need not hold for a coarse cylinder cover. A finite observation of nontermination supplies no upper bound.
+
+\paragraph{Most general statement.}
+Restrict to worlds satisfying all certified information other than the cap. Let $S_Q$ be the set of possible total masses in those worlds satisfying $Q$. Exclusion is equivalent to $S_Q\cap[0,b]=\varnothing$, assuming the base evidence and cap are consistent. A lower bound exceeding $b$ suffices. When the infimum equals $b$, attainment matters. This characterization is semantic and need not be computable. With certified interval bounds use the upper endpoint for $b$ and a proven lower bound for the forced union. A statistical interval cannot give a deductive conclusion without additional assumptions.
+
+\newpage
+\subsection{An exact finite implication calculus}
+
+Take finitely many disjoint atoms with nonnegative weights in a common integer unit. Let $H$ be verified true atoms, $N$ forbidden atoms, and let rules be conjunctions implying one atom. Start with $H$ and repeatedly add every conclusion whose premises are included. Write $C(H)$ for the result. This closure is contained in every closed superset by induction. It is itself closed because the finite iteration stops at a fixed point.
+
+\begin{theorem}[Finite feasibility]\label{horn}
+With no restrictions beyond these rules, facts, prohibitions and cap $b$, there is a feasible world containing an additional seed set $P$ exactly if
+\[
+           C(H\cup P)\cap N=\varnothing,\qquad
+           w(C(H\cup P))\le b .
+\]
+\end{theorem}
+\begin{proof}
+Every feasible world contains the closure, so both tests are necessary. The closure itself is a feasible world if both hold.
+\end{proof}
+
+Test $H$ alone first. An inconsistent base is a diagnostic. Under a consistent base test the query. For the mass check the incremental charge is $w(C(H\cup P)\setminus C(H))$. Equivalent atoms can be collapsed into one component with all distinct weights preserved. General conjunctions may require further closure. A feasible finite world does not exhibit a halting computation, nor imply that an arbitrary universal machine admits that exact world. Other constraints, including disjunctions or necessary unmodeled tails, can invalidate this sufficiency outside the stated model.
+
+\paragraph{Example.}
+Use words $0,10,110,111$ of weights $4,2,1,1$ in eighths. Know $0$ and impose a cap of six eighths. Adding $10$ merely meets the cap. The additional rule $0\land10\Rightarrow110$ forces seven units and excludes $10$. If a second derivation reaches $110$ its mass is still one unit.
+
+\paragraph{Formal and finite checks.}
+\path{Certificates.lean} proves the overlap-aware inequality (\texttt{residual}) and the exact equivalence (\texttt{exact\_budget}) with the least closure defined by intersection. The ledger's correspondence to disjoint physical cylinders is an external premise. The file also proves the maximum quota criterion and the numeric step in the distortion bound. It uses Lean 4.19.0 and Std without proof placeholders. It does not formalize the tree argument or upstream proofs.
+
+The Python checker independently sweeps all 4,096 directed graphs on four atoms, 16 known masks, four singleton queries and nine caps. Against explicit enumeration of all worlds it obtained 172,032 exclusions, 397,312 open cases and 1,789,952 inconsistent bases. These are 2,359,296 finite decisions. Conjunctions, forbidden atoms and overlap have additional targeted tests. The earlier reported 192,456 decisions were not used as validation because their generator was unavailable.
+\newpage
+\section{What the three substrates supply}
+
+\subsection{Cryptids and the cost of a description}
+
+DeepMind's Cryptids repository~\cite{crypt} gives blank-tape halting equivalences for three machines. The 19-state contribution is attributed there to Teruhashisama with Gemini-neon assistance. The upstream Lean theorem composes the 19-to-21 reduction with the semantics of the 21-state machine. The 25-state reference and both candidates halt iff Goldbach's conjecture is false. The bounded runs below do not decide the conjecture. We read the proof sources and did not rebuild Cryptids.
+
+\paragraph{Explicit coding.}
+Fix blank zero, start state zero, a two-symbol alphabet and table order. Encode $n$ by its Elias gamma code. At each of $2n$ cells use value zero for halt and $1+4q+2b+d$ for next state $q$, written bit $b$ and right-move indicator $d$. Use $\lceil\log_2(4n+1)\rceil$ bits per cell and reject unused values. Parsing $n$ determines the exact remaining length, so this code is prefix-free. It encodes tables for a specified interpreter, with no claim of minimality.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+States & Bits & Boot & Entry to 42 & Entry to 102 & Wall (s)\\
+\midrule
+25 &359&49&170,966&6,714,104&1.340\\
+21 &303&125&339,411&11,580,401&2.222\\
+19 &275&50&180,247&7,681,657&1.420\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bounded simulator checks state and all nonzero tape positions relative to the head at the three reported step counts. It checks those checkpoints without claiming a separate proof of first arrival. Times are single Python runs including the checkpoint comparisons. The shortest description did not use the fewest transitions.
+
+\paragraph{Conditional mass.}
+If these three codes run under a common simulation prefix of proven length $c$ on the chosen machine, their joint mass if they halt is
+\[
+          2^{-c-275}(1+2^{-28}+2^{-84}).
+\]
+Relative to the shortest code, the two longer ones add less than four parts per billion. Relative to the 25-state code alone the ratio is $2^{84}+2^{56}+1$. Neither ratio measures independent evidence for the conjecture. The interpreter's own code lengths give no numerical bound for another universal machine without the simulation prefix. We have no residual cap resolving this example.
+
+\newpage
+\subsection{Iterating gzip extraction}
+
+Bastanov's preprint~\cite{zip} describes a compiler for which two gzip extractions advance one simulated step. Theorem 1 assumes a checked construction and admissible input. A machine that does not get stuck and halts after $T$ steps in state $q$ yields the answer line after $2T+2$ extractions. At even times $2s$ through $2T$ an encoded configuration is available. Theorem 2 passes through a fixed universal interpreter. Its step count is the interpreter's runtime. The rule table must fit the format constraints. The zip construction is different and has a size limit.
+
+\paragraph{Executable check.}
+We used the upstream Python compiler, its local checks and the three matching upstream byte strings. We bounded the direct simulation to 1,000 steps and each in-memory expansion to two million bytes. All gzip members were processed with zlib's gzip validation. We verified that the chain had the predicted number of outputs and the decoded answer matched an independently supplied expected value. No pathnames were used. The upstream formalization describes additional hypotheses and transfer to other extractors. Our check did not rebuild that proof or establish equality of arbitrary gzip implementations.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Measurement & Parity 10110 & Prime 4 & Prime 7\\
+\midrule
+Answer & ODD & COMPOSITE & PRIME\\
+Direct steps &11&61&897\\
+Extractions &24&124&1,796\\
+Initial bytes &70,889&263,676&346,815\\
+Peak single file bytes &92,639&319,098&540,802\\
+Cumulative input bytes &1,984,090&36,741,680&800,045,359\\
+Build (ms) &34.7&92.9&91.6\\
+Local check and comparison (ms) &8.2&69.2&72.7\\
+Direct execution (ms) &0.022&0.035&0.211\\
+Extraction (ms) &4.81&63.19&2,010.22\\
+Answer check ($\mu$s) &2.87&5.60&3.80\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Cost consequence.}
+An extraction is a variable-cost operation. A sequential byte model charges the sum of the input and output lengths for every extraction, plus setup and decoding. Saving an even-index file can act as a checkpoint if its index and state relation are certified. Saving a file of size $z$ to avoid $a$ subsequent prefix executions of cost $C$ only reduces work when the writing fee plus $a$ read fees and other overheads are below $aC$. Our measurements are single runs. They demonstrate an executable representation, with substantial expansion work on these examples. No checkpoint benefit was measured for gzip.
+
+\newpage
+\subsection{Newtonian gravity and output laws}
+
+The following statements describe OpenAI's preprint~\cite{gravity}. We use them conditionally. Let $R$ be the mass-ratio oracle. Take positive masses in the plane or space, a launch distribution computable in $R$ with strictly positive continuous density, and a positive observation time computable in $R$. Survival means forward lifetime greater than that time. A reading on survival uses the specified decoder on one Cartesian position or velocity coordinate of one body. An empty word is a successful output. Failure to survive gives no output.
+
+\paragraph{Theorem 1.1.}
+Up to five bodies there is almost surely an output and the law is computable in total variation relative to $R$. From six onward the preprint gives a universal prefix-free machine $U^R$ with unconditional output weights
+\[
+                  \mu(\text{output }w)=\sum_{p:U^R(p)=w}2^{-|p|}.
+\]
+The machine may depend on the experiment. Launches are not individually identified with programs. The construction in Section 3 uses semimeasures and Kraft--Chaitin allocation. Equality of the left and right sides is insufficient to map the three Cryptids descriptions to a known subset of initial conditions.
+
+\paragraph{Corollary 1.2.}
+Summing over words yields $s=\mu(T_+>t)=\Omega_U^R$ for $N\ge6$. The claimed real is Martin-L\"of random relative to $R$, with $R\oplus s$ computing the jump $R'$ and conversely. For computable masses an exact oracle for $s$ would therefore carry halting information. The physical experiment does not supply this oracle.
+
+\paragraph{Corollary 18.1.}
+For a finite radius $r$, probabilities of survival together with bounded positions, bounded velocities or both are computable from $R$ and a name for $r$. All increase to $s$. Up to five bodies there is a common $R$-computable modulus. With at least six bodies any one modulus together with $R$ computes $R'$, and $R'$ computes a common modulus. Along any nondecreasing unbounded uniformly $R$-computable sequence of finite radii $r_n$, the three tails are asymptotically equivalent and $n(s-q(r_n))$ tends to infinity for each test.
+
+\paragraph{Direction of the inequality.}
+Even exact evaluation of a bounded window gives $q(r)\le s$. Substituting it as the upper bound in Section~\ref{mass} reverses the needed inequality. A certified tail bound would change the situation, but a uniform effective supply of sufficiently small tails is precisely what the corollary rules out. Similarly, enumerating halts raises lower approximations~\cite{omega,calude}. Neither this nor a finite sample gives a general stopping rule. No physical simulation or nonhalting inference is made here.
+
+\newpage
+\section{Controlled search experiments}
+
+\paragraph{Questions and cases.}
+Can merging checked aliases improve bounded first-witness search? Does it outperform a solver using known length information? Generate twelve instances each of subset sum on eight positive numbers, four-clique on eight vertices and exact cover of five elements by a selection of eight tiles. There are 256 possible masks per task. An independent finite enumeration gives 7, 7 and 11 feasible cases respectively. Search cannot consult this enumeration. Each returned witness is checked against it. All other outcomes are inconclusive, including the eleven known infeasible cases.
+
+\paragraph{An executable class certificate.}
+A program makes eight choices, then returns the resulting word XOR a fixed mask. Each of eight padding bits optionally inserts a silent step after its choice. The only masks are $0,255,85,170$. Check that both fields of a program are eight-bit integers of this fixed language. Equal masks imply equal outputs for every choice string by induction on the bit position. Padding never branches or verifies. Erasing pending silent steps gives the source clock, and clock-preserving snapshots include the position, bits, prediction and padding status, and verifier result. Distinct masks differ on input word zero. This certifies equality as a function of the \emph{same} raw choice word. It does not identify all reorderings of the same set of solutions.
+
+The skewed menu has $4,2,1,1$ representations in mask order. The balanced menu has two each. A four-code control has one each. Each class has an unpadded representative. Individual source codes are equal length within a menu. They name members of a fixed external dictionary. Program syntax, static order and ensemble are known. This is a finite controlled test, with intentionally redundant streams. It cannot establish typical performance in an unrestricted program language.
+
+\paragraph{Accounting.}
+Each forward transition costs one including a whole verifier invocation, each ranked prediction costs one, and each source program checked for pooling costs one. Silent steps remain charged even when grouped with a logical step. Save and restore are free in the work count. The cap is on total actual work across stages. The timer includes allocation, all failed phases, bookkeeping, predictions, copies and verifier calls. It excludes case generation and external correctness checks. Verifier time is measured separately. Three shuffled repetitions use a fixed seed. Reported times sum the per-case medians. Times are local instrumented measurements with no confidence or population claim.
+
+\paragraph{Baseline policies.}
+Explicit Levin search doubles the budget on prefix codes consisting of program index and eight tape bits, restarting every attempt. The uniform v3 control uses the zero-slot segment phase. The ranked baseline uses the actual two-slot \path{strict_phase} plus uniform fallback. For raw allocation $A$ choose the largest $B$ with $B^5\le A^4$. This is the two-error allocation of v3, applied to the test language.
+
+\newpage
+\subsection{Ablations and failures}
+
+Logical uses the same quotas and visible source clocks. First pools the original mass but keeps the first implementation. Pool also selects the unpadded implementation. Equal gives one share per canonical class. The latter three use logical clocks. Each stage starts fresh. Length-aware policies skip provably futile stages. The explicit verifier requires $9$ steps plus physical padding. For the ranked phase $3B-2$ bounds reachable logical depth for $B\ge1$, since a run spends at most $B$ local steps. The minimum ranked depth is 17 plus visible padding. Uniform admission needs at least $256$ times the raw path length measured on the chosen clock.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Skewed menu, cap 8,192 & Hits & Work & Checks & Wall ms & Verify ms\\
+\midrule
+Explicit Levin &0&294,912&0&282.21&0\\
+Uniform &0&294,912&0&235.31&0\\
+Ranked v3 &17&218,758&4,854&559.57&8.60\\
+Logical &18&224,170&5,150&506.26&8.64\\
+First &18&188,889&3,638&319.72&6.31\\
+Pool &19&173,920&4,749&368.17&6.89\\
+Equal &21&170,721&5,083&391.98&9.81\\
+\midrule
+Levin with skips &25&110,197&9,047&84.47&13.04\\
+Ranked v3 with skips &22&181,923&10,385&677.98&20.50\\
+Pool with skips &25&134,151&12,078&384.47&17.42\\
+Equal with skips &25&137,598&12,485&420.32&20.55\\
+\bottomrule
+\end{tabular}
+\end{center}
+All totals include misses over all 36 tasks. In the explicit baseline the first three full allocations per tape consume $8\cdot256(1+2+4)$ steps before any verifier can run. Even at 32,768, the first four stages spend 30,720 steps and the remaining 2,048 reach only tapes of the first program, which needs 17 steps at fuel 16. Indeed the first program can enumerate all tapes and reach every possible answer in a sufficiently long phase. The strong length-aware baseline exploits exactly this structure.
+
+\paragraph{Allocation.}
+At the smaller cap ranked v3 spent $126604,48720,22112,21322$ transitions by mask. Pool spent $99133,37530,18751,18218$ and 288 certificate units. It recovered two exact-cover hits. Equal also recovered subset-sum case 2 and clique case 11. Early stopping and program order affect realized shares. Under balanced duplication Pool and Equal give identical work and hits. With no duplicates all three ranked policies solve 21, and class checks add 84 units in aggregate.
+
+\newpage
+\subsection{Higher budget and representative control}
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Skewed menu, cap 32,768 & Hits & Work & Checks & Wall ms & Verify ms\\
+\midrule
+Explicit Levin &0&1,179,648&0&925.49&0\\
+Uniform &24&1,132,717&3,745&855.66&5.71\\
+Ranked v3 &22&588,825&13,339&1,173.82&26.12\\
+Logical &22&609,348&12,097&972.36&20.50\\
+First &25&510,974&15,268&662.76&26.45\\
+Pool &25&459,339&24,651&799.61&38.79\\
+Equal &25&479,262&24,871&787.28&42.28\\
+\midrule
+Levin with skips &25&380,533&32,730&312.06&56.92\\
+Ranked v3 with skips &25&464,183&38,227&1,144.62&67.99\\
+Pool with skips &25&404,487&43,131&771.39&71.13\\
+Equal with skips &25&407,934&43,351&778.11&74.76\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{A follow-up with the same implementations.}
+We replaced each alias with its unpadded representative while keeping the original eight entries and quotas. This control even receives the replacement for free. The table compares it against Pool in a separate shuffled run without skips.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Cap & Hits & Work & Wall ms\\
+\midrule
+Repeated canonical &8,192&18&209,830&531.80\\
+Pool &8,192&19&173,920&360.54\\
+Repeated canonical &32,768&22&579,096&1,052.42\\
+Pool &32,768&25&459,339&733.51\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The gain in this menu survives choosing the same implementations. It includes reallocating the duplicate quotas and changing when each search is tried. Pool used 13,955 saves versus 22,523 for ranked v3 in the high-budget main run. First had fewer verifier calls and lower observed time than Pool despite more charged steps. A larger mass does not imply faster verification.
+
+\paragraph{Limits.}
+These trials share a verifier, implementation and small generator. Padding and duplicates are designed into the benchmark. The skip policies and repeated-canonical comparison were added after inspecting pilot outcomes. This is exploratory evidence. There is no basis here to claim superiority over an optimized solver, unmeasured proof-search workloads or independent real-world tasks.
+\newpage
+\section{Status and next tests}
+Theorems~\ref{dist}, \ref{deeper} and~\ref{all} are mathematical claims with paper proofs for the v3 model. The examples test both the score and, for two errors, the scheduler. Theorem~\ref{horn} has a Lean proof for the abstract ledger. The allocation guarantees are conditional on a sound translation and cost model. The experiments supply no upper bound on a universal halting probability.
+
+\paragraph{Open questions.}
+What is the corresponding worst-case work for $h\ge3$? Can one certify sufficient synchronization from a small subset of the tree? Can checking the certificates pay for itself on independently chosen programs without deliberately introduced aliases? A useful next experiment would fix the program library, proof budget, translation validator and held-out tasks before timing, and charge failed attempts to discover equivalences.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{4pt}
+\bibitem{v3} E. Francis. \emph{Non-deterministic Levin Universal Search: Ranked Search with Limited Snapshots and Unknown Time Cutoffs}. \href{https://doi.org/10.5281/zenodo.25863022}{Zenodo, v3}.
+\bibitem{crypt} Google DeepMind and contributors. \emph{Cryptids}. \href{https://github.com/google-deepmind/cryptids/tree/b4d84c3c5a9561a5b5eaac611262014a367e8446/Cryptids/Semantics}{Semantics and Goldbach reductions, revision b4d84c3}.
+\bibitem{zip} A. Bastanov. \emph{Computing by Extraction: Turing-Complete .gz Files and Programmable .zip Archives}. \href{https://doi.org/10.5281/zenodo.25834904}{Zenodo preprint}. \href{https://github.com/anar-bastanov/turing-zip/tree/4d42e075dcb80ea98b977dbd65b112cac0d5d549}{Implementation}.
+\bibitem{gravity} OpenAI. \emph{Universal computation and algorithmic randomness in Newtonian gravity}. \href{https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Universal-computation-and-algorithmic-randomness-in-Newtonian-gravity-December-29-2026/paper.pdf}{Preprint, 29 December 2026}.
+\bibitem{hutter} M. Hutter. \emph{The Fastest and Shortest Algorithm for All Well-Defined Problems}. \href{https://arxiv.org/abs/cs/0206022}{arXiv:cs/0206022}.
+\bibitem{egg} M. Willsey et al. \emph{egg: Fast and Extensible Equality Saturation}. \href{https://arxiv.org/abs/2004.03082}{arXiv:2004.03082}.
+\bibitem{souper} R. Sasnauskas et al. \emph{A Synthesizing Superoptimizer}. \href{https://arxiv.org/abs/1711.04422}{arXiv:1711.04422}.
+\bibitem{lts} L. Orseau et al. \emph{Single-Agent Policy Tree Search With Guarantees}. \href{https://arxiv.org/abs/1811.10928}{arXiv:1811.10928}.
+\bibitem{bonus} J. Schmidhuber et al. \emph{Bias-Optimal Neural Universal Search With Large Language Models}. \href{https://arxiv.org/abs/2612.37003}{arXiv:2612.37003}.
+\bibitem{omega} G. Barmpalias. \emph{Aspects of Chaitin's Omega}. \href{https://arxiv.org/abs/1707.08109v5}{arXiv:1707.08109v5}.
+\bibitem{calude} C. S. Calude et al. \emph{Computing a Glimpse of Randomness}. \href{https://arxiv.org/abs/nlin/0112022v3}{arXiv:nlin/0112022v3}.
+\end{thebibliography}
+\end{document}

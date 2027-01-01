@@ -28,7 +28,8 @@ def closure(seed, rules):
 
 def classify(known, query, rules, weights, upper, forbidden=0):
     """Masks denote fixed, disjoint positive-mass atoms. Upper and weights share units."""
-    if upper < 0 or any(w <= 0 for w in weights):
+    rules = tuple(rules)
+    if type(upper) is not int or upper < 0 or any(type(w) is not int or w <= 0 for w in weights):
         raise ValueError("invalid weight")
     universe = (1 << len(weights)) - 1
     if any(x & ~universe for x in (known, query, forbidden, *(m for pair in rules for m in pair))):
@@ -52,6 +53,7 @@ def audit():
     assert classify(1, 2, [(3, 4)], weights, 6) == "excluded"
     assert classify(1, 2, [(3, 4)], weights, 8, forbidden=4) == "excluded"
     assert classify(1, 2, [(1, 8)], weights, 4) == "inconsistent"
+    assert classify(1, 2, iter([(6, 8), (3, 4)]), weights, 7) == "excluded"
     # All directed graphs on four atoms. Oracle enumerates every possible halting set.
     edges = list(permutations(range(4), 2))
     costs = [sum(w for i, w in enumerate(weights) if m >> i & 1) for m in range(16)]
