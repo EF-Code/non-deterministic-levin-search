@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{07565C}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={NLUS: The cost of two prediction errors across all cutoffs}}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Programs, choices and verification}}
+\fancyhead[R]{\small Working note}
+\fancyfoot[L]{\small 1 January 2027 \quad / \quad AI-assisted draft for independent review}
+\fancyfoot[R]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newcommand{\cost}{W_{h,s}^{*}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\noindent{\LARGE\bfseries The cost of two prediction errors across all cutoffs\par}
+\medskip
+\noindent{\large Non-deterministic Levin Universal Search with a fixed snapshot budget\par}
+\bigskip
+
+A program asks for binary choices. A predictor suggests a direction at each fork. A searcher can try the other direction, save a configuration, restore it or start again. Which verified witnesses must it find if a witness may qualify under \emph{any} time cutoff?
+
+For the strict ranked score in Section~\ref{score}, let $\cost(B)$ be the least worst-case forward work for a deterministic search with at most $h$ prediction errors on the target path and $s$ saved states. The cutoff that justifies the target is unknown. We count work on failures too. This is a single phase for a fixed program. Section~\ref{levin} gives the allocation over unknown programs.
+
+\begin{theorem}\label{rates}
+For two errors, in the unit-edge model as the integer threshold $B$ grows,
+\[
+\boxed{\displaystyle W_{2,s}^{*}(B)=
+\begin{cases}
+\Theta(B^2\log B)&s=0,\\
+\Theta(B^{3/2})&s=1,\\
+\Theta(B^{5/4})&s\ge2.
+\end{cases}}
+\]
+\end{theorem}
+
+\paragraph{Why the second error matters.}
+With one error the alternatives start in increasing order of depth. The earlier note~\cite{rank} obtains $\tfrac12 B\ln B+O(B)$ with one slot. With two errors a later parent can expose a much shallower fork. An earlier deep alternative then disappears from the rank at the shallower witness's cutoff. A single program can require many groups of alternatives that each start again at rank one.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(368,98)
+\color{ink}\linethickness{1pt}
+\put(0,80){\small Parent 1}
+\put(0,54){\small Parent 2}
+\put(0,28){\small Parent 3}
+\put(65,83){\line(1,0){260}}
+\put(75,57){\line(1,0){164}}
+\put(85,31){\line(1,0){68}}
+\linethickness{4pt}
+\put(292,83){\line(1,0){33}}
+\put(206,57){\line(1,0){33}}
+\put(120,31){\line(1,0){33}}
+\linethickness{0.5pt}
+\multiput(190,20)(0,5){15}{\line(0,1){2}}
+\put(196,14){\scriptsize Cutoff for a child of parent 3}
+\put(62,3){\scriptsize Increasing depth $\longrightarrow$}
+\end{picture}
+\end{center}
+\noindent\small Thick segments contain second forks. At the indicated cutoff every fork in the first two segments is absent. The order of parents is unchanged.\normalsize
+
+\paragraph{Scope.}
+The estimates require observation of a hidden accepting flag. They charge repeated forward steps and allow free transfers and controller arithmetic. A different program may find the answer cheaply. These proposed bounds await independent review. Historical priority and wall-clock performance are open.
+
+\newpage
+\section{Which witnesses count?}\label{score}
+
+Unroll a program and input into a rooted ordered tree. Each edge is a unit forward transition. A node has one continuation, two choices, or a terminal flag. Verification ends at the flag. The predicted edge at a fork is called zero. The opposite edge is one. Predictions are fixed under replay. Predictor work can be inserted as unary edges. The lower bounds use free fixed labels. Only forward steps, reset to the root and restore of a saved configuration can produce the active configuration. Restoring preserves the copy. Counters and directions cannot be used as runnable states.
+
+\paragraph{Runs.}
+The level-zero run follows predictions and unary edges. Each fork on it starts a level-one run with the opposite edge and then follows predictions. Continue this construction recursively. Order each positive level by parent order, then by increasing fork position within that parent. A positive run has an absolute start $a$, the one-based step of its forced first edge. Its duration $T$ includes that edge and can be infinite. The starts within a parent are strictly increasing. Starts from different parents can be equal or out of order.
+
+\paragraph{A cutoff is shared along one path.}
+At absolute depth $u$ retain a run if $a\le u$ and truncate its duration to $\min(T,u-a+1)$. For a retained run let $r(u)$ be one plus the number of retained predecessors at the same level, and let $M(u)$ be their largest truncated duration, zero if none. The list is finite at finite depth.
+
+A verified terminal $v$ at depth $e$ uses runs at levels $0,\ldots,j$. Let $x_j$ be its last run's duration. For each earlier level let $x_i$ be the one-based local position of the predicted edge at the fork where the next error is taken. That alternative starts the next run. In particular, a second error cannot be taken at position one of the first-error run. For $u\ge e$ define
+\[
+ D_u(v)=\max\left\{x_0,\ \max_{1\le i\le j}
+        r_i(u)\max(x_i,M_i(u))\right\}.
+\]
+An empty maximum is zero. For $j>h$ assign infinite score. A cutoff cannot finish an incomplete verification. Although new earlier runs can enter the list as $u$ increases, none can leave it. Each rank and maximum is nondecreasing. Thus
+\[
+                    D_*(v)=\min_{u\ge e}D_u(v)=D_e(v).
+\]
+The phase must find a verified witness whenever some terminal has $D_*\le B$. Different terminals may justify themselves at different depths. The phase can also succeed on another terminal. A negative result is inconclusive.
+
+\paragraph{Example.}
+Suppose three second runs in list order start at steps $12,13,5$. For a third run ending at step 8 the rank is one. At step 12 it is two, and at step 13 it is three. Ranking the starts once in their untruncated order would overcharge the shallow witness. Sorting the starts by depth would change the prescribed order.
+
+\newpage
+\section{An exact finite characterization for every fixed cap}
+
+Call a finite tree admissible when all its leaves have at most $h$ discrepancies and score at most $B$. Evaluate the scores in the tree itself, with terminal flags treated as possible marks. Each path then has length at most $(h+1)B$. There are only finitely many such shapes.
+
+\begin{theorem}\label{finite}
+With $s\ge h$, $\cost(B)$ equals the maximum number of edges of an admissible tree.
+\end{theorem}
+\begin{proof}
+On any admissible tree, mark the last new terminal visited on rejection. Every edge must be traversed before or on discovery, even if the topology is known. This proves the lower bound.
+
+For the reverse direction use depth-first search. Before each proposed step at absolute depth $u$ (the depth after the step), check every run on the current path. For an ancestor test the fork position where that path departed. For the active run test its proposed local position. Require the score test at $u$ using only earlier completed or timed-out runs at that level, with their actual logical lengths clipped at $u$. Stop the current run on failure. Before taking an allowed predicted edge, explore its opposite if the cap permits and the new run's first step passes as well. Save the fork during the excursion. Resume the prediction on return. Only the initial forced edge of a positive run is exempt from offering an alternative. Stop on acceptance.
+
+Every prior run in a test belongs to the true predecessor list when its start is visible. Depth-first exploration encounters runs at each level in the prescribed order, with possible omissions. Earlier observed lengths never exceed their true values. For a required witness at $e$, every test along the way uses $u\le e$ and local needs no greater than the final needs. Hence no test can cut off that witness. Each run takes at most $B$ steps and only $h$ excursions can nest, so the phase terminates.
+
+Complete the all-reject traversal, keeping exactly its visited edges. If an alternative was visited, its predicted sibling was also taken. A skipped alternative leaves a unary step. Every retained run ends at a leaf along its predicted continuation. At its last step every predecessor of that run and of each path ancestor in the retained tree had already completed. No later traversal inserts an earlier run in these lists. Thus the recorded test at that depth is precisely the leaf's test in the retained tree. The entire retained tree is admissible. With $h$ slots each edge was paid for once, giving the upper bound. An early hit costs no more than completing the rejection traversal.
+\end{proof}
+
+The retained tree can have easier scores than the original. The proof does not assume that every visited terminal was originally eligible. The finite result does not give an efficient enumeration for large thresholds.
+
+\newpage
+\section{The packing bound for two errors}\label{packing}
+
+In an admissible tree the main path costs at most $B$. Its $i$th fork is at $k_i$ and starts a first-error run, called parent $i$. This run has length at most $\lfloor B/i\rfloor$, since the earlier main forks are visible by its end. All parents together cost $O(B\log(2B))$. Call the second-error runs children. They begin at distinct steps within a parent and follow predictions to their leaves.
+
+\paragraph{A restriction on starts.}
+A child of length at least $L$ beginning at $a$ ends at depth at least $a+L-1$. It therefore has fewer than $N=\lfloor B/L\rfloor$ preceding children with starts at most $a+L-1$. This uses only rank times duration, and remains true in any subsequence. Within one parent there are at most $N$ such children.
+
+\paragraph{Two scales.}
+Take powers of two $L,m\le B$. Keep children with lengths in $[L,2L)$ and parents indexed in $[m,2m)$. In list order, cut this subsequence into $g$ full consecutive blocks of $2N$ children, followed by a remainder. Write $z_b$ for the $N$th smallest start in block $b$, counting ties. Every later child must start at most at $z_b-L$. Otherwise the $N$ predecessors witnessing $z_b$ would be visible. In particular $z_b-z_{b+1}\ge L$.
+
+For $g\ge2$ let $K$ be the main fork position of the first parent represented in the last full block. The last block starts at depths at least $K$. Each start in the first block is at most $K+B/m$, since parent indices are nondecreasing and each parent has length at most $B/m$. Consequently
+\[
+       (g-1)L\le z_1-z_g\le B/m,\qquad 2gN\le mN .
+\]
+
+\paragraph{The additional constraint.}
+For each $b=2,\ldots,g$, at least $N$ starts in block $b$ lie in the integer interval $[z_b,z_{b-1}-L]$. Its size is at most $z_{b-1}-z_b$. If $p_b$ parents occur in the block, each contributes at most one start per position. Thus
+\[
+ N\le p_b(z_{b-1}-z_b),\qquad
+ \sum_{b=2}^g p_b\le m+g .
+\]
+The latter follows because each parent is contiguous and each block boundary splits at most one parent. Cauchy--Schwarz gives
+\[
+ (g-1)^2 N\le(m+g)(z_1-z_g)\le 2B.
+\]
+Since $N\ge B/(2L)$, this bounds $g-1$ by $2\sqrt L$. Each block and the remainder cost at most $4B$ apiece. The total for this pair of scales is therefore
+\[
+ O\!\left(B\left[1+\min\{m,B/(mL),\sqrt L\}\right]\right).
+\]
+
+\newpage
+\section{Summation and a matching tree}\label{match}
+
+The additive ones over the pairs of scales cost $O(B\log^2(2B))=O(B^{5/4})$. For each fixed $L$, sum the minimum over dyadic $m$.
+
+\begin{itemize}
+\item If $L\ge\sqrt B$, split at $m=\sqrt{B/L}$. The two geometric tails from $m$ and $B/(mL)$ sum to $O(\sqrt{B/L})$. Summing over these $L$ gives $O(B^{1/4})$.
+\item If $L<\sqrt B$, split at $\sqrt L$ and $B/L^{3/2}$. Each outer geometric tail sums to $O(\sqrt L)$. On the middle range use $\sqrt L$ for each of $O(1+\log(B/L^2))$ dyadic values. Writing $L$ within a factor two of $2^{-j}\sqrt B$ gives a bound of order $B^{1/4}(1+j)2^{-j/2}$ at that scale. The sum is $O(B^{1/4})$.
+\end{itemize}
+
+Multiplying by $B$ yields $O(B^{5/4})$ child work. Theorem~\ref{finite} gives the two-slot upper bound. In particular, a separate harmonic factor for each discrepancy level would underestimate the worst case.
+
+\paragraph{Descending windows.}
+Fix $n\ge2$ and set $B=3n^4$. Use $n$ successive main forks, so $k_i=i$. Parent $i$ has $n^2$ consecutive forks at absolute steps
+\[
+  a_i,\ldots,a_i+n^2-1,\qquad a_i=n+1+2(n-i)n^2 .
+\]
+All other positions after the forced edge are unary. End the predicted parent continuation immediately after its last fork. Give every child a disjoint tail of total length $n^2$, counting its forced edge.
+
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+$n=4$ & Child starts & Child end depths & Largest child rank at its end\\
+\midrule
+Parent 1 & 101--116 & 116--131 & 16\\
+Parent 2 & 69--84 & 84--99 & 16\\
+Parent 3 & 37--52 & 52--67 & 16\\
+Parent 4 & 5--20 & 20--35 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every depth is at most $n+2n^3-1\le3n^3$. A first-level test thus costs at most $n\cdot3n^3$. The latest child end in parent $i$ is $a_i+2n^2-2$, strictly before the first child start of any earlier parent. At its own end each child sees only predecessors in its parent. Rank and preceding lengths are at most $n^2$. All leaves qualify. The $n^3$ disjoint children alone require $n^5$ forward steps. Taking $n=\lfloor(B/3)^{1/4}\rfloor$ for large arbitrary $B$ proves the matching lower bound, even with unlimited snapshots.
+
+\newpage
+\section{Replay with one or zero slots}\label{replay}
+
+Use the same logical traversal as in Theorem~\ref{finite}. Reconstruct the current fork from a saved ancestor or the root by replaying recorded directions. Replay leaves the logical clocks and run histories unchanged.
+
+\paragraph{One slot, upper bound.}
+On the first $\lfloor\sqrt B\rfloor$ explored parents save the inner fork around each child. Return to the main path by resetting and replaying up to $B$ steps once per parent. On subsequent parents keep the outer fork instead. Each child return inside parent $i$ takes at most $B/i$ steps, and there are at most $B/i$ such returns. The extra work is at most
+\[
+ B\lfloor\sqrt B\rfloor + B^2\sum_{i>\sqrt B}i^{-2}=O(B^{3/2}).
+\]
+Indices refer to the retained tree. The no-replay work on page 5 is smaller.
+
+\paragraph{One slot, lower bound.}
+Use the nested example of~\cite{rank}, with $B=3n^2$. A unary stem of length $n^2$ leads to $n$ successive main forks. Each alternative enters a private stem of length $n$ followed by $n$ more consecutive forks. Each second alternative terminates immediately. The main path has length $n^2+n$, each parent has length $1+2n$ and all $n^2$ children have length one. Even the full lists satisfy the strict tests.
+
+Call a parent captured if the algorithm ever saves a state inside that parent subtree. At the first such save the active state and the sole slot are inside together. To first capture another parent requires a new traversal of the entire main stem. Thus charge $n^2$ main steps for each captured parent, including the first. In each uncaptured parent, inspecting its $n$ child terminals requires crossing its private stem $n$ times. These internal charges are disjoint from the main charges. Marking the last of the $n^2$ child terminals forces at least $n^3$ steps. Count captures only through that discovery.
+
+\paragraph{Zero slots, upper bound.}
+There are at most $B$ parents and $\sum_{i\le B}\lfloor B/i\rfloor$ children. Each return requires replaying at most $2B$ steps. This gives $O(B^2\log(2B))$.
+
+\paragraph{Zero slots, lower bound.}
+Take $n$ a power of two, $B=8n^2$, and $2n-1$ main forks at $k_i=n^2+i$ after a shared stem. Group parents by $m\le i<2m$ for $m=1,2,4,\ldots,n$. With $w=n^2/m$ give each parent in this group $w$ consecutive unit children starting at $n^2+2n+w$ through $n^2+2n+2w-1$. End that parent there. Each group contributes $mw=n^2$ marks. Earlier groups are invisible at these child ends, so child rank is at most $n^2$. At such a depth every visible parent duration is at most $2n+2w\le4w$ and rank at most $2m$. The main path also qualifies. Each new child requires the shared stem again, costing at least $n^4(1+\log_2 n)$. Rounding $n$ down to the nearest permitted scale in both constructions completes Theorem~\ref{rates}.
+
+\newpage
+\section{Consequences for universal search}\label{levin}
+
+\paragraph{Robustness of the rates.}
+In the earlier price model~\cite{rank}, a run of rank $r$ and local need $x$ pays $rP(x,M)$ where $M$ may ignore a fixed number of the longest earlier durations. If $x\le P(x,M)\le\max(x,M)$, the same three asymptotic orders hold for two errors. The strict lower-bound trees remain eligible. For the upper bound, cover the more permissive promise $rx\le B$ at each positive level. Use the algorithm on page 3 omitting predecessor-duration tests while retaining the rank tests at the candidate depth. The retained tree then satisfies the local rank tests. The packing and replay proofs used only these tests. The strict implementation and exact small maxima in this report use no exceptions.
+
+\paragraph{Staging over programs.}
+Define nondecreasing integer allowances for $B\ge1$,
+\[
+ F_s(B)=
+ \begin{cases}
+ B^2(1+\lfloor\log_2 B\rfloor)&s=0,\\
+ \lceil B^{3/2}\rceil&s=1,\\
+ \lceil B^{5/4}\rceil&s\ge2 .
+ \end{cases}
+\]
+At stage $n$, for each prefix program $p$ with $|p|\le n$ choose the largest $B$ with $F_s(B)\le2^{n-|p|}$. Also run a uniform NLUS phase~\cite{main} at threshold $2^{n-|p|}$. Assume enumeration through each length is effective and each phase starts fresh. Kraft's inequality bounds stage work by $O(2^n)$. Summing the geometric series to the first sufficient stage gives for each accepting path $v$
+\[
+ O\left(2^{|p|}\min\{F_s(D_*(v)),\,2^{b(v)}t(v)\}\right).
+\]
+Assume at least one step through verification. Here $b$ counts binary choices and $t$ includes verification but excludes the predictor. The ranked score counts charged predictions. Interpret the first entry as infinite for more than two errors. The fallback therefore preserves completeness. No separate horizon code is charged. The proof gives an upper bound for the combined search. Another program may beat either allowance. The VM comparison measures single phases only.
+
+\paragraph{Implementing the visible history.}
+Keep one index of completed runs per positive level, keyed by start depth. For a proposed depth $u$ let $r$ be one plus the count with start at most $u$. Put $f=\lfloor B/r\rfloor$. The strict test fails if the local need exceeds $f$, or if a previous duration greater than $f$ has start at most $u-f$. This last test is exact since $u-a+1>f$ iff $a\le u-f$ for integers. Two prefix queries suffice. A sparse Fenwick tree stores counts and maxima up to $(h+1)B$. Parent clocks exclude time spent exploring children. Replays update neither the histories nor the logical clocks.
+
+\paragraph{Resource boundary.}
+One slot means one saved runnable configuration. Directions, the history index and scheduler bookkeeping use additional space. The counts do not include controller operations, transfer time or program enumeration. Reducing total storage while preserving the same rates is a separate problem.
+
+\newpage
+\section{Checks and comparison with fixed cutoffs}
+
+\paragraph{Finite extremal values.}
+An enumeration independent of the scheduler assigns increasing main fork positions, parent lengths, subsets of child positions and child lengths. It tests every leaf at its own depth against the earlier lists. Extending the main path by unary steps up to $B$ cannot hurt eligibility. With this convention the strict maxima from Theorem~\ref{finite} are
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$B$ &1&2&3&4&5&6&7&8\\
+\midrule
+$W_{2,2}^*(B)$&2&6&9&14&17&23&26&33\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Coverage.}
+Across 1,373 ordered unary/binary shapes through ten vertices, a separate checker literally truncated trees at every depth. It evaluated full run lists, including predecessors skipped by the online test. All 130,662 eligible single-mark trials succeeded for the tested caps and storage budgets. The checker examined 25,650 retained trees for caps two and three. The three-error tests concern the finite characterization only. The lower families were also executed. At $n=12$ the descending tree spent 248,832 steps on children, 20,814 on parents and 12 on the main path with two slots.
+
+\paragraph{A controlled VM trial.}
+One program permits four positions for each of two deviations. Selecting the first deviation incurs $360,240,120,0$ writes respectively before the next set of forks. The second deviation leads to 80 writes and a halt, then equality verification. Each choice includes a paid prediction of zero. Run all 16 target strings at $B=768$. The table includes misses and transfer bytes in both directions.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Policy & Hits & Forward steps & Bytes transferred\\
+\midrule
+Best common cutoff, two slots &8&17,994&15,250\\
+All cutoffs, zero slots &16&55,275&0\\
+All cutoffs, one slot &16&22,315&16,954\\
+All cutoffs, two slots &16&22,227&20,648\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fixed-cutoff scheduler of~\cite{rank} was swept over all integer cutoffs through 923, a bound on the longest path. Larger cutoffs are equivalent. Retrying only misses from scratch with a common sequence needed at least three cutoffs. A dynamic program on unsolved subsets found the cheapest such sequence, $469,124,239$, at 26,710 total steps. This control was tuned on the test cases. Different thresholds, per-input advice, cross-phase reuse and other fixed-cutoff schedulers are outside this comparison.
+
+\paragraph{Priority and limits.}
+The one-error hyperbolic calculation~\cite{hyper} relies on increasing start depths. The main new argument proposed here concerns the descending blocks on page 4. The one-slot obstruction comes from~\cite{rank,main}. The tests are internal. They cannot certify the asymptotic arguments, historical priority or real-world speedup.
+
+\begingroup\small
+\begin{thebibliography}{3}
+\bibitem{main} E. Francis. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/cd20922671dda7e0d33a2176ea681ae54c4d39bd/manuscript.pdf}{Non-deterministic Levin Universal Search}. Sections 1 and 7, 2026.
+\bibitem{rank} NLUS project. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/cd20922671dda7e0d33a2176ea681ae54c4d39bd/docs/ranked-snapshots.pdf}{A snapshot threshold for ranked discrepancy search}. 2026.
+\bibitem{hyper} NLUS project. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/cd20922671dda7e0d33a2176ea681ae54c4d39bd/docs/hyperbolic.md}{Hyperbolic dovetailing and the one-error NLUS bound}. 2027.
+\end{thebibliography}
+\endgroup
+\end{document}
