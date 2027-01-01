@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "m": 5,
+      "d": 3,
+      "subsets": 32,
+      "literal": 32,
+      "tests": 224
+    },
+    {
+      "m": 10,
+      "d": 10,
+      "subsets": 1024,
+      "literal": 17,
+      "tests": 7168
+    },
+    {
+      "m": 12,
+      "d": 11,
+      "subsets": 4096,
+      "literal": 63,
+      "tests": 28672
+    },
+    {
+      "m": 12,
+      "d": 12,
+      "subsets": 4096,
+      "literal": 63,
+      "tests": 28672
+    }
+  ],
+  "tuples": [
+    {
+      "m": 12,
+      "bits": 1,
+      "d": 8,
+      "words": 144,
+      "messages": 1
+    },
+    {
+      "m": 12,
+      "bits": 2,
+      "d": 6,
+      "words": 1728,
+      "messages": 3
+    },
+    {
+      "m": 12,
+      "bits": 3,
+      "d": 6,
+      "words": 20736,
+      "messages": 7
+    },
+    {
+      "m": 10,
+      "bits": 4,
+      "d": 4,
+      "words": 100000,
+      "messages": 15
+    }
+  ],
+  "design": {
+    "subsets": 495,
+    "max_per_block": {
+      "10": 45,
+      "11": 165
+    },
+    "uncovered": [
+      330,
+      210,
+      126,
+      70,
+      35,
+      15,
+      5,
+      1,
+      0
+    ],
+    "work_8": 10630,
+    "work_9": 10230
+  }
+}

@@ -155,3 +155,34 @@ theorem block_minimum (q z k : Nat) (positive : 0 < q) :
 
 #print axioms block_minimum
 end Hidden
+
+namespace Hidden
+-- The counts are numbers of tuples assigned to each possible message.
+-- Every assigned p-tuple uses only the K or fewer names in that message.
+theorem half_covered (m b K : Nat) (counts : List Nat)
+    (messages : counts.length ≤ 2^b)
+    (tuples : counts.sum = m^(b+1))
+    (perMessage : ∀ n ∈ counts, n ≤ K^(b+1)) :
+    m ≤ 2*K := by
+  have bound : ∀ xs : List Nat, (∀ n ∈ xs, n ≤ K^(b+1)) →
+      xs.sum ≤ xs.length * K^(b+1) := by
+    intro xs
+    induction xs with
+    | nil => simp
+    | cons n ns ih =>
+      intro H
+      have small := H n (by simp)
+      have tail := ih (fun v hv => H v (List.mem_cons_of_mem _ hv))
+      rw [List.sum_cons, List.length_cons, Nat.succ_mul]
+      omega
+  have pow : m^(b+1) ≤ (2*K)^(b+1) := by
+    rw [← tuples, Nat.mul_pow]
+    apply Nat.le_trans (bound counts perMessage)
+    apply Nat.mul_le_mul_right
+    exact Nat.le_trans messages (Nat.pow_le_pow_right (by decide) (by omega))
+  apply Classical.byContradiction
+  intro h
+  exact Nat.not_lt_of_le pow (Nat.pow_lt_pow_left (by omega) (by omega))
+
+#print axioms half_covered
+end Hidden
