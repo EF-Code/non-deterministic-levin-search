@@ -1,0 +1,310 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "seed": 71203,
+  "summary": {
+    "balanced": {
+      "equal": {
+        "checks": 24871,
+        "feasible": 25,
+        "plan_ns": 608262,
+        "solved": 25,
+        "steps": 479262,
+        "verify_ns": 41915166,
+        "wall_ns": 803085095
+      },
+      "equal-skip": {
+        "checks": 43351,
+        "feasible": 25,
+        "plan_ns": 618049,
+        "solved": 25,
+        "steps": 407934,
+        "verify_ns": 68774022,
+        "wall_ns": 782687856
+      },
+      "first": {
+        "checks": 12155,
+        "feasible": 25,
+        "plan_ns": 364816,
+        "solved": 25,
+        "steps": 528451,
+        "verify_ns": 18421045,
+        "wall_ns": 663955766
+      },
+      "levin": {
+        "checks": 3149,
+        "feasible": 25,
+        "plan_ns": 131564,
+        "solved": 23,
+        "steps": 1146948,
+        "verify_ns": 4867012,
+        "wall_ns": 938697237
+      },
+      "levin-skip": {
+        "checks": 34083,
+        "feasible": 25,
+        "plan_ns": 143260,
+        "solved": 25,
+        "steps": 380533,
+        "verify_ns": 57325176,
+        "wall_ns": 322267509
+      },
+      "logical": {
+        "checks": 12370,
+        "feasible": 25,
+        "plan_ns": 155372,
+        "solved": 22,
+        "steps": 592177,
+        "verify_ns": 23659068,
+        "wall_ns": 1014319481
+      },
+      "pool": {
+        "checks": 24871,
+        "feasible": 25,
+        "plan_ns": 628524,
+        "solved": 25,
+        "steps": 479262,
+        "verify_ns": 41527010,
+        "wall_ns": 788859128
+      },
+      "pool-skip": {
+        "checks": 43351,
+        "feasible": 25,
+        "plan_ns": 652817,
+        "solved": 25,
+        "steps": 407934,
+        "verify_ns": 77010649,
+        "wall_ns": 768081414
+      },
+      "uniform": {
+        "checks": 8651,
+        "feasible": 25,
+        "plan_ns": 125552,
+        "solved": 25,
+        "steps": 1015133,
+        "verify_ns": 13237267,
+        "wall_ns": 808572879
+      },
+      "v3": {
+        "checks": 13337,
+        "feasible": 25,
+        "plan_ns": 132786,
+        "solved": 22,
+        "steps": 578087,
+        "verify_ns": 22808884,
+        "wall_ns": 1100953931
+      },
+      "v3-skip": {
+        "checks": 37685,
+        "feasible": 25,
+        "plan_ns": 135903,
+        "solved": 25,
+        "steps": 457399,
+        "verify_ns": 66964426,
+        "wall_ns": 1103974047
+      }
+    },
+    "skew": {
+      "equal": {
+        "checks": 24871,
+        "feasible": 25,
+        "plan_ns": 601220,
+        "solved": 25,
+        "steps": 479262,
+        "verify_ns": 42275557,
+        "wall_ns": 787282276
+      },
+      "equal-skip": {
+        "checks": 43351,
+        "feasible": 25,
+        "plan_ns": 615383,
+        "solved": 25,
+        "steps": 407934,
+        "verify_ns": 74762705,
+        "wall_ns": 778112091
+      },
+      "first": {
+        "checks": 15268,
+        "feasible": 25,
+        "plan_ns": 373040,
+        "solved": 25,
+        "steps": 510974,
+        "verify_ns": 26448468,
+        "wall_ns": 662756453
+      },
+      "levin": {
+        "checks": 0,
+        "feasible": 25,
+        "plan_ns": 127470,
+        "solved": 0,
+        "steps": 1179648,
+        "verify_ns": 0,
+        "wall_ns": 925491688
+      },
+      "levin-skip": {
+        "checks": 32730,
+        "feasible": 25,
+        "plan_ns": 163967,
+        "solved": 25,
+        "steps": 380533,
+        "verify_ns": 56915800,
+        "wall_ns": 312060829
+      },
+      "logical": {
+        "checks": 12097,
+        "feasible": 25,
+        "plan_ns": 127107,
+        "solved": 22,
+        "steps": 609348,
+        "verify_ns": 20503446,
+        "wall_ns": 972360095
+      },
+      "pool": {
+        "checks": 24651,
+        "feasible": 25,
+        "plan_ns": 628505,
+        "solved": 25,
+        "steps": 459339,
+        "verify_ns": 38786221,
+        "wall_ns": 799612177
+      },
+      "pool-skip": {
+        "checks": 43131,
+        "feasible": 25,
+        "plan_ns": 670863,
+        "solved": 25,
+        "steps": 404487,
+        "verify_ns": 71130963,
+        "wall_ns": 771388618
+      },
+      "uniform": {
+        "checks": 3745,
+        "feasible": 25,
+        "plan_ns": 126514,
+        "solved": 24,
+        "steps": 1132717,
+        "verify_ns": 5710571,
+        "wall_ns": 855661337
+      },
+      "v3": {
+        "checks": 13339,
+        "feasible": 25,
+        "plan_ns": 129208,
+        "solved": 22,
+        "steps": 588825,
+        "verify_ns": 26119403,
+        "wall_ns": 1173815141
+      },
+      "v3-skip": {
+        "checks": 38227,
+        "feasible": 25,
+        "plan_ns": 132613,
+        "solved": 25,
+        "steps": 464183,
+        "verify_ns": 67991237,
+        "wall_ns": 1144620803
+      }
+    },
+    "unique": {
+      "equal": {
+        "checks": 24871,
+        "feasible": 25,
+        "plan_ns": 537873,
+        "solved": 25,
+        "steps": 479162,
+        "verify_ns": 38919660,
+        "wall_ns": 798385047
+      },
+      "equal-skip": {
+        "checks": 43362,
+        "feasible": 25,
+        "plan_ns": 574740,
+        "solved": 25,
+        "steps": 407834,
+        "verify_ns": 75957059,
+        "wall_ns": 783994952
+      },
+      "first": {
+        "checks": 24871,
+        "feasible": 25,
+        "plan_ns": 327366,
+        "solved": 25,
+        "steps": 479162,
+        "verify_ns": 43050247,
+        "wall_ns": 799295548
+      },
+      "levin": {
+        "checks": 22819,
+        "feasible": 25,
+        "plan_ns": 118457,
+        "solved": 25,
+        "steps": 758353,
+        "verify_ns": 37421108,
+        "wall_ns": 667646611
+      },
+      "levin-skip": {
+        "checks": 41585,
+        "feasible": 25,
+        "plan_ns": 131926,
+        "solved": 25,
+        "steps": 374353,
+        "verify_ns": 71971706,
+        "wall_ns": 343463936
+      },
+      "logical": {
+        "checks": 24882,
+        "feasible": 25,
+        "plan_ns": 111273,
+        "solved": 25,
+        "steps": 479062,
+        "verify_ns": 42643609,
+        "wall_ns": 778257852
+      },
+      "pool": {
+        "checks": 24871,
+        "feasible": 25,
+        "plan_ns": 522817,
+        "solved": 25,
+        "steps": 479162,
+        "verify_ns": 41068163,
+        "wall_ns": 813435511
+      },
+      "pool-skip": {
+        "checks": 43362,
+        "feasible": 25,
+        "plan_ns": 1988259,
+        "solved": 25,
+        "steps": 407834,
+        "verify_ns": 74867198,
+        "wall_ns": 774110206
+      },
+      "uniform": {
+        "checks": 23699,
+        "feasible": 25,
+        "plan_ns": 110622,
+        "solved": 25,
+        "steps": 740353,
+        "verify_ns": 39843288,
+        "wall_ns": 652328280
+      },
+      "v3": {
+        "checks": 24882,
+        "feasible": 25,
+        "plan_ns": 109658,
+        "solved": 25,
+        "steps": 479062,
+        "verify_ns": 41285663,
+        "wall_ns": 791918985
+      },
+      "v3-skip": {
+        "checks": 43362,
+        "feasible": 25,
+        "plan_ns": 122513,
+        "solved": 25,
+        "steps": 407734,
+        "verify_ns": 69873369,
+        "wall_ns": 782715930
+      }
+    }
+  },
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41"
+}
