@@ -2,7 +2,7 @@
 
 [Working note (PDF)](guided-search.pdf) · [LaTeX](guided-search.tex) · [Scheduler](../guided_segments.py) · [Experiment](../guided_study.py) · [All runs](../vm_results/guided.csv)
 
-This is a proposal for independent review, separate from the [main manuscript](../manuscript.pdf). It extends Sections 5–7. The object being searched is still an unknown program and its consumed nondeterministic choices. The stopping condition is still a verified witness. A causal prediction rule can relabel each choice as agreement or error. No probability assumption about the correct answer is needed.
+This is a proposal for independent review, extending the [December manuscript](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf). The general segment argument now appears in [v3, Appendix A.3](../manuscript.pdf). The object being searched is still an unknown program and its consumed nondeterministic choices. The stopping condition is still a verified witness. A causal prediction rule can relabel each choice as agreement or error. No probability assumption about the correct answer is needed.
 
 ## Why a choice cap matters
 

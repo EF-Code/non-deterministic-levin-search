@@ -1,89 +1,86 @@
-# Manuscript, Zenodo and arXiv submission
+# NLUS manuscript v3
 
-Emmanuel Francis, *Non-deterministic Levin Universal Search: Finding Hidden Witnesses with a Fixed Snapshot Budget*. Zenodo preprint, 2026. [All versions](https://doi.org/10.5281/zenodo.25407331) · [Version 1, issued 19 December 2026](https://doi.org/10.5281/zenodo.25407332).
+**Emmanuel Francis · 1 January 2027 · GitHub working revision**
 
-The PDF and source bundle here follow the GitHub working revision. The 21 December revision adds Sections 4 and 7. Use a version-specific DOI when referencing an archived result. The all-versions DOI follows Zenodo releases and does not track individual GitHub merges.
+[Read the 25-page PDF](../manuscript.pdf) · [LaTeX](../manuscript.tex) · [Standalone source archive](nlus-source.tar.gz) · [Verification script](verify-v3.sh)
 
-The [working paper](../manuscript.pdf) proves a distinct-leaf lower bound for free-order witness search under a fixed snapshot budget. It derives a matching upper exponent, relates it to classical pointer simulation, and reports both VM transitions and serialized bytes across 64 targets. For the nested-stem family it also determines the optimal expected work when several leaves accept and their locations are sampled uniformly. Proposition 3 gives the optimal fixed-deadline success probabilities for two uniform or adversarially placed marks on the four-leaf tree. Proposition 4 shows that the gap persists along a growing family, even when the placements give each leaf the same probability of being marked. Theorem 5 gives the asymptotically optimal deadlines for any fixed success probability on this one-snapshot family. Theorem 6 extends the deadline calculation to every fixed positive slot count. Run `python snapshot_deadlines.py` from the repository root to reproduce the allocation constants and the simulated step counts. Theorem 7 gives converging bounds on the optimal worst-case mean. Proposition 8 gives the sharp guarantee at each earlier deadline under an optimal terminal policy. Theorem 9 identifies the joint guarantees at any fixed list of deadlines with those of a [symmetric box search in the limit](../docs/snapshot-prior-art.md#search-with-switching-costs). Run `python snapshot_switch_search.py` for the finite box comparison.
+## What changed since v2
 
-Theorem 10 gives tighter bounds on the limiting mean by ordering visits according to their detection probability per unit cost. Run `python -I -S audit/verify_rates.py` to check these intervals with standard Python. The [visit-order audit](../docs/snapshot-prior-art.md#ordering-visits-to-bound-expected-work) explains the proof and how to regenerate the proposed schedules.
+The central question is how to schedule a program's predicted and unpredicted branches when the cutoff that admits a witness is unknown. A cutoff limits depth along a path. A threshold limits the witness score. Forward work counts all explored steps, including failed attempts and replay.
 
-Theorem 11 characterizes the optimal mean given several deadline requirements. Proposition 12 calculates the extra mean work required for optimal success at a sufficiently late deadline. Run `python -I -S audit/verify_profile.py` for the [certified comparison](../docs/snapshot-prior-art.md#expected-work-under-deadline-constraints). Run `python plot_profile.py` with Matplotlib 3.10.8 and NumPy for [Figure 1](../outputs/profile.pdf).
+| Location | Result | Evidence or implementation |
+| --- | --- | --- |
+| §§2–3, Theorems 1–2 | Rank alternatives across parents at each discrepancy level. Derive the storage threshold, price of stalls and finite recurrence. | [Ranked phases](../ranked_snapshots.py), [checks](../audit/ranked-snapshots.json) |
+| §4, Theorem 3 | With enough snapshots, the exact worst case across cutoffs equals the largest admissible tree by edge count. | [Online search](../multi_horizon.py), [coverage](../audit/multi-horizon.json) |
+| §5, Theorems 4–5 | For one error, count the upper triangle of the product table. Distinguish fixed commitments from adaptive coverage. | [Product comparison](../docs/hyperbolic.md), [checks](../audit/best-horizon.json) |
+| §6, Theorem 6 | For two errors, derive matching orders of forward work for zero, one and at least two slots. | [Construction and audit](../docs/two-errors.md), [small maxima](../audit/cutoff-frontier.json) |
+| §7, Theorem 7 | Allocate work over unknown prefix programs, with an unconditional uniform fallback. | [Ranked VM](../ranked_snapshot_vm.py), [uniform segments](../snapshot_segments.py) |
+| §8 | Report exhaustive finite checks and VM comparisons, including one example favoring retries. | [84 targets](../vm_results/ranked-snapshots.csv), [two-error retries](../audit/cutoff-vm.json) |
+| Appendix A, Theorems 8–9 | Strengthen the replay converse and quantify the cost of greedy coverage on common profiles. | [Unit costs](../audit/verify_segments.py), [weighted check](../audit/v3_replay.py), [results](../audit/v3-replay.json) |
 
-Theorem 13 covers partial sweeps and proves that the least mean required for optimal success first reaches a local maximum and then a local minimum as the deadline grows. Run `python -I -S audit/verify_early.py` for the [turning points and half-sweep intervals](../docs/snapshot-prior-art.md#early-deadlines-and-the-two-turning-points) and `python plot_early.py` for [Figure 2](../outputs/early.pdf).
+**Replay corrections and scope.** V2 Theorem 37 gave the valid weaker bound $2W/B$. The v3 proof gives $W/B$ for the mass of distinct leaves above a single threshold with positive atomic step costs. The simulator starts with empty slots. The appendix gives counterexamples for a free preloaded checkpoint and for summing leaf-specific scores. It also derives a stronger distinct-leaf charge on nested stems and shows why an optimal admission threshold can lead to excess full-coverage work. The universal guarantee counts simulator and verification transitions. Snapshot traffic and scheduler arithmetic require separate accounting.
 
-Theorem 14 rules out a common optimum for mean work and success at any fixed positive time after the stem for two or more slots. Run `python -I -S audit/verify_price.py` to verify the [linear lower bounds](../docs/snapshot-prior-art.md#strict-cost-of-deadline-optimality).
+**Continuity with earlier versions.** The longer studies of multiple marks, deadlines, advice and word-oracle reconstruction remain in [the December manuscript](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/manuscript.pdf). Its [theorem index and commands](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/paper/README.md) and [source bundle](https://github.com/EF-Code/non-deterministic-levin-search/blob/67bdc1efa0e7bcb8d3e67d664596ca57f15221e2/paper/nlus-source.tar.gz) retain the old numbering.
 
-Proposition 15 bounds the initial success rate under mean optimization. Run `python -I -S audit/verify_initial.py` to check the intervals and `python -I -S audit/verify_two_locations.py` for the finite graph example. The [proof notes](../docs/snapshot-prior-art.md#initial-success-and-imperfect-graph-search) explain the order of limits and the graph model.
+## Companion material
 
-Theorem 16 gives a sharp simultaneous guarantee across all deadlines on a family of four-leaf trees and computes the minimum mean work. Run `python snapshot_four_leaf.py` to reproduce the [exact finite games](../docs/snapshot-prior-art.md#one-four-leaf-policy-across-deadlines) with zero, one and two slots.
+* **Offline checkpointing** assumes a known execution tree and requires all leaves. See [free transfers](../replay/note.pdf), [charged transfers](../replay/charges.pdf), [depth-first order](../replay/ratio.pdf) and [planner controls](../replay/README.md).
+* **NLUS–Nodus** compares checkpoint placement for a fixed compression menu. See the [study and pinned Nodus record](../docs/nlus-nodus.md). The execution times and codec outputs concern that menu.
 
-Theorem 17 shows that even unlimited snapshots cannot achieve all the separate deadline optima on symmetric eight-leaf trees with two hidden marks. Run `python -I -S audit/verify_eight.py` to check the two sharp fractions. [Worked example and comparison with expanding search](../docs/snapshot-prior-art.md#eight-leaves-with-enough-snapshots-to-avoid-replay).
+Independent mathematical review and historical priority are open. The [prior-work comparison](../docs/ranked-prior-art.md) records the limits of the literature search. The PDF discloses AI assistance.
 
-Theorem 18 gives bounds across all depths, a policy for arbitrary mark counts and an exact sixteen-leaf example. Run `python snapshot_blocks.py` and `python -I -S audit/verify_depth.py`. [Proof outline, prior work and reproduction](../docs/snapshot-prior-art.md#a-deadline-gap-at-every-depth).
+## Metadata for the next Zenodo version
 
-Theorem 19 determines the worst simultaneous fraction over all sixteen-leaf level lengths with at least eight snapshots. It proves a sharp two-bit threshold for selecting orders in advance. Proposition 20 shows why adaptive selection needs no advance message. Run `python -I -S audit/verify_sixteen.py` and `python snapshot_advice.py`. The [certificate and code](https://github.com/EF-Code/non-deterministic-levin-search/tree/39e21be28320303c95f512407fc8ef8f3ab48674) are pinned separately from the TeX archive. [Explanation and prior work](../docs/snapshot-prior-art.md#what-two-bits-buy-on-sixteen-leaves).
-
-Theorem 21 gives the exact deterministic advice cost of choosing an order that attains 80% of every deadline optimum on a family of growing binary depth. An adaptive search attains 81% with three snapshots. Theorem 22 proves a 75% asymptotic threshold, including a lower bound with shared coins. Run `python -I -S audit/verify_scale.py` and `python snapshot_scale.py` for the [finite checks and replay experiment](../docs/snapshot-prior-art.md#how-advice-grows-with-depth).
-
-Theorem 23 resolves the fixed-message question. A single precommitted order law with zero advice exceeds 75% at every finite depth, and its optimal excess decays exponentially. Theorem 24 shows that one advice bit with shared randomness eventually beats every fixed number of bits with independent randomness. Run `python -I -S audit/verify_threshold.py` and `python snapshot_threshold.py` for the [checks and literature comparison](../docs/snapshot-prior-art.md#the-finite-advantage-and-shared-randomness).
-
-Theorem 25 gives matching asymptotic bounds on the number of shared bits needed to retain half the optimal one-bit advantage over 75%. Run `python -m audit.verify_seeds` for the [finite comparison table and connection to dynamic dictionaries](../docs/snapshot-prior-art.md#the-cost-of-sharing-a-random-seed).
-
-Theorem 26 and Lemmas 27–28 establish the work bound for a separate oracle model in which one word changes per transition. Proposition 29 shows that completing a saved vector with one extra word can reduce optimal work by an unbounded factor. Run `python snapshot_history.py` and `python -m audit.verify_history` for the [charged schedules and exact small-tree checks](../docs/snapshot-prior-art.md#compressed-histories-and-the-value-of-one-word).
-
-Theorem 30 and Lemmas 31–32 extend the analysis to logarithmic word lengths. Theorem 33 locates the padding threshold for retaining the full one-word advantage. Run `python snapshot_packed.py`, `python -m audit.verify_packed` and `python -m audit.verify_windows` for the [experiment and proof checks](../docs/snapshot-prior-art.md#logarithmic-words-and-packed-undo-records).
-
-Theorem 34 matches the work bounds up to constant factors and determines the exponent when word width grows proportionally to vector length. Proposition 35 extends the bound across all undo budgets. Run `python snapshot_depth_log.py` and `python -m audit.verify_depth_log` for the [equal-budget comparison and local checks](../docs/snapshot-prior-art.md#the-savings-exponent-at-fixed-word-width-ratio).
-
-Theorem 37 gives a path score for fixed-slot replay and a converse for the mass of inspected leaves. Theorem 38 applies the scheduler to unknown programs and choices, recovering the Levin transition bound with no saved configurations. Run `python snapshot_segments.py` and `python -m audit.verify_segments` for the [VM comparisons and exact checks](../docs/snapshot-prior-art.md#scheduling-programs-by-the-positions-of-choices).
-
-Run `python -I -S audit/verify_mean.py` from the repository root to verify the earlier Theorem 7 bounds with standard Python. [Proof and literature audit](../docs/snapshot-prior-art.md#audit-of-the-fixed-slot-results-13-december-2026) Run `python snapshot_mean.py` with NumPy and SciPy to reproduce the numerical bounds (tested with NumPy 2.3.5 and SciPy 1.17.0). The checker uses integer arithmetic to validate the solver’s proposed time prices and search schedules. The reproducibility section links to the experimental revision and commands. Appendix A gives the machine simulation and path compiler.
-
-## Submission fields
+Use **v3** in the [existing Zenodo series](https://doi.org/10.5281/zenodo.25407331). [V2](https://doi.org/10.5281/zenodo.25516620) was issued on 22 December 2026 and [v1](https://doi.org/10.5281/zenodo.25407332) on 19 December 2026. Those DOIs identify earlier releases. This GitHub revision does not assign a new DOI. The publication date should reflect the actual release.
 
 **Title**
 
 ```text
-Non-deterministic Levin Universal Search: Finding Hidden Witnesses with a Fixed Snapshot Budget
+Non-deterministic Levin Universal Search: Ranked Search with Limited Snapshots and Unknown Time Cutoffs
 ```
 
-**Author**
-
-```text
-Emmanuel Francis
-```
+**Author** Emmanuel Francis
 
 **Abstract**
 
 ```text
-How much replay is unavoidable with $k$ saved configurations? In a forward-only binary tree simulator, the optimal worst-case work to reach a verified goal of slenderness cost at most $C$ is $\Theta_k(C^{1+1/(k+1)})$. A finer bound uses the positions of choices. Partition the path into at most $k+1$ segments, minimizing the maximum segment length divided by the probability of reaching its endpoint. An online scheduler attains this score up to a factor depending on $k$. A converse bounds the probability mass of inspected leaves above any score threshold. The bounds match on trees whose leaves have a common branching profile. Applied to Non-deterministic Levin Universal Search (NLUS), the scheduler finds a verified witness in fewer than $4\cdot 2^{L_R(x)}$ simulated transitions even with zero snapshots, where $L_R$ charges program bits, consumed choice bits and rounded log runtime. On 64 six-bit targets, two slots reduce transitions from 300,736 to 114,912. In a separate word oracle, each transition replaces one hidden word of an $s$-word vector. With $ps+b$ data words, $0\le b<s$, and logarithmic control space, arbitrary encodings give optimal work $\Theta_p(C(C/(b+1))^{1/p})$ for suitable word and vector sizes. On a nested family we determine the savings from partial undo records up to constant factors. For several hidden marks we compare uniform and worst-case placement. A symmetric box search with switching costs characterizes the least limiting worst-case mean subject to multiple deadlines for $k\ge2$. With two marks on a depth-$d$ family, the optimal advantage over $75\%$ of every deadline optimum with $m$ deterministically selected order distributions is $2^{-\Theta(d/m)}$ for $m\le d$. One advice bit with shared coins eventually beats every fixed number with private coins. Preserving half the optimal one-bit advantage takes $\Theta(\log\log d)$ shared bits.
+A deterministic searcher runs a program that requests binary choices. At each fork a predictor suggests one direction. How much forward work suffices to find a verified witness when the searcher can save only a few configurations and does not know when to stop unsuccessful runs? We rank deviations from the predictor separately at each level of a computation tree. For a fixed cap of $h$ deviations and a strict ranked threshold $B$, the untruncated search takes linear worst-case work with $h$ saved states. With $s<h$ saved states the optimal order is $B^{1+1/(s+1)}$. Allowing each witness to qualify at its own time cutoff changes the answer. With one deviation and one saved state the exact worst case is $B$ plus the number of positive integer pairs $i\le j$ with $ij\le B$. With two deviations the optimal orders for zero, one and at least two saved states are respectively $B^2\log B$, $B^{3/2}$ and $B^{5/4}$. A packing argument bounds how often later branches can start earlier in absolute time. We combine these guarantees with prefix-program scheduling, sharpen a replay converse for weighted paths and test the algorithms by enumeration and on a virtual machine. The lower bounds concern hidden acceptance in a forward-only tree.
 ```
 
-**Suggested primary category** is cs.CC (Computational Complexity). The main theorem is a resource tradeoff with matching upper and lower bounds in a specified computation model. The traversal algorithm also makes cs.DS (Data Structures and Algorithms) a possible cross-list. [Category descriptions](https://arxiv.org/category_taxonomy)
+**Suggested version note**
 
-**Optional comments field**
+> This revision develops ranked NLUS under snapshot limits and unknown time cutoffs. It gives an exact one-error count and matching two-error bounds, strengthens the weighted replay converse, and adds reproducible tree and virtual-machine checks. Offline checkpoint planning and the Nodus compression experiments are maintained as companion studies.
 
-```text
-68 pages, 3 figures. Code and reproducibility materials at https://github.com/EF-Code/non-deterministic-levin-search
+For arXiv, the suggested primary category is cs.CC, with cs.DS a possible cross-list. [TeX guidance](https://info.arxiv.org/help/submit_tex.html) · [Submission metadata](https://info.arxiv.org/help/prep.html)
+
+## Reproduce the PDF and measurements
+
+The archive contains a single self-contained `manuscript.tex` with embedded bibliography. The earlier pilot and deadline figures are no longer inputs. Run the following from the repository root for an isolated two-pass build and byte comparison.
+
+```sh
+bash paper/verify-v3.sh --build-only
 ```
 
-**License and endorsement.** The manuscript discloses Codex assistance in its reproducibility section. The rights holder chooses the distribution license in the submission form. That choice is irrevocable for the posted version. The submission flow indicates whether the account needs endorsement for the category. [Metadata instructions](https://info.arxiv.org/help/prep.html) · [License options](https://info.arxiv.org/help/license/index.html) · [Endorsement](https://info.arxiv.org/help/endorsement.html)
+For the JSON and CSV checks as well, run `bash paper/verify-v3.sh` with Python 3.10+ and assertions enabled. The script prints the segment controls for comparison with Appendix A. Run the repository tests separately with `python -m unittest discover -s tests`. The finite checks share code and cannot establish unrestricted theorems.
 
-## Source upload and build
-
-The [source archive](nlus-source.tar.gz) contains the LaTeX manuscript and all three PDF figures at the paths used by LaTeX. The bibliography is embedded. Build in an empty directory with pdfLaTeX and the standard packages listed in the manuscript preamble.
+To build from the standalone archive in a clean directory, run
 
 ```sh
 tar -xzf /path/to/nlus-source.tar.gz
+export SOURCE_DATE_EPOCH=1798761600 FORCE_SOURCE_DATE=1
 pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error manuscript.tex
 pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error manuscript.tex
 ```
 
-To regenerate the archive from the repository root with GNU tar and gzip, run the following command.
+To recreate the archive after editing, run this from the repository root with GNU tar and gzip.
 
 ```sh
-tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 -cf - manuscript.tex outputs/pilot.pdf outputs/profile.pdf outputs/early.pdf | gzip -n > paper/nlus-source.tar.gz
+tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 -cf - manuscript.tex | gzip -n > paper/nlus-source.tar.gz
 ```
 
-For this source archive, arXiv's open-source preflight parser returned `success` locally, selected `manuscript.tex` as the sole top-level file, and identified `outputs/profile.pdf`, `outputs/early.pdf` and `outputs/pilot.pdf`. Two clean pdfLaTeX passes with TeX Live 2025/dev (Debian), `SOURCE_DATE_EPOCH=1796169600` and `FORCE_SOURCE_DATE=1`, reproduced the 68-page repository PDF byte for byte. The archive SHA-256 is `c35565e8144c49c205bfaae9478cd5559f0ba42be426c877fbed7fa0e513fd5c`. The author can inspect arXiv's own processed PDF in the submission preview. [Parser revision](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) · [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html)
+The clean build with pdfTeX 1.40.26 on TeX Live 2025/dev (Debian) reproduced the PDF byte for byte. Other toolchains may change the bytes. The [local arXiv preflight parser](https://github.com/arXiv/submission-tools/tree/551938973e3b0900a320b2aa2003c44da74c72ac/tex2pdf-tools) returned `success` and selected `manuscript.tex` alone. No submission was made.
+
+| File | SHA-256 |
+| --- | --- |
+| `manuscript.pdf` | `e127ca9caa92b02c03a837d587786276b8388d8e0315c92e0c5828cd9c7f959d` |
+| `nlus-source.tar.gz` | `b5921ca5b0d6d57f374ac1968205e8f5ac532e00856f430fc442977b14651697` |
