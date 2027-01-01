@@ -1,0 +1,140 @@
+{
+  "cryptids": "b4d84c3c5a9561a5b5eaac611262014a367e8446",
+  "turingzip": "4d42e075dcb80ea98b977dbd65b112cac0d5d549",
+  "machines": [
+    {
+      "states": 19,
+      "bits": 275,
+      "samples": [
+        {
+          "n": 4,
+          "steps": 50,
+          "state": 14,
+          "ones": 6,
+          "head": -2
+        },
+        {
+          "n": 42,
+          "steps": 180247,
+          "state": 14,
+          "ones": 44,
+          "head": 17
+        },
+        {
+          "n": 102,
+          "steps": 7681657,
+          "state": 14,
+          "ones": 104,
+          "head": 49
+        }
+      ],
+      "wall_ns": 1420259136,
+      "table_sha256": "8380a046788e3187b6bef897c0bcadee934c8391b40203e3ceae456c6a970f44"
+    },
+    {
+      "states": 21,
+      "bits": 303,
+      "samples": [
+        {
+          "n": 4,
+          "steps": 125,
+          "state": 1,
+          "ones": 6,
+          "head": -3
+        },
+        {
+          "n": 42,
+          "steps": 339411,
+          "state": 1,
+          "ones": 44,
+          "head": -3
+        },
+        {
+          "n": 102,
+          "steps": 11580401,
+          "state": 1,
+          "ones": 104,
+          "head": -3
+        }
+      ],
+      "wall_ns": 2222074845,
+      "table_sha256": "b248827bd190d5aedcc9ed6eae5e85f58ed43df8208b0406a9f477fdb2607602"
+    },
+    {
+      "states": 25,
+      "bits": 359,
+      "samples": [
+        {
+          "n": 4,
+          "steps": 49,
+          "state": 0,
+          "ones": 4,
+          "head": 3
+        },
+        {
+          "n": 42,
+          "steps": 170966,
+          "state": 0,
+          "ones": 42,
+          "head": 22
+        },
+        {
+          "n": 102,
+          "steps": 6714104,
+          "state": 0,
+          "ones": 102,
+          "head": 52
+        }
+      ],
+      "wall_ns": 1340306325,
+      "table_sha256": "f5b995cb7917d9943431fc8f2554b0872b185ca81e14865307d26db2776b52a5"
+    }
+  ],
+  "gzip": [
+    {
+      "name": "parity_10110",
+      "source_steps": 11,
+      "extractions": 24,
+      "result": "ODD",
+      "initial_bytes": 70889,
+      "peak_bytes": 92639,
+      "processed_input_bytes": 1984090,
+      "local_cases": 259,
+      "build_ns": 34669814,
+      "check_ns": 8198938,
+      "raw_ns": 21540,
+      "extract_ns": 4813407,
+      "verify_ns": 2874
+    },
+    {
+      "name": "is_4_prime",
+      "source_steps": 61,
+      "extractions": 124,
+      "result": "COMPOSITE",
+      "initial_bytes": 263676,
+      "peak_bytes": 319098,
+      "processed_input_bytes": 36741680,
+      "local_cases": 1260,
+      "build_ns": 92932035,
+      "check_ns": 69201054,
+      "raw_ns": 34847,
+      "extract_ns": 63189468,
+      "verify_ns": 5602
+    },
+    {
+      "name": "is_7_prime",
+      "source_steps": 897,
+      "extractions": 1796,
+      "result": "PRIME",
+      "initial_bytes": 346815,
+      "peak_bytes": 540802,
+      "processed_input_bytes": 800045359,
+      "local_cases": 1260,
+      "build_ns": 91630893,
+      "check_ns": 72692745,
+      "raw_ns": 211366,
+      "extract_ns": 2010217963,
+      "verify_ns": 3796
+    }
+  ]
+}
