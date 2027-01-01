@@ -110,3 +110,48 @@ theorem trim (F : Nat → Nat) (N L D : Nat) (xs : List Nat)
 #print axioms admission
 #print axioms trim
 end Hidden
+
+namespace Hidden
+
+-- After removing obligations shared by every origin in the aligned family,
+-- each residual origin has one disjoint block. Messages are bins, empty
+-- bins allowed. A partition is feasible exactly when its total capacity
+-- covers the residual count.
+theorem capacity (q K z : Nat) :
+    (∃ sizes : List Nat, sizes.length = q ∧ sizes.sum = z ∧
+      ∀ n ∈ sizes, n ≤ K) ↔ z ≤ q*K := by
+  induction q generalizing z with
+  | zero =>
+    simp [eq_comm]
+  | succ q ih =>
+    rw [Nat.succ_mul]
+    constructor
+    · rintro ⟨sizes,hq,hz,hK⟩
+      cases sizes with
+      | nil => simp at hq
+      | cons n ns =>
+        have bound := (ih ns.sum).mp
+          ⟨ns, by simpa using hq, rfl, fun a ha => hK a (List.mem_cons_of_mem n ha)⟩
+        have first := hK n (by simp)
+        rw [List.sum_cons] at hz
+        omega
+    · intro hz
+      obtain ⟨ns,hl,hs,hK⟩ := (ih (z-K)).mpr (by omega)
+      refine ⟨min z K :: ns, by simp [hl], ?_, ?_⟩
+      · rw [List.sum_cons, hs]
+        omega
+      · intro n hn
+        rcases List.mem_cons.mp hn with rfl | h
+        · omega
+        · exact hK n h
+
+theorem block_minimum (q z k : Nat) (positive : 0 < q) :
+    (∃ sizes : List Nat, sizes.length = q ∧ sizes.sum = z ∧
+      ∀ n ∈ sizes, n ≤ k) ↔ (z+q-1)/q ≤ k := by
+  rw [capacity, Nat.mul_comm q k]
+  have div := Nat.div_lt_iff_lt_mul positive (x := z+q-1) (y := k+1)
+  rw [Nat.succ_mul] at div
+  omega
+
+#print axioms block_minimum
+end Hidden
