@@ -13,6 +13,7 @@
 | Find a witness when earlier predictions lead to slow or looping runs | [Runtime bounds](docs/ranked.pdf) and [VM and SAT studies](docs/ranked.md) | <code>python ranked_vm.py &gt; ranked-vm-local.csv</code> |
 | Measure the cost of replay and of choosing a time cutoff | [Snapshot threshold and best-horizon bound](docs/ranked-snapshots.pdf) and [finite checks and VM study](docs/ranked-snapshots.md) | <code>python -m audit.best_horizon</code> |
 | Compare hyperbolic dovetailing with one-slot NLUS | [Fixed and adaptive product schedules](docs/hyperbolic.md) | <code>python -m audit.hyperbolic</code> |
+| Cover all time cutoffs with up to two prediction errors | [Proof](docs/two-errors.pdf) and [VM comparison](docs/two-errors.md) | <code>python -m audit.cutoff_frontier</code> |
 | Check which parts of the cutoff bound have precedents | [Hyperbolic dovetailing, ranked search and recent work from AI labs](docs/ranked-prior-art.md) | [Literature search record](docs/ranked-literature-search.md) |
 | Run every branch of a known tree at minimum forward cost | [Six-page working note](replay/note.pdf) and [planner guide](replay/README.md) | <code>python -m replay replay/example.json --slots 1</code> |
 | Plan replay when saving and restoring cost time | [Five-page proof and counterexample](replay/charges.pdf) and [SQLite trial](replay/charges.md#sqlite-migration-test) | <code>python -m audit.order_gap</code> |
