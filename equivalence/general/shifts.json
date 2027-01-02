@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "n": 1,
+      "h": 96,
+      "d": 96,
+      "B": 73728,
+      "required": 864,
+      "steps": 576686,
+      "wall_ns": 706884503,
+      "encode_ns": 487094,
+      "saves": 9312,
+      "child_checks": 1944,
+      "bits": 66,
+      "used": 32
+    },
+    {
+      "n": 2,
+      "h": 64,
+      "d": 64,
+      "B": 131072,
+      "required": 4352,
+      "steps": 614592,
+      "wall_ns": 672631936,
+      "encode_ns": 449427,
+      "saves": 8320,
+      "child_checks": 8192,
+      "bits": 82,
+      "used": 64
+    },
+    {
+      "n": 2,
+      "h": 96,
+      "d": 96,
+      "B": 294912,
+      "required": 6528,
+      "steps": 1911868,
+      "wall_ns": 1819070727,
+      "encode_ns": 909084,
+      "saves": 18624,
+      "child_checks": 14548,
+      "bits": 112,
+      "used": 68
+    }
+  ],
+  "checks": {
+    "exact": 101228,
+    "fallback": 19520
+  }
+}
