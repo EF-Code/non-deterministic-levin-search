@@ -1,0 +1,265 @@
+{
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "rows": [
+    {
+      "B": 73728,
+      "compulsory": 142992,
+      "d": 96,
+      "delta": 192,
+      "edges": 944784,
+      "h": 96,
+      "n": 1,
+      "required": 864,
+      "results": {
+        "0": {
+          "assigned": 0,
+          "bits": 0,
+          "child_checks": 9216,
+          "encode_ns": 66238897,
+          "ones": 0,
+          "plan_ns": 11757482,
+          "required_hits": 864,
+          "saves": 9312,
+          "steps": 944784,
+          "wall_ns": 2284785920
+        },
+        "1024": {
+          "assigned": 1024,
+          "bits": 1024,
+          "child_checks": 9216,
+          "encode_ns": 53713178,
+          "ones": 16,
+          "plan_ns": 27210602,
+          "required_hits": 864,
+          "saves": 9312,
+          "steps": 944784,
+          "wall_ns": 2302184146
+        },
+        "16": {
+          "assigned": 16,
+          "bits": 16,
+          "child_checks": 9216,
+          "encode_ns": 49647610,
+          "ones": 0,
+          "plan_ns": 10195392,
+          "required_hits": 864,
+          "saves": 9312,
+          "steps": 944784,
+          "wall_ns": 2006651775
+        },
+        "66": {
+          "assigned": 66,
+          "bits": 66,
+          "child_checks": 9216,
+          "encode_ns": 51940434,
+          "ones": 3,
+          "plan_ns": 11147417,
+          "required_hits": 864,
+          "saves": 9312,
+          "steps": 944784,
+          "wall_ns": 2368546767
+        },
+        "8192": {
+          "assigned": 8192,
+          "bits": 8192,
+          "child_checks": 9216,
+          "encode_ns": 60738230,
+          "ones": 33,
+          "plan_ns": 136808874,
+          "required_hits": 864,
+          "saves": 9312,
+          "steps": 944784,
+          "wall_ns": 2324645685
+        },
+        "blind": {
+          "child_checks": 9216,
+          "required_hits": 864,
+          "saves": 9312,
+          "steps": 944784,
+          "wall_ns": 2081307491
+        },
+        "strict": {
+          "child_checks": 768,
+          "required_hits": 768,
+          "saves": 4571,
+          "steps": 225341,
+          "wall_ns": 1264288958
+        }
+      }
+    },
+    {
+      "B": 131072,
+      "compulsory": 368832,
+      "d": 64,
+      "delta": 128,
+      "edges": 614592,
+      "h": 64,
+      "n": 2,
+      "required": 4352,
+      "results": {
+        "0": {
+          "assigned": 0,
+          "bits": 0,
+          "child_checks": 8192,
+          "encode_ns": 57010525,
+          "ones": 0,
+          "plan_ns": 9938789,
+          "required_hits": 4352,
+          "saves": 8320,
+          "steps": 614592,
+          "wall_ns": 1729483040
+        },
+        "1024": {
+          "assigned": 1024,
+          "bits": 1024,
+          "child_checks": 8192,
+          "encode_ns": 61849278,
+          "ones": 19,
+          "plan_ns": 29455742,
+          "required_hits": 4352,
+          "saves": 8320,
+          "steps": 614592,
+          "wall_ns": 1660291523
+        },
+        "19": {
+          "assigned": 19,
+          "bits": 19,
+          "child_checks": 8192,
+          "encode_ns": 54846477,
+          "ones": 1,
+          "plan_ns": 9988665,
+          "required_hits": 4352,
+          "saves": 8320,
+          "steps": 614592,
+          "wall_ns": 1621029799
+        },
+        "8192": {
+          "assigned": 8192,
+          "bits": 8192,
+          "child_checks": 8192,
+          "encode_ns": 65047763,
+          "ones": 39,
+          "plan_ns": 185611734,
+          "required_hits": 4352,
+          "saves": 8320,
+          "steps": 614592,
+          "wall_ns": 2022757661
+        },
+        "82": {
+          "assigned": 82,
+          "bits": 82,
+          "child_checks": 8192,
+          "encode_ns": 80083735,
+          "ones": 4,
+          "plan_ns": 22706967,
+          "required_hits": 4352,
+          "saves": 8320,
+          "steps": 614592,
+          "wall_ns": 1797801353
+        },
+        "blind": {
+          "child_checks": 8192,
+          "required_hits": 4352,
+          "saves": 8320,
+          "steps": 614592,
+          "wall_ns": 1520584607
+        },
+        "strict": {
+          "child_checks": 4096,
+          "required_hits": 3840,
+          "saves": 7566,
+          "steps": 443264,
+          "wall_ns": 3576525906
+        }
+      }
+    },
+    {
+      "B": 294912,
+      "compulsory": 829728,
+      "d": 96,
+      "delta": 192,
+      "edges": 1972512,
+      "h": 96,
+      "n": 2,
+      "required": 6528,
+      "results": {
+        "0": {
+          "assigned": 0,
+          "bits": 0,
+          "child_checks": 18432,
+          "encode_ns": 151274310,
+          "ones": 0,
+          "plan_ns": 22199774,
+          "required_hits": 6528,
+          "saves": 18624,
+          "steps": 1972512,
+          "wall_ns": 4687037551
+        },
+        "1024": {
+          "assigned": 1024,
+          "bits": 1024,
+          "child_checks": 18432,
+          "encode_ns": 109413899,
+          "ones": 13,
+          "plan_ns": 33681887,
+          "required_hits": 6528,
+          "saves": 18624,
+          "steps": 1972512,
+          "wall_ns": 4233163033
+        },
+        "112": {
+          "assigned": 112,
+          "bits": 112,
+          "child_checks": 18432,
+          "encode_ns": 111583798,
+          "ones": 4,
+          "plan_ns": 16876467,
+          "required_hits": 6528,
+          "saves": 18624,
+          "steps": 1972512,
+          "wall_ns": 6764667244
+        },
+        "23": {
+          "assigned": 23,
+          "bits": 23,
+          "child_checks": 18432,
+          "encode_ns": 111347904,
+          "ones": 1,
+          "plan_ns": 15053891,
+          "required_hits": 6528,
+          "saves": 18624,
+          "steps": 1972512,
+          "wall_ns": 4527799990
+        },
+        "8192": {
+          "assigned": 8192,
+          "bits": 8192,
+          "child_checks": 18432,
+          "encode_ns": 111313447,
+          "ones": 34,
+          "plan_ns": 121614446,
+          "required_hits": 6528,
+          "saves": 18624,
+          "steps": 1972512,
+          "wall_ns": 4209571480
+        },
+        "blind": {
+          "child_checks": 18432,
+          "required_hits": 6528,
+          "saves": 18624,
+          "steps": 1972512,
+          "wall_ns": 4431101846
+        },
+        "strict": {
+          "child_checks": 6144,
+          "required_hits": 5760,
+          "saves": 15222,
+          "steps": 1116786,
+          "wall_ns": 6186274481
+        }
+      }
+    }
+  ],
+  "seed": 7421
+}

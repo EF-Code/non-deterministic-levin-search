@@ -127,7 +127,7 @@ def encode(rows,B,bits):
     return message
 
 
-def phase(sim,B,bits,message,padding=None):
+def phase(sim,B,bits,message,padding=None,*,_ranges=()):
     """Two saved states. No tree, source times or encoder state are passed."""
     cells = layout(B,bits)
     if type(message) is not int or message < 0 or message.bit_length() > bits:
@@ -158,6 +158,7 @@ def phase(sim,B,bits,message,padding=None):
         if level == 1:
             i = runs[1]
             m = band(i)
+            ceiling = min((t for a,b,t in _ranges if a <= i <= b),default=B)
             if i == m:
                 band_count = 0
                 pivots.clear()
@@ -196,7 +197,7 @@ def phase(sim,B,bits,message,padding=None):
                         if i <= pivots[c.length]+2*(B//m):
                             bound = min(B,2*c.length-1)
                             fuel = max(fuel,bound + min(padding,bound))
-                    fuel = min(fuel,cap(j))
+                    fuel = min(fuel,cap(j),ceiling+min(ceiling,padding))
                 if fuel:
                     sim.save(level)
                     runs[level+1] += 1

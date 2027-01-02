@@ -1,7 +1,7 @@
 """Deterministic coverage, common-origin reconstruction and packing checks."""
 from collections import Counter, defaultdict
 from itertools import product
-from math import prod
+from .caps import best, encode_capped, phase_capped
 import json
 
 from audit.cutoff_frontier import materialize
@@ -96,6 +96,12 @@ def small():
                         assert not result.found and target in sim.discovered
                         assert sim.steps == result.logical == len(sim.discovered)
                         count['reject'] += 1
+                    bits = 32
+                    msg = encode_capped(skeleton(physical,boundary,B),B,bits)
+                    sim = Trace(physical,2,target)
+                    assert phase_capped(sim,B,bits,msg,extra).found
+                    assert sim.accepted() and sim.steps == len(sim.discovered)
+                    count['interval_hits'] += 1
                     count['obligations'] += 1
     return dict(count)
 
@@ -155,6 +161,12 @@ def origins(n,h,d):
 def run():
     if not __debug__:
         raise RuntimeError("checks require assertions")
+    for length in range(1,7):
+        for caps in product(range(4),repeat=length):
+            i,j,v = best(caps,0,len(caps))
+            assert v == max(caps[i:j]) and all(
+                (j-i)*(max(caps[l:r])+1) >= (r-l)*(v+1)
+                for l in range(length) for r in range(l+1,length+1))
     for B,bits in product((1,7,13,31,64,1024,4095),(0,1,2,16,100,1024)):
         ls = layout(B,bits)
         assert sum(c.size for c in ls) <= bits
