@@ -1,0 +1,49 @@
+{
+  "small": {
+    "shapes": 215,
+    "translations": 20378,
+    "cells": 40456,
+    "marks": 181122,
+    "reject": 181122,
+    "interval_hits": 60374,
+    "obligations": 60374
+  },
+  "windows": [
+    {
+      "n": 1,
+      "h": 10,
+      "d": 10,
+      "words": 10,
+      "origins": 10,
+      "selected_terminals": 100,
+      "cells": 420
+    },
+    {
+      "n": 2,
+      "h": 2,
+      "d": 2,
+      "words": 256,
+      "origins": 9,
+      "selected_terminals": 48,
+      "cells": 207
+    },
+    {
+      "n": 2,
+      "h": 3,
+      "d": 2,
+      "words": 6561,
+      "origins": 49,
+      "selected_terminals": 336,
+      "cells": 1274
+    },
+    {
+      "n": 2,
+      "h": 4,
+      "d": 4,
+      "words": 65536,
+      "origins": 225,
+      "selected_terminals": 3840,
+      "cells": 8325
+    }
+  ]
+}

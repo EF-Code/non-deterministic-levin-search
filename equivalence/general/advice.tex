@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{07565C}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={How many timing bits does ranked search need?},pdfauthor={NLUS research project}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\fancyhead[L]{\small\textcolor{ink}{NLUS \quad / \quad Timing advice on general trees}}
+\fancyhead[R]{\small Research extension}
+\fancyfoot[L]{\small AI-assisted working note \quad / \quad Independent review pending}
+\fancyfoot[R]{\thepage}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\noindent{\LARGE\bfseries How many timing bits does ranked search need?\par}
+\bigskip
+\noindent{\large NLUS research project \quad / \quad 2 January 2027\par}
+
+\bigskip
+\noindent\textbf{Question.} A simulation preserves every fork and terminal but takes one or two physical steps per source edge. How much must the searcher know about the hidden timing to match the source work guarantee?
+
+\paragraph{Proposed answer.}
+For the strict two-error, unknown-cutoff problem of NLUS v3~\cite{v3} with at least two snapshots, the worst case requires and admits order $B^{3/8}$ bits about the translation, independent of the marks. Our earlier $B^{1/4}$ rate~\cite{blind} is sharp on the single-window family studied there. Allowing several staggered windows makes it insufficient.
+
+\begin{theorem}\label{main}
+In the model on page 2, with source threshold $B$, at most $\delta$ extra steps on the witness, and $b$ timing bits, the least worst-case forward work for any $s\ge2$ saved states is
+\[
+\boxed{
+ W_s(B,\delta,b)=\Theta\!\left(
+ B^{5/4}+\sqrt B\,\min\!\left\{\delta^2,\frac{B}{(b+1)^{2/3}}\right\}
+ \right).
+}
+\]
+The constants are uniform over nonnegative integer $\delta,b$ as $B$ grows. The unrestricted case uses $\delta=3B$.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Timing bits, unrestricted padding & Optimal order of forward work\\
+\midrule
+Constant & $B^{3/2}$\\
+$\Theta(B^{1/4})$ & $B^{4/3}$\\
+$\Theta(B^{3/8})$ or more & $B^{5/4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Proof idea.}
+One physical tree can arise from many combinations of hidden shifts across groups of parents. Each message must cover a union of possible targets. For the converse, an encoder approximates which sibling prefixes deserve long runs. A counting lemma controls the number of parents that can request a given prefix length and runtime. Allocating bits across three scales gives the matching exponent.
+
+\paragraph{Status.}
+This is a separate working proof. Two counting lemmas have Lean proofs under stated numerical hypotheses. The full theorem awaits independent scrutiny. No priority claim is made.
+
+\newpage
+\section{Model and accounting}
+
+A rooted tree is unary or binary at nonterminals. A predictor labels one direction at each fork as predicted. The main run follows predictions. A first deviation starts a \emph{parent}, with its opposite edge counted as step one, after which it follows predictions. A second deviation similarly starts a \emph{child}. There are at most two deviations on a promised witness. The running time includes steps through verification. An acceptance flag becomes observable only at a terminal.
+
+\paragraph{Source promise.}
+Order parents by fork position on the main run, then children by parent and local fork position. At the witness's verification depth $e$, retain runs starting by $e$. A run at absolute step $a$ has visible duration equal to its length clipped to $e-a+1$. At level $j$, let $r_j$ be the chosen run's one-based rank, and $M_j$ the longest visible duration of an earlier run at that level, zero if none. Let $x_j$ be the local position of the next deviation, or the full duration of the final run. A deviation is counted at departure and at entry. With $l\le2$ deviations, the strict score and depth are
+\[
+ D_*=\max\{x_0,\max_{1\le j\le l} r_j\max(x_j,M_j)\},
+ \qquad e=\sum_{j=0}^l x_j-l .
+\]
+The earliest successful cutoff minimizes these tests. A promised witness has $D_*\le B$, so $e\le3B$. The upper bound uses only $r_j x_j\le B$ and $x_0\le B$.
+
+\paragraph{Physical observation.}
+Each edge takes one or two physical steps, preserving decisions at the first step. Intermediate vertices are silent and unary. Off-path edges may double. Only the winning path has an extra-step bound $\delta$. The searcher sees physical arities and flags, with one active state, $s$ saved runnable states, and direction and index memory. It can step, reset to the root, save, restore and release. Every physical forward step including replay costs one. Other operations are free. A phase must find an accepted terminal whenever a promised one exists. Misses are inconclusive.
+
+\paragraph{Advice contract.}
+Before the phase a trusted encoder knowing the unmarked tree and its translation sends a fixed $b$-bit word. It receives no acceptance information. For a fixed unmarked origin every placement of marks receives the same word. $B,\delta,b$ are public. The decoder has no topology oracle. The upper construction reads only finitely many fork positions at the encoder. Its preparation and controller time are excluded from forward work. Wrong advice can destroy coverage. A hit always requires actual verification.
+
+\newpage
+\section{Lower bound from staggered windows}
+
+For a fixed physical tree and message, the all-reject traversal must reach every terminal eligible in any origin giving that message. Otherwise a sole mark there would be missed. This holds even if the physical tree is supplied to the decoder. It also holds for work through the first hit by considering the last required terminal reached.
+
+\paragraph{The base cost.}
+With one unpadded origin the message cannot depend on which terminal is marked. Recall the descending windows of v3~\cite{v3}. For $B\ge3t^4$ use $t$ consecutive main forks. Parent $i$ has $t^2$ consecutive child starts beginning at $t+1+2(t-i)t^2$. Each child lasts $t^2$ steps. Main and parent predictions stop after their last forks. First-level prices are at most $3t^3$ and ranks at most $t$. Every child finishes before earlier parents' children start, so the second-level product is at most $t^4$. The disjoint tails force $t^5$ steps. Choosing $t=\lfloor(B/3)^{1/4}\rfloor$ gives $\Omega(B^{5/4})$ regardless of advice.
+
+\paragraph{A common physical tree.}
+Take $n$ consecutive groups of $h$ parents, $m=nh$, $1\le d\le h$, $B\ge8m^2$. The $m$ main forks are consecutive starting at step one. In group $g=0,\ldots,n-1$ every parent has $d$ consecutive forks starting at
+\[
+                  A_g=6m+1-2dg .
+\]
+Each child has a disjoint tail of length $d$ including its forced edge. Fill gaps with unary steps. Main and parent predictions stop after their final forks.
+
+\paragraph{Possible origins.}
+Choose up to $n^2$ parents per group and shorten just their private unary stems by $2d$. Each shortened parent still has at least $2d$ unary edges before its first child fork. Indeed $A_{n-1}-1-m\ge5m-2d(n-1)\ge4d$. Expanding $2d$ of the remaining edges per chosen parent recovers the identical physical tree. Every path incurs at most $2d$ extra steps.
+
+A chosen parent's last child finishes at source depth $A_g-2$. No unchosen child of the group or child of a previous group has started by then, even if the previous group was shortened. Only earlier chosen parents of the same group and earlier siblings can contribute. Thus rank is at most $n^2d$ and price at most $d$, giving product at most $m^2$. First ranks are at most $m$ and first prices at most $7m$. Every chosen parent's children qualify.
+
+\newpage
+\subsection{Counting the possibilities per message}
+
+Put $n=\lceil(b+1)^{1/3}\rceil$. In each group take an ordered tuple of $n^2$ parent names with repetitions and shorten the distinct named parents. The tuple is just a counting device. Many tuples can specify the same origin, which gets a single message. There are $h^{n^3}$ tuple arrays.
+
+For each message let $k_g$ count the names in group $g$ appearing in \emph{any} array sent to that message. Its rejecting traversal must cover all their child tails at cost at least $d^2\sum_g k_g$. Write $K$ for the largest $\sum_g k_g$ over messages. The number of arrays per message is at most
+\[
+       \left(\prod_{g=0}^{n-1}k_g\right)^{n^2}
+       \le (K/n)^{n^3}.
+\]
+The last inequality is arithmetic--geometric mean. Hence
+\[
+        h^{n^3}\le 2^b (K/n)^{n^3},\qquad
+        K\ge m\,2^{-b/n^3}>m/2 .
+\]
+No independence between marks and observed runtimes is assumed beyond the fixed unmarked origin and the rule that the message precedes mark placement.
+
+\paragraph{Uniform scaling.}
+If $\delta<2$ or $b+1>B^{3/8}$, the additional term in Theorem~\ref{main} is already bounded by a constant times the base term. Otherwise use
+\[
+       h=\left\lfloor\sqrt{B/8}/n\right\rfloor,\qquad
+       m=nh,\qquad d=\min(h,\lfloor\delta/2\rfloor).
+\]
+Then $m=\Theta(\sqrt B)$, $h=\Theta(\sqrt B/(b+1)^{1/3})$ uniformly, and all the preceding hypotheses hold for sufficiently large $B$. The cost $Kd^2$ supplies the second lower bound. The maximum of the two bounds controls their sum up to a factor of two.
+
+\paragraph{Why the single-window estimate changes.}
+The earlier family~\cite{blind} pays for all the selected parents in one visible rank list. Here $n$ different windows can each hide the earlier groups. At width $h$ we have room for $n^2$ names per group at score $O(m^2)$, giving $n^3$ name choices with repetition. This accounts for the cubic relation between the advice budget and the number of windows. It does not contradict the earlier family-specific rate.
+
+The counting method is related to covering designs for asymmetric string guessing~\cite{asg}. Its application here depends on constructing identical physical trees with the required source scores.
+\newpage
+\section{A finite description of the search obligations}\label{encoder}
+
+The encoder examines the first $2B$ physical main steps and at most the first $B$ main forks. At parent $i$, inspect up to $2\lfloor B/i\rfloor$ physical steps, counting the forced entry. List the starts of all child forks in this prefix in their \emph{source} coordinates. Call this list row $i$. These bounds suffice by the main and first-rank promises. Only main and parent steps are needed, $O(B\log(2B))$ physical edges. The encoder uses no child durations or answers.
+
+Split parents into dyadic bands $m\le i<2m$. Within a band put
+\[
+              w=2\lfloor B/m\rfloor,\qquad P=\min(m,w+1).
+\]
+A source child start lies between its source main fork and that fork plus $w$. Use dyadic positive duration scales $L\le B$ and put $N=\lfloor B/L\rfloor$. If a chosen last run has source duration $t\in[L,2L)$, its source rank at its end is at most $N$.
+
+\paragraph{Virtual test.}
+At child $j$ of row $i$ with source start $a$, count $j$ plus the number of starts in earlier rows of the band at most $a+L-1$. Require this count to be at most $N$. All these starts count even when a corresponding child terminates quickly. A promised child of duration at least $L$ must pass, since this is a subset of its true predecessor test through the earlier deadline. The test is monotone in $j$ on one row. Write $c_i(L)$ for the length of the passing prefix, possibly zero.
+
+\paragraph{The first $N$ starts.}
+The decoder sees rows in order, possibly shortened by the public padding bound. Give each start of ordinal $g$ within the observed band source fuel $\lfloor B/g\rfloor$, converted to physical steps as on page 9. This covers the scale whenever $g\le N$. For $g>N$ let $i_0$ be the row containing the observed $N$th start. A promised child at this scale must satisfy
+\[
+                     L\le w,\qquad i\le i_0+w .
+\]
+Indeed the first $N$ starts are all at most the source main fork of $i_0$ plus $w$. If $L>w$, even the current main fork plus $L-1$ reaches that bound. If $i>i_0+w$, the current main fork already exceeds it by distinctness of integer fork positions. Either violation makes all $N$ visible. Hence the remaining work at this scale concerns at most $P$ consecutive row indices. For each of those rows, the sibling ordinal agrees with the encoder because the decoder observes a prefix.
+
+\newpage
+\subsection{How many long prefixes can occur?}
+
+For each band and $L\le\min(w,B)$, group the positive counts by dyadic $X$ with $X\le c_i(L)<2X$. Call $(m,L,X)$ a cell. It has $X\le\min(w,N)$. Let $k$ count its rows, including those before the decoder's $N$th start. Put $H=\max(X,L)$ and $J=\min(X,L)$, so $HJ=XL\le B$.
+
+\begin{lemma}[Median packing]\label{packing}
+For $D=L+\lfloor X/2\rfloor$ and $R=\lceil N/\lceil X/2\rceil\rceil$,
+\[
+       k\le R(1+\lfloor w/D\rfloor),\qquad
+       kXL=O\!\left(\min\{mXL,Bw/H\}\right).
+\]
+\end{lemma}
+\begin{proof}
+In each row take the start $z$ at ordinal $\lceil X/2\rceil$. The $X$th start is at least $z+\lfloor X/2\rfloor$. The virtual deadline for that start is at least $z+D-1$. Each earlier row with representative below $z+D$ contributes at least $\lceil X/2\rceil$ starts to this test. There are fewer than $R$ such rows since the current child itself counts.
+
+In every half-open interval of width $D$ there are at most $R$ representatives. Take the last row in that interval and apply the preceding restriction. Moreover, if the last row overall has representative $z_*$, there are at most $R$ representatives below $z_*+D$, including the last one. Every representative is at most $z_*+w$ because main forks increase. Splitting the rest into successive intervals of width $D$ proves the first bound. For the second use $k\le m$, $R=O(B/(LX))$, $D\ge H/2$, and $H\le w$.
+\end{proof}
+
+\paragraph{The cost if the row sets were exact.}
+Sum $kXL$ over all cells. For fixed $H,J$ the sum over dyadic $m$ is at most a constant times
+\[
+ \sum_m \min(mHJ,B^2/(mH))=O(B\sqrt J)
+\]
+by splitting at the intersection of the two geometric sequences. For each $J\le\sqrt B$ there are $O(1+\log(B/J^2))$ dyadic choices $J\le H\le B/J$, with at most two orientations. Summing $B\sqrt J$ with this multiplicity gives $O(B^{5/4})$ by convergence of $\sum_{j\ge0}(1+j)2^{-j/2}$. The argument also gives a separate route to the two-slot v3 upper order when timing is supplied.
+
+\newpage
+\section{Encoding row sets without a logarithmic penalty}
+
+Assign $q\in\{0,\ldots,P\}$ bits to a cell. If $q>0$, set bit $i\bmod q$ for each row $i$ in the cell. The decoder tests its current index against this mask. Zero allocated bits means allow every row. An indicated row can try its first $2X-1$ children through source duration $2L-1$, subject to the public window and rank checks. The masks can include unnecessary rows but never omit a requested one.
+
+Among at most $P$ consecutive indices the number of positive answers is bounded by $P$ and, for $q>0$, by $k\lceil P/q\rceil$. Thus work charged to this cell is bounded up to a constant by
+\[
+          kXL+\min\{a,c/(q+1)\},\qquad
+          a=PXL,\quad c=PBw/H .
+\]
+Indeed $kXL\le O(Bw/H)$ by Lemma~\ref{packing}, and $c\ge a$ since $XL\le B$ and $H\le w$. For $q=P$ each residue occurs at most once in the window, so only the first term is needed. The first terms already sum to $O(B^{5/4})$.
+
+\paragraph{Public allocation.}
+For each cell form the nonincreasing priorities
+\[
+        \pi_j=\min\{a^2/c,c/j^2\},\qquad 1\le j\le P .
+\]
+Take the largest $b$ entries across all lists, or all entries if fewer. Resolve ties in fixed cell order and then by smaller index. Each cell gets a prefix of its list. The layout depends only on public parameters. The implementation merges lists with exact rational comparisons. Unassigned bits are zero.
+
+For any $\lambda>0$ set
+\[
+              S(\lambda)=\sum_{\text{cells}}\min(a,\sqrt{c\lambda}).
+\]
+The number of priorities strictly above $\lambda$ is at most $S(\lambda)/\lambda$. In fact each participating cell has $a>\sqrt{c\lambda}$ and contributes at most $\sqrt{c/\lambda}$ entries. If this count is at most $b$, every nonsaturated cell has $\pi_{q+1}\le\lambda$. Either $a\le\sqrt{c\lambda}$ or $c/(q+1)\le\sqrt{c\lambda}$. Hence the sum of the extra charges is $O(S(\lambda))$. No cell identifiers or allocation lengths have to be transmitted.
+
+\newpage
+\subsection{Summing the extra charges}\label{sum}
+
+\begin{lemma}
+For all $\lambda>0$,
+\[
+                     S(\lambda)=O(B^{9/10}\lambda^{2/5}).
+\]
+\end{lemma}
+\begin{proof}
+Fix $m$. The charge for $J\le H$ is
+\[
+   \min\{PHJ,\sqrt{PBw\lambda/H}\}.
+\]
+Put $Y=(Bw\lambda/P)^{1/5}$. For dyadic $H\le Y$, summing the first term over $J\le H$ costs $O(PH^2)$. The sum over such $H$ is $O(PY^2)$.
+
+For $H>Y$, put $x=H/Y$ and $J=H2^{-j}$. In units of $PY^2$ the two terms are $x^2 2^{-j}$ and $x^{-1/2}$. Their minimum is bounded by their weighted geometric mean with weights $1/6$ and $5/6$, namely $x^{-1/12}2^{-j/6}$. Summing both geometric series costs a constant, including the two possible orientations. This also works for $Y<1$ by extending the summation. Thus the contribution for fixed $m$ is
+\[
+                O(PY^2)=O\!\left(P^{3/5}(Bw\lambda)^{2/5}\right).
+\]
+Use $w\le2B/m$. For $m\le\sqrt B$, use $P\le m$ to bound this by $O(B^{4/5}m^{1/5}\lambda^{2/5})$. For $m>\sqrt B$, use $P\le3B/m$ for $O(B^{7/5}m^{-1}\lambda^{2/5})$. Both sums over dyadic $m$ are dominated by the terms near $\sqrt B$, giving the claimed bound.
+\end{proof}
+
+For $b\ge1$, take
+\[
+                  \lambda=C B^{3/2}b^{-5/3}
+\]
+with a sufficiently large absolute $C$. The lemma gives $S(\lambda)/\lambda\le b$, so the additional work is $O(B^{3/2}b^{-2/3})$. This choice is only for analysis. The algorithm never has to determine $C$. When $b=0$ use the bound without advice on the next page.
+\newpage
+\section{The forward decoder}
+
+Translate any proposed source fuel $t$ to $f(t)=t+\min(t,\delta)$ physical steps. Visit the main run through $f(B)$ and parent $i\le B$ through $f(\lfloor B/i\rfloor)$, subject to actual termination. Try an alternative before resuming prediction. Save the outer fork during the parent and the inner fork during a child. Only predicted continuations are needed inside a child. Release both slots on return. No replay is needed.
+
+For each child take the maximum of the ordinal fuel and the positive cell allowances of Section 4, clipped to $B$ and to $\lfloor B/j\rfloor$ for sibling ordinal $j$. For each cell require $g>N$ and $i\le i_0+w$ as on page 5. A qualifying duration $t$ lies in a dyadic $[L,2L)$. When $g\le N$ the ordinal fuel suffices. Otherwise its row prefix includes this sibling, its cell passes and $t\le2L-1$. All required ancestors are reached by their local caps. The sum of ordinal fuels per band is $O(B\log(2B))$ by the harmonic series, hence $O(B\log^2(2B))$ overall. Summing cell costs bounds the maxima even if several cells cover the same child.
+
+\paragraph{Intersecting with the no-advice test.}
+Use also the delayed-visibility test from~\cite{blind}. For a previous physical child starting at step $a$ on a parent starting at step $k$, insert the key $a+\min(\delta,a-k)$ after completing that parent. At physical depth $u$ proposed on the current child, count keys at most $u$, then add current sibling ordinal $j$ to obtain $r$. Require the proposed local position to be at most $f(\lfloor B/r\rfloor)$. All observed forks count even if a child was skipped.
+
+The common prefix through $k-1$ cancels. From there the qualifying witness needs at least $\max(\lceil(u-k+1)/2\rceil,u-k+1-\delta)$ source steps. A counted child starts within the first $a-k+1$ source steps of its branch after this prefix. The key test ensures the former bound reaches the latter. Each counted entry is therefore visible in the source. The guard preserves coverage.
+
+The no-advice packing and trimming proof~\cite{blind}, Sections 2--3, bounds the resulting work by $O(B^{5/4}+\sqrt B\min(\delta^2,B))$. Its parent length, sibling count and delayed-key inequalities remain valid on every subset of attempted children, since extra keys only increase the rank tested. Combining with the bit bound gives Theorem~\ref{main}. This use of the previous working proof is an explicit dependency.
+
+\newpage
+\section{A compressed description for regular timing}
+
+The universal bit allocation has large finite costs. On all three measured examples it saved zero forward steps, even with 8,192 available bits. We kept that result and tried two optional encodings after seeing the data.
+
+\paragraph{Capping successive parents.}
+For a nonempty row with first start $a$, find the largest $t\le B$ satisfying $t(1+F(a+t-1))\le B$, where $F$ counts all earlier rows' starts up to its argument. Later siblings cannot admit a larger need. An interval can share the maximum such cap on its rows. The trial code selects an interval maximizing length divided by one plus this maximum, recursing on the two uncovered sides. Each record reserves three integers of $\lceil\log_2(B+1)\rceil$ bits. At least $\lfloor b/8\rfloor$ bits remain for the general allocation. A receiver intersects each decoded cap with the general bound. The constant fraction retained suffices for the same asymptotic guarantee. This variant saved at most 1.3\% on the tests.
+
+\paragraph{Changes of the start offset.}
+Suppose all child forks in each observed nonempty skeleton row have the same difference between physical and source start times. The difference may vary across rows. Starting at offset zero, record only changes, coding the positive index gap and one plus the new offset with Elias gamma codes. Prefix the number of records plus one in the same code. Empty rows need no records. One selector bit distinguishes this description from the general allocation using $b-1$ bits. If the condition fails or the description is too long, use the general code. At zero bits use the general phase directly.
+
+When the description fits, recover source starts from the physical forks. For a child starting at source step $a$, use the preceding starts already encountered, including earlier siblings. Find the largest $t\le B$ with $t(1+F(a+t-1))\le B$ by binary search and allow $f(t)$ physical steps. This requires no knowledge of the timing inside the child. Omitted predecessors cannot harm coverage. For the work bound, group the observed rows as in Section 3. Every child granted $t\in[L,2L)$ passes the virtual test on those rows. Charge the first $N$ ordinals as before and the remaining children to their exact prefix cells. Lemma~\ref{packing} and the exact-row sum give $O(B^{5/4})$. The fallback preserves Theorem~\ref{main} up to constants.
+
+A short offset description on specific inputs is compatible with a larger worst-case information requirement. Neither optional encoding reveals marks.
+
+\newpage
+\section{Tests and counterexamples}
+
+\paragraph{Finite coverage.}
+All 215 ordered unary/binary shapes on 2--8 vertices gave 20,378 subdivisions. The v3 scorer clipped each source at the verification depth of each leaf with at most two errors, giving 60,374 obligations. At the leaf's own score we tried zero, three and 128 bits. All 181,122 single-mark trials succeeded at the actual path padding. All 181,122 unrestricted rejection trials reached the target. We checked uniqueness of forward visits and released slots. A separate pass through the prefix code compared with literal list counts and checked the median restrictions in 40,456 cells.
+
+The interval variant passed 60,374 additional hit trials. The offset variant passed 101,228 trials in the exact format and 19,520 in the fallback format. These trials reuse code, shapes and obligations. They are finite checks of the implementation.
+
+\paragraph{Identical physical trees.}
+For the parameters below, we enumerated all name tuples in the lower-bound experiment, formed distinct origins, literally expanded the chosen edges and compared the full ordered adjacency lists. We checked the designated terminals' source scores and decoder coverage. Small parameters may permit many nonselected terminals as well.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $h$ & $d$ & Tuples & Origins & Chosen terminals across origins\\
+\midrule
+1&10&10&10&10&100\\
+2&2&2&256&9&48\\
+2&3&2&6,561&49&336\\
+2&4&4&65,536&225&3,840\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Irregular cases.}
+We generated 24 more two-error trees with varying fork gaps, child lengths and either correlated or mixed padding. For each tree we used three thresholds, two padding bounds and five policies. All 720 rejection traversals reached every required target, with 2,037 target obligations per policy. With 83 bits the general layout used 135,332 steps versus 135,338 without advice. The offset variant used 130,089. Even allocating every cell its full row mask reduced work in only 52 of 144 comparisons. These small cases show how weak the finite savings can be.
+
+\paragraph{Larger cases.}
+Take $B=8(nh)^2$, $d=h$, $\delta=2d$ and shorten the last $n^2$ parents of each group. Count distinct child terminals in the rejecting traversal. The reference for these larger cases uses the family formula. A child at sibling ordinal $j$ in a window starting at source step $a$ sees every earlier parent's children whose window starts by $a$. Thus
+\[
+       r=j+d\,\#\{i'<i:A'_{i'}\le a\},\qquad r d\le B
+\]
+is the eligibility test, where $A'_{i'}$ denotes the earlier parent's source window start. This follows from window spacing $2d$, common tail length $d$, and the first-level bound. The target sets never enter the decoder.
+
+\newpage
+\subsection{Work and elapsed time}
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Case $(n,h)$ & $(1,96)$ & $(2,64)$ & $(2,96)$\\
+\midrule
+Source threshold &73,728&131,072&294,912\\
+Required child terminals &864&4,352&6,528\\
+Of these reached by native strict v3 &768&3,840&5,760\\
+Physical edges &944,784&614,592&1,972,512\\
+Minimum edges forced for this origin &142,992&368,832&829,728\\
+\midrule
+Available bits $\lfloor B^{3/8}\rfloor$ &66&82&112\\
+Offset description bits incl.\ selector &32&64&68\\
+No advice, delayed test &944,784&614,592&1,972,512\\
+General allocation &944,784&614,592&1,972,512\\
+Interval caps &932,688&614,592&1,972,512\\
+Offset code &576,686&614,592&1,911,868\\
+Offset saving vs.\ no advice &39.0\%&0.0\%&3.1\%\\
+\midrule
+Offset child terminal visits &1,944&8,192&14,548\\
+No advice decoder (s) &2.081&1.521&4.431\\
+Offset decoder (s) &0.707&0.673&1.819\\
+Offset encoder (ms) &0.487&0.449&0.909\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All policies except native strict v3 reached every required terminal. The forced-edge row counts the main and parent edges plus just the eligible tails. The no-advice baseline is the delayed-key phase of~\cite{blind}. The general allocation used the entire tree even at the smaller $\lfloor B^{1/4}\rfloor$ and larger 1,024 and 8,192 bit settings. The observation concerns these three examples only.
+
+\paragraph{Limits.}
+These are single instrumented Python runs on designed cases. The optional variants were developed after inspecting the general policy. Timing runs were separate and sensitive to host load. The offset decoder computes a cap per child, while the no-advice baseline queries an index on individual steps. Controller work therefore differs. Encoders are timed on prepared start lists. Retrieving or certifying these lists, construction of the common tree, and the external reference tests are excluded. A verifier here reads a terminal flag. No conclusions about real solver speed, compression ratios or independent generalization follow.
+\newpage
+\section{Formal verification and scope}
+
+\paragraph{Lean results.}
+The standalone \path{Windows.lean} uses Lean 4.19.0 with Std. The theorem \texttt{median\_packing} takes a list of representatives in reverse parent order. It assumes fewer than $R$ earlier representatives below each $z+D$, positive $D$, and the final span bound. It proves the exact integer inequality in Lemma~\ref{packing}, with ties. The theorem \texttt{boxes} shows that $n$ natural numbers with sum at most $na$ have product at most $a^n$, by balancing a low and a high entry. Applied to the list $2k_g$ with $a=h$, it gives the product bound needed to contradict $K\le m/2$ in Section 2. Both proofs use no placeholders.
+
+Establishing these hypotheses on trees, assigning the public priorities, summing the cost bounds and proving correctness of the Python code are outside the Lean formalization. The no-advice estimate is inherited from the previous companion note. The main mathematical claims still require independent review.
+
+\paragraph{Relation to earlier work.}
+NLUS v3~\cite{v3} supplies the ranked model, replay conventions and base constructions. The hidden-boundary note~\cite{blind} studies an advice-free scheduler and a single-window family. The present argument extends the family and charges an actual search cost for each extra positive answer in a representation of the required row sets. Asymmetric string guessing~\cite{asg} already uses covering designs to transmit supersets. Approximate membership~\cite{set} commonly constrains per-query false-positive probabilities. Our row masks are deterministic and we bound aggregate work in a moving interval of row indices. The principles of approximate set representation and advice counting are established. Priority for the specific timing tradeoff has not been independently established.
+
+\paragraph{Next questions.}
+Can a source compiler certify these timing summaries at a lower cost than scanning the skeleton? What is the rate if the \emph{total} padding in the tree is bounded? The several-window argument uses a per-witness bound and can spend more than $\delta$ over the tree. Can the same methods handle three deviations, where the parent order itself can change under clipping?
+
+\begin{thebibliography}{9}\small
+\bibitem{v3} E. Francis. \emph{Non-deterministic Levin Universal Search: Ranked Search with Limited Snapshots and Unknown Time Cutoffs}. \href{https://doi.org/10.5281/zenodo.25863022}{Zenodo, v3}.
+\bibitem{blind} NLUS research project. \emph{The cost of hidden simulation boundaries in ranked search}. \href{https://github.com/EF-Code/non-deterministic-levin-search/blob/030ea2b0448bee9c8dc0b9e931bec03291eb075d/equivalence/blind/work.pdf}{Working note, revision 030ea2b}.
+\bibitem{asg} J. Boyar, L. M. Favrholdt, C. Kudahl and J. W. Mikkelsen. \emph{Advice Complexity for a Class of Online Problems}. \href{https://doi.org/10.4230/LIPIcs.STACS.2015.116}{STACS 2015}, especially the connection to covering designs.
+\bibitem{set} R. Pagh, G. Segev and U. Wieder. \emph{How to Approximate A Set Without Knowing Its Size In Advance}. \href{https://arxiv.org/abs/1304.1188}{arXiv:1304.1188}.
+\end{thebibliography}
+\end{document}

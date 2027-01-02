@@ -1,0 +1,12 @@
+{
+  "budget_work": 135332,
+  "caps_work": 133442,
+  "cells": 2688,
+  "required_per_policy": 2037,
+  "saturated_work": 134822,
+  "shift_work": 130089,
+  "strict_reductions": 52,
+  "trees": 24,
+  "trials": 720,
+  "zero_work": 135338
+}
